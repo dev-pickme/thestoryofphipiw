@@ -1,0 +1,20 @@
+[
+  {
+    "speaker": "player",
+    "text": "Tadi aku {result}, dapat {love} cinta! Lumayan buat modal senyum hari ini.",
+    "sprite": "default",
+    "bg": "gbk"
+  },
+  {
+    "speaker": "partner",
+    "text": "Aku lihat kamu semangat banget. Masih ada tenaga buat jalan lagi?",
+    "sprite": "default",
+    "bg": "gbk"
+  },
+  {
+    "speaker": "player",
+    "text": "Ada. Nongkrong, nonton, atau pulang dulu? Kita lihat uangnya juga, ya.",
+    "sprite": "default",
+    "bg": "gbk"
+  }
+]

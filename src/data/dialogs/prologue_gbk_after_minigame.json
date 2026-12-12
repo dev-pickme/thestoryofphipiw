@@ -1,0 +1,26 @@
+[
+  {
+    "speaker": "player",
+    "text": "Hah... hah... Aku {result}! Tapi yang paling penting, dapat {love} cinta hari ini.",
+    "sprite": "default",
+    "bg": "gbk"
+  },
+  {
+    "speaker": "partner",
+    "text": "Yang penting sampai finish bareng. Napasnya disimpan dulu, jangan dipakai ngobrol semua.",
+    "sprite": "default",
+    "bg": "gbk"
+  },
+  {
+    "speaker": "male",
+    "text": "Kalau begitu, isi tenaga di kafe yuk? Aku tahu tempat enak dekat sini.",
+    "sprite": "default",
+    "bg": "gbk"
+  },
+  {
+    "speaker": "female",
+    "text": "Nah, kalau urusan makan aku nggak perlu pemanasan. Ayo!",
+    "sprite": "default",
+    "bg": "gbk"
+  }
+]

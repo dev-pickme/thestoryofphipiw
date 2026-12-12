@@ -1,0 +1,61 @@
+import { BALANCE } from '../../config/balance.js';
+import { GameState } from '../../core/GameState.js';
+import { manifest, images } from '../../assets/manifest.js';
+import { el, img } from '../../ui/dom.js';
+import { audio } from '../../core/Audio.js';
+import { createRun, step, jump, releaseJump, won } from './simulation.js';
+export function startRunner(root, manager, onFinish) {
+ const run = createRun((GameState.seed + (GameState.flags.runPrologue ? 0 : GameState.currentMonth)) >>> 0);
+ const canvas = el('canvas', 'run-canvas'); canvas.width = 1920; canvas.height = 1080; canvas.setAttribute('aria-label', 'Lintasan lari. Space, panah atas, atau ketuk untuk melompat. Tahan untuk lompat tinggi.');
+ const ctx = canvas.getContext('2d', { alpha: false }); ctx.imageSmoothingEnabled = false;
+ const gender = GameState.character, other = gender === 'male' ? 'female' : 'male';
+ const player = img(manifest[gender + '_run'], 'runner'), opponent = img(manifest[other + '_run'], 'runner shadow');
+ const tracks = el('div', 'race-tracks'), pFill = el('div', 'race-fill'), oFill = el('div', 'race-fill'), pIcon = img(manifest[gender + '_run']), oIcon = img(manifest[other + '_run']);
+ for (const [fill, icon, name] of [[oFill, oIcon, 'Lawan'], [pFill, pIcon, 'Kamu']]) { const bar = el('div', 'race-track'); bar.setAttribute('aria-label', name); bar.append(fill, icon); tracks.append(bar); }
+ const counter = el('div', 'run-counter', 'Kumpulkan cinta 0/' + BALANCE.RUN.hearts), instructions = el('p', 'run-instructions', 'Space / ↑ / ketuk untuk lompat\nTahan untuk lompat tinggi · lepas untuk lompat rendah');
+ root.append(canvas, opponent, player, tracks, counter, instructions);
+ const controller = new AbortController(), signal = controller.signal;
+ const down = () => { if (!manager.paused && !manager.transitioning) { audio.unlock(); if (jump(run)) audio.sfx(); } };
+ canvas.addEventListener('pointerdown', e => { e.preventDefault(); canvas.setPointerCapture(e.pointerId); down(); }, { signal });
+ canvas.addEventListener('pointerup', () => releaseJump(run), { signal });
+ canvas.addEventListener('pointercancel', () => releaseJump(run), { signal });
+ document.addEventListener('keydown', e => { if (['Space', 'ArrowUp'].includes(e.code) && !e.target.closest('#modal, #global')) { e.preventDefault(); if (!e.repeat) down(); } }, { signal });
+ document.addEventListener('keyup', e => { if (['Space', 'ArrowUp'].includes(e.code)) releaseJump(run); }, { signal });
+ const ground = 827, playerScreen = 160;
+ let raf, last = performance.now(), accumulator = 0, oldHearts = -1, oldPose = '', stopped = false;
+ // Scenery is rendered from repository layers; GIFs stay animated as DOM images.
+ function tile(key, y, height, speed, offset = 0) {
+  const image = images[key]; if (!image) return; const width = image.naturalWidth / image.naturalHeight * height, start = -((run.x * speed + offset) % width);
+  for (let x = start; x < 1920; x += width) ctx.drawImage(image, x, y, width, height);
+ }
+ function drawObject(key, x, bottom, width, height) { const image = images[key]; if (image && x > -400 && x < 2200) ctx.drawImage(image, x, bottom - height, width, height); }
+ function frame(now) {
+  if (stopped) return;
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (!manager.paused && !document.hidden && innerWidth >= innerHeight) { accumulator += dt; while (accumulator >= 1 / 120) { step(run, 1 / 120); accumulator -= 1 / 120; } }
+  ctx.fillStyle = '#61c2fd'; ctx.fillRect(0, 0, 1920, 1080);
+  tile('sky_run', 0, 1080, .05); tile('cloud_run', -120, 850, .18); tile('gbk_run', -100, 1100, .4, -1100);
+  ctx.fillStyle = '#302e29'; ctx.fillRect(0, ground, 1920, 1080 - ground);
+  const floor = images.platform_base, floorWidth = 247, floorStep = 221;
+  for (let x = -(run.x % floorStep) - floorStep; x < 1920; x += floorStep) ctx.drawImage(floor, x, ground - 35, floorWidth, 356);
+  const camera = run.x - playerScreen;
+  drawObject('start', -camera + 100, ground, 49, 307);
+  drawObject('finish', BALANCE.RUN.length - camera + 100, ground, 165, 445);
+  ctx.font = '64px Jersey20'; ctx.fillStyle = '#302e29';
+  if (100 - camera > -200) ctx.fillText('Start', 45 - camera, ground - 335);
+  if (BALANCE.RUN.length - camera < 1920) ctx.fillText('Finish', BALANCE.RUN.length - camera + 50, ground - 470);
+  for (const o of run.obstacles) drawObject(o.big ? 'rintangan_pagar_besar' : 'rintangan_pagar_kecil', o.x - camera, ground, o.width, o.height);
+  for (const h of run.hearts) if (!h.taken) drawObject('cinta_item', h.x - camera - 29, ground - h.y + 29, 58, 58);
+  const pose = run.y > 0 ? 'jump' : 'run'; if (pose !== oldPose) { player.src = manifest[gender + '_' + pose]; oldPose = pose; }
+  player.style.transform = 'translate(' + (playerScreen - 54) + 'px,' + (ground - 150 - run.y) + 'px)';
+  opponent.style.transform = 'translate(' + Math.max(-150, Math.min(1940, run.opponentX - camera - 54)) + 'px,' + (ground - 150) + 'px)';
+  player.style.opacity = run.stun > 0 ? '.55' : '1';
+  const pp = run.x / BALANCE.RUN.length, op = run.opponentX / BALANCE.RUN.length;
+  pFill.style.width = pp * 100 + '%'; oFill.style.width = op * 100 + '%'; pIcon.style.left = pp * 1668 + 'px'; oIcon.style.left = op * 1668 + 'px';
+  if (oldHearts !== run.heartsCollected) { if (oldHearts >= 0) audio.sfx('heart'); oldHearts = run.heartsCollected; counter.textContent = 'Kumpulkan cinta ' + oldHearts + '/' + BALANCE.RUN.hearts; }
+  if (run.done) { stopped = true; onFinish(run.heartsCollected, won(run)); } else raf = requestAnimationFrame(frame);
+ }
+ raf = requestAnimationFrame(frame);
+ return () => { stopped = true; cancelAnimationFrame(raf); controller.abort(); };
+}
+

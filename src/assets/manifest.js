@@ -1,0 +1,34 @@
+const root = import.meta.env.BASE_URL;
+const asset = path => root + 'assets/' + path;
+export const manifest = {
+  fullscreenIcon: root + 'design/imgGroup1.svg', settingIcon: root + 'design/imgSetting.svg',
+  maleHalf: root + 'design/imgMaleHalfDefault.png', femaleHalf: root + 'design/imgFemaleHalfDefault.png',
+  loveIcon: root + 'design/imgLoveIcon.png', moneyIcon: root + 'design/imgMoneyIcon.png', monthIcon: root + 'design/imgMonthIcon.png',
+  choice: root + 'design/imgCaffeeGbkChoice.png', narratorIcon: root + 'design/imgImage1.png',
+  main: asset('level/main.png'),
+  ...Object.fromEntries(['prologue_first', 'room_split', 'gbk', 'stasiun', 'caffee'].map(k => [k, asset('level/prologue_storyline/' + k + '.png')])),
+  ...Object.fromEntries(['sky_run', 'cloud_run', 'gbk_run'].map(k => [k, asset('level/minigame/run/' + k + '.png')])),
+  ...Object.fromEntries(['cinta_item', 'finish', 'platform_base', 'rintangan_pagar_kecil', 'rintangan_pagar_besar', 'start'].map(k => [k, asset('level/minigame/run/platform/' + k + '.png')])),
+  ...Object.fromEntries(['nongkrong', 'nonton', 'pulang'].map(k => [k, asset('character/together/' + k + '.png')]))
+};
+for (const gender of ['male', 'female']) {
+  for (const pose of ['default', 'default_mute', 'gaming', 'gaming_mute', 'phone', 'phone_mute', 'run', 'jump', 'working']) {
+    const file = pose === 'working' ? 'work' : pose;
+    manifest[gender + '_' + pose] = asset('character/' + gender + '/' + gender + '_' + file + (['run', 'jump', 'working'].includes(pose) ? '.gif' : '.png'));
+  }
+}
+export const images = {};
+export async function preload(onProgress) {
+  let loaded = 0; const entries = Object.entries(manifest); const failed = [];
+  // Limit simultaneous decoding, particularly on mobile.
+  let index = 0;
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    while (index < entries.length) {
+      const [key, url] = entries[index++], img = new Image();
+      await new Promise(resolve => { img.onload = resolve; img.onerror = () => { failed.push(key); resolve(); }; img.src = url; });
+      if (img.naturalWidth) images[key] = img;
+      onProgress(++loaded / entries.length);
+    }
+  }));
+  return failed;
+}

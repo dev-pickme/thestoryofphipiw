@@ -1,0 +1,38 @@
+[
+  {
+    "speaker": "male",
+    "text": "Halo, mic kamu nyala? Jangan-jangan aku dari tadi ngomong sama loading screen.",
+    "sprite": "gaming",
+    "bg": "room_split"
+  },
+  {
+    "speaker": "female",
+    "text": "Nyala, kok. Aku lagi mikir... kamu jago main atau jago panik?",
+    "sprite": "gaming",
+    "bg": "room_split"
+  },
+  {
+    "speaker": "male",
+    "text": "Multitalenta. Btw, aku Phi. Kamu biasanya dipanggil apa?",
+    "sprite": "gaming",
+    "bg": "room_split"
+  },
+  {
+    "speaker": "female",
+    "text": "Piwww. W-nya banyak, biar kalau kalah bisa sekalian teriak.",
+    "sprite": "gaming",
+    "bg": "room_split"
+  },
+  {
+    "speaker": "male",
+    "text": "Kalau capek duduk, Sabtu lari di GBK yuk? Kali ini nggak ada tombol respawn.",
+    "sprite": "gaming",
+    "bg": "room_split"
+  },
+  {
+    "speaker": "female",
+    "text": "Boleh! Tapi pelan-pelan ya. Aku mau lari, bukan audisi jadi atlet.",
+    "sprite": "gaming",
+    "bg": "room_split"
+  }
+]

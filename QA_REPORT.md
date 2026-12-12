@@ -1,0 +1,39 @@
+# Laporan QA — 12 Desember 2026
+
+## Hasil
+
+- `npm install`: berhasil, audit saat instalasi melaporkan 0 vulnerability.
+- `npm run build`: berhasil (Vite 6.4.6; JS 30,27 kB / gzip 11,83 kB, tidak termasuk gambar/font).
+- `npm test`: 9/9 lulus.
+- `npm run test:e2e`: lulus di Edge headless, tanpa page error atau HTTP error.
+- `node tests/mobile.js`: kontrol sentuh, fullscreen, dan persistensi SFX lulus.
+- Smoke build produksi pada `/the-story-of-phipiw/dist/`: lulus; permintaan aset berhasil dari subfolder.
+- Pemeriksaan khusus perubahan terakhir: kartu biaya/cinta dan transaksi Nonton lulus.
+
+## Cakupan logika
+
+Seluruh 26 nilai gaji, batas persentase ending, transaksi idempoten, corrupt save, obstacle spacing, 100 seed dengan 20 hati + menang tanpa tabrakan, lari tanpa input tetap selesai, empat ending melalui keputusan 3 bulan yang sah, serta Happy yang terjangkau untuk 1/3/6/12 bulan.
+
+## Cakupan browser
+
+Start → pilih karakter → pilih 3 bulan → menu → seluruh prolog → runner → gajian → loop 3 bulan → ending. Jeda pengaturan diperiksa melalui posisi shadow yang tetap. Reload gajian tidak membayar ulang; reload pembelian tidak mengurangi uang ulang. Save dihapus pada ending.
+
+Fixture save digunakan untuk meninjau scene lain, kedua perspektif karakter, semua loading, runner kedua, dan opsi yang tidak cukup uang. Tampilan 1280×720, portrait 390×844, dan landscape mobile 844×390 diperiksa. Tes sentuhan memakai emulasi browser, bukan perangkat fisik.
+
+## Tinjauan visual
+
+Referensi berasal dari screenshot dan kode konteks node Figma. Screenshot implementasi ada di `test-results/` setelah E2E:
+- Start, pilihan karakter/bulan, main menu, judul prolog.
+- Dialog gaming/default/phone, GBK/kafe/stasiun.
+- Gajian, loading bekerja dan kegiatan, selector, pilihan kegiatan.
+- Runner, hasil runner, popup pengaturan, ending.
+- Portrait dan landscape mobile.
+
+Ukuran frame, posisi kartu/sprite/dialog, font Jersey, warna, border, dan shadow mengikuti nilai node. Dimensi asli aset runtime diperiksa; proporsi tiang start/finish dan pagar dipertahankan. Lantai memakai tile aset yang ditumpuk pada interval 221px sesuai susunan Figma.
+
+## Batas verifikasi
+
+Tidak ada klaim pixel-perfect seluruh varian. Tidak ada pixel-diff otomatis semua frame atau benchmark FPS pada ponsel fisik. Runner prosedural memang berbeda dari lintasan statis Figma; lihat README untuk seluruh asumsi/desain tambahan. Semua aset tambahan yang dibutuhkan sudah diunduh; tidak ada URL Figma sementara dalam runtime.
+
+Happy Ending menampilkan placeholder pernikahan sesuai brief. BGM belum mempunyai file sumber; hook audio tersedia.
+

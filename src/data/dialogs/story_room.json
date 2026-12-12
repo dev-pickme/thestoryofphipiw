@@ -1,0 +1,26 @@
+[
+  {
+    "speaker": "player",
+    "text": "Akhirnya Jumat juga. {partner}, besok ketemu jam tujuh seperti biasa?",
+    "sprite": "phone",
+    "bg": "room_split"
+  },
+  {
+    "speaker": "partner",
+    "text": "Boleh. Kali ini mau ngapain? Aku kosong sampai sore.",
+    "sprite": "phone",
+    "bg": "room_split"
+  },
+  {
+    "speaker": "player",
+    "text": "Aku cek dompet dulu... yang penting bisa ketemu kamu.",
+    "sprite": "phone",
+    "bg": "room_split"
+  },
+  {
+    "speaker": "partner",
+    "text": "Hahaha, pilih yang nyaman aja. Waktu barengnya juga berharga.",
+    "sprite": "phone",
+    "bg": "room_split"
+  }
+]

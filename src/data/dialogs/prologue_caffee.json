@@ -1,0 +1,26 @@
+[
+  {
+    "speaker": "female",
+    "text": "Ini enak banget. Ternyata rekomendasi kamu lebih akurat daripada aim kamu semalam.",
+    "sprite": "default",
+    "bg": "caffee"
+  },
+  {
+    "speaker": "male",
+    "text": "Aduh, masih dibahas. Tapi aku senang kamu suka.",
+    "sprite": "default",
+    "bg": "caffee"
+  },
+  {
+    "speaker": "male",
+    "text": "Gimana kalau kita lari setiap Sabtu? Habis itu boleh cari tempat makan baru.",
+    "sprite": "default",
+    "bg": "caffee"
+  },
+  {
+    "speaker": "female",
+    "text": "Setuju. Tapi jangan menghilang pas alarm pagi bunyi, ya.",
+    "sprite": "default",
+    "bg": "caffee"
+  }
+]

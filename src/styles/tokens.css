@@ -1,0 +1,5 @@
+/* Source: Figma FLSICZtml6tA6U7NVehiWX, nodes 1:24, 26:526, 26:777, 28:4862. */
+@font-face{font-family:Jersey20;src:url('../../public/fonts/Jersey20.ttf') format('truetype');font-display:swap}
+@font-face{font-family:Jersey10;src:url('../../public/fonts/Jersey10.ttf') format('truetype');font-display:swap}
+:root{--ink:#302e29;--cream:#f2e8cf;--yellow:#ffad00;--blue:#8dd9e8;--disabled:#8e8e8e;--red:#e88d8d;--green:#2c692b;--border:3px solid var(--ink);--shadow:3px 4px 0 var(--ink);--font:Jersey20,monospace;--frame-width:1920;--frame-height:1080}
+

@@ -1,0 +1,20 @@
+[
+  {
+    "speaker": "male",
+    "text": "Makasih sudah nemenin hari ini, Piw. Hati-hati pulangnya.",
+    "sprite": "default",
+    "bg": "stasiun"
+  },
+  {
+    "speaker": "female",
+    "text": "Kamu juga, Phi. Hari ini seru. Sampai Sabtu depan!",
+    "sprite": "default",
+    "bg": "stasiun"
+  },
+  {
+    "speaker": "narrator",
+    "text": "Kereta datang. Mereka pulang ke arah berbeda, membawa satu janji yang sama.",
+    "sprite": "none",
+    "bg": "stasiun"
+  }
+]

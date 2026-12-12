@@ -1,0 +1,26 @@
+[
+  {
+    "speaker": "narrator",
+    "text": "Sabtu pagi. Udara GBK masih sejuk, tapi rasanya ada yang sedikit gugup.",
+    "sprite": "none",
+    "bg": "gbk"
+  },
+  {
+    "speaker": "male",
+    "text": "Piwww? Wah, ternyata bukan cuma avatar yang lucu.",
+    "sprite": "default",
+    "bg": "gbk"
+  },
+  {
+    "speaker": "female",
+    "text": "Baru ketemu udah gombal. Pemanasan dulu, Phi!",
+    "sprite": "default",
+    "bg": "gbk"
+  },
+  {
+    "speaker": "male",
+    "text": "Siap. Lomba kecil sampai garis finish? Jangan lupa kumpulin hati di jalan.",
+    "sprite": "default",
+    "bg": "gbk"
+  }
+]

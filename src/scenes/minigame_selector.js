@@ -1,0 +1,13 @@
+import { scene, background, withHUD } from './helpers.js';
+import { el } from '../ui/dom.js';
+import { Card } from '../ui/Card.js';
+import { Button } from '../ui/Button.js';
+import { advanceMonth } from '../core/GameState.js';
+export default scene((m, root) => {
+ background(root, 'choice'); const panel = Card('choice-panel'), row = el('div', 'choice-row');
+ panel.append(el('h1', '', 'KEGIATAN SABTU'), el('p', '', 'pilih salah satu kegiatan di akhir pekan untuk dilakukan bersama'));
+ const eat = Button('', null, 'activity-card', true); eat.append(el('strong', '', 'Makan Bersama'), el('small', '', '(Coming Soon)'), el('p', '', 'Klik makanan disaat yang tepat'));
+ const run = Button('', () => m.go('minigame_run'), 'activity-card'); run.append(el('strong', '', 'Lari Bersama'), el('p', '', 'Kumpulkan cinta dan hindari rintangan')); row.append(eat, run);
+ panel.append(row, Button('Engga dulu deh', () => m.go(advanceMonth()), 'skip-button')); root.append(panel); return withHUD(root);
+});
+

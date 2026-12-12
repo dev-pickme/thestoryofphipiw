@@ -1,0 +1,56 @@
+import './styles/main.css';
+import './styles/refinements.css';
+import { el } from './ui/dom.js';
+import { preload } from './assets/manifest.js';
+import { GameState, update, bus } from './core/GameState.js';
+import { readSettings, readSave, save } from './core/Save.js';
+import { SceneManager } from './core/SceneManager.js';
+import { installGlobal } from './scenes/setting_popup.js';
+import start from './scenes/start.js';
+import select_character from './scenes/select_character.js';
+import select_month from './scenes/select_month.js';
+import main_menu from './scenes/main_menu.js';
+import prologue_start from './scenes/prologue_start.js';
+import prologue_room from './scenes/prologue_room.js';
+import prologue_gbk_first_meet from './scenes/prologue_gbk_first_meet.js';
+import prologue_gbk_after_minigame from './scenes/prologue_gbk_after_minigame.js';
+import prologue_caffee from './scenes/prologue_caffee.js';
+import prologue_stasiun from './scenes/prologue_stasiun.js';
+import loading_work from './scenes/loading_work.js';
+import gajian from './scenes/gajian.js';
+import story_room from './scenes/story_room.js';
+import minigame_selector from './scenes/minigame_selector.js';
+import minigame_running from './scenes/minigame_running.js';
+import minigame_run from './scenes/minigame_run.js';
+import story_gbk_after_run from './scenes/story_gbk_after_run.js';
+import story_other_action from './scenes/story_other_action.js';
+import nongkrong_loading from './scenes/nongkrong_loading.js';
+import nonton_loading from './scenes/nonton_loading.js';
+import pulang_loading from './scenes/pulang_loading.js';
+import ending from './scenes/ending.js';
+import run_result from './minigames/run/resultScreen.js';
+const scenes = { start, select_character, select_month, main_menu, prologue_start, prologue_room, prologue_gbk_first_meet, prologue_gbk_after_minigame, prologue_caffee, prologue_stasiun, loading_work, gajian, story_room, minigame_selector, minigame_running, minigame_run, story_gbk_after_run, story_other_action, nongkrong_loading, nonton_loading, pulang_loading, ending, run_result };
+const stage = document.querySelector('#game'), root = document.querySelector('#scene');
+function resize() { stage.style.transform = 'scale(' + Math.min(innerWidth / 1920, innerHeight / 1080) + ')'; }
+addEventListener('resize', resize); resize();
+readSettings();
+const title = el('h1', 'loading-title', 'The Story of PhiPiw'), status = el('p', 'loading-subtitle', 'Menyiapkan cerita...'), bar = el('div', 'loading-bar'), fill = el('div', 'loading-fill');
+bar.append(fill); root.append(title, status, bar);
+async function boot() {
+const failed = await preload(p => { fill.style.width = p * 100 + '%'; status.textContent = 'Menyiapkan cerita... ' + Math.round(p * 100) + '%'; });
+await document.fonts.ready;
+if (failed.length) {
+ status.textContent = 'Aset belum termuat: ' + failed.join(', ');
+ const retry = el('button', 'button start-button', 'Coba Lagi'); retry.onclick = () => location.reload(); root.append(retry);
+} else {
+ const manager = new SceneManager(root, scenes);
+ installGlobal(manager);
+ const saved = readSave();
+ if (saved && scenes[saved.scene]) { update(saved); await manager.go('main_menu'); } else await manager.go('start');
+ // Save on visibility change; interrupted runs restart from their deterministic seed.
+ document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+ bus.on('notice', message => { const n = el('p', 'notice', message); document.querySelector('#global').append(n); setTimeout(() => n.remove(), 5000); });
+}
+}
+boot().catch(error => { status.textContent = 'Tidak bisa memulai cerita: ' + error.message; });
+

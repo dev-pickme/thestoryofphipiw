@@ -1,0 +1,14 @@
+[
+  {
+    "speaker": "narrator",
+    "text": "Kadang cerita besar dimulai dari hal kecil. Satu tombol play, satu lobby, dan suara asing yang tiba-tiba terasa akrab.",
+    "sprite": "none",
+    "bg": "prologue_first"
+  },
+  {
+    "speaker": "narrator",
+    "text": "Malam itu, {player} belum tahu: pertemuan dengan {partner} bakal bikin hari Sabtu punya arti baru.",
+    "sprite": "none",
+    "bg": "prologue_first"
+  }
+]
