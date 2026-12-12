@@ -1,5 +1,14 @@
 # Laporan QA — 12 Desember 2026
 
+## Revisi durasi, Happy Ending, dan suara dialog
+
+- Pilihan durasi UI sekarang hanya 1, 6, dan 12 bulan; save lama 3 bulan tetap kompatibel.
+- Happy Ending sekarang menyebut pacaran hingga jenjang pernikahan.
+- Suara suku kata sintetis mengikuti typewriter, dengan nada Phi/Piwww/narator dan kontrol SFX.
+- `node tests/dialog-audio.js` lulus: opsi durasi, waveform Web Audio nonzero saat dialog, karakter suara, pause, mute, berhenti saat reveal/pindah scene, dan teks Happy Ending pada layar sebenarnya.
+- `npm test`: 9/9 lulus; `npm run build`: berhasil setelah perubahan.
+- E2E utama disesuaikan menjadi alur 6 bulan; laporan alur 3 bulan di bawah adalah hasil pengujian versi sebelumnya. Revisi ini diverifikasi dengan tes browser terfokus di atas.
+
 ## Hasil
 
 - `npm install`: berhasil, audit saat instalasi melaporkan 0 vulnerability.

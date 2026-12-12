@@ -14,7 +14,7 @@ export function installGlobal(manager) {
  let previous;
  function close() { modal.replaceChildren(); manager.paused = false; previous?.focus(); }
  function open() {
-  if (modal.childElementCount) return; previous = document.activeElement; manager.paused = true;
+  if (modal.childElementCount) return; previous = document.activeElement; manager.paused = true; audio.stopDialogue();
   const panel = el('section', 'settings-popup'); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'Pengaturan');
   panel.append(Switch('BGM', GameState.settings.bgm, v => { GameState.settings.bgm = v; saveSettings(); audio.sync(); save(); }), Switch('SFX', GameState.settings.sfx, v => { GameState.settings.sfx = v; saveSettings(); save(); }), Button('Main Menu', () => { save(); close(); manager.go('main_menu'); }), Button('Tutup', close));
   modal.append(panel); panel.querySelector('input').focus();

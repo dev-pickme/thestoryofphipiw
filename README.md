@@ -22,10 +22,11 @@ Hasil statis berada di `dist/`. `base: './'` membuat path aset aman untuk subfol
 
 ## Bermain
 
-- Pilih Phi atau Piwww dan durasi 1, 3, 6, atau 12 bulan.
+- Pilih Phi atau Piwww dan durasi 1, 6, atau 12 bulan.
 - Dialog: klik **Lanjutkan**, Enter, atau Space. Tekan pertama menampilkan kalimat lengkap; tekan berikutnya melanjutkan.
 - Runner bergerak otomatis. Space, ↑, atau sentuh/klik area lintasan untuk lompat. Tahan untuk lompat tinggi; lepas lebih awal untuk lompat rendah.
 - Tabrakan memperlambat selama 0,5 detik. Tetap bisa menyelesaikan lomba.
+- Dialog berbunyi seperti suku kata pendek mengikuti huruf, dengan nada berbeda untuk Phi/Piwww/narator. Suara mengikuti toggle SFX, berhenti ketika teks dilewati, pindah scene, membuka pengaturan, atau tab tidak aktif. Ini efek suara sintetis, bukan pembacaan kalimat/TTS.
 - Pengaturan menjeda runner, typewriter, dan loading. BGM/SFX tersimpan terpisah. Audio diaktifkan setelah interaksi pengguna.
 - Lanjutkan tersedia di menu jika ada save. Reload saat runner mengulang lintasan seed yang sama, tanpa menggandakan hadiah.
 - Tampilan portrait menampilkan permintaan rotasi. Ukuran desain 1920×1080 diskalakan proporsional dan diberi letterbox.
@@ -69,7 +70,7 @@ Penyesuaian terhadap nama pada brief:
 | `caffee_gbk_choice.png` | Tidak ada di repo; diunduh dari node Figma 26:1811 sebagai `public/design/imgCaffeeGbkChoice.png` |
 | Potret setengah badan, ikon HUD, narrator, fullscreen, settings | Tidak ada di repo; diunduh dari Figma, tanpa menggambar ulang |
 | Font | Jersey 10 dan Jersey 20 dari Google Fonts, disimpan lokal |
-| Audio | Repo tidak menyediakan audio; hook BGM tersedia, SFX dasar disintesis Web Audio |
+| Audio | Repo tidak menyediakan audio; hook BGM tersedia, SFX dan suara dialog per suku kata disintesis Web Audio |
 
 Aset Figma awalnya gagal di host `www.figma.com`; endpoint `figma.com` berhasil. Tidak ada aset yang masih menunggu unduhan.
 
@@ -126,26 +127,27 @@ Batas inklusif: Happy ≥85%, Gebetan ≥50%, Teman ≥30%, Kenal di bawah 30%.
 npm test
 npm run test:e2e
 node tests/mobile.js
+node tests/dialog-audio.js
 ```
 
 Jalankan server dev pada `http://127.0.0.1:5173` sebelum E2E. E2E default memakai Edge terpasang. Untuk Chrome: set environment variable `BROWSER_CHANNEL=chrome`. Screenshot dan laporan di `test-results/`.
 
 Unit test memeriksa seluruh nilai gaji, batas ending, transaksi idempoten, save rusak, seed berulang, 100 lintasan yang dapat diselesaikan sempurna, collision tanpa game over, keempat ending dari transaksi 3 bulan legal, dan ketercapaian Happy di semua durasi.
 
-E2E mengunjungi scene melalui UI dan fixture save, menguji kontrol runner, pause, reload gajian/pembelian, opsi disabled, ending menghapus save, dan portrait/landscape. Simulasi keempat ending menggunakan logika ekonomi dan fisika yang sama dengan game; bukan empat perjalanan manual penuh.
+E2E menjalankan alur UI 6 bulan dan mengunjungi scene melalui UI dan fixture save, menguji kontrol runner, pause, reload gajian/pembelian, opsi disabled, ending menghapus save, dan portrait/landscape. Simulasi keempat ending menggunakan logika ekonomi dan fisika yang sama dengan game; bukan empat perjalanan manual penuh.
 
 ## Desain dan penyesuaian yang disengaja
 
 Token dari Figma: frame 1920×1080; ink #302e29, cream #f2e8cf, yellow #ffad00, blue #8dd9e8; border 3px; tombol padding 12px; dialog 1700×320 pada x110 / bottom70; sprite dan potret menggunakan ukuran node. Metadata seluruh node yang disebut brief telah dibaca via Figma MCP.
 
 **Kesamaan 1:1 untuk setiap layar belum diklaim.** Selain nilai dinamis dan dialog improvisasi, ada perbedaan yang diperlukan/masih terbuka:
-- Durasi Figma 1/6/12 tetap pada posisi asli; opsi 3 bulan ditambahkan untuk brief/QA.
+- Durasi Figma 1/6/12 tetap pada posisi asli. Pilihan 3 bulan telah dihapus dari UI; save lama 3 bulan masih dapat dilanjutkan dan simulasi QA 3 bulan tetap tersedia.
 - Figma runner adalah lintasan statis berplatform terputus dan petunjuk A/D; brief meminta auto-run prosedural tanpa game over. Versi ini memakai ground kontinu, parallax dan kontrol tap/tahan. Layout runner tidak pixel-identical terhadap frame statis.
 - BGM dan SFX dipisahkan di popup, menggantikan satu switch Sound. Tutup menggantikan Quit karena browser tidak bisa menutup tab yang dibuka pengguna.
 - Layar hasil lari dan ending tidak memiliki node khusus yang diberikan; menggunakan komponen/token yang sama.
 - Gaji contoh Figma +50.000 diganti nilai 5.000–30.000 sesuai aturan brief.
 - Teks narasi/dialog diganti dari placeholder lorem ipsum; data menyediakan {player}, {partner}, {love}, {result}.
-- Happy Ending masih placeholder pernikahan sesuai instruksi. Hook `bus.on('ending:happy', ...)` tersedia.
+- Happy Ending menceritakan Phi dan Piwww pacaran sampai ke jenjang pernikahan; adegan visual khusus masih placeholder. Hook `bus.on('ending:happy', ...)` tersedia.
 - Belum ada track BGM. Tambahkan `audio.register('bgm', localUrl)` di bootstrap sebelum game dimulai.
 - Screenshot QA membandingkan tata letak utama; belum ada metrik pixel-diff otomatis seluruh variasi frame.
 
@@ -153,7 +155,7 @@ Token dari Figma: frame 1920×1080; ink #302e29, cream #f2e8cf, yellow #ffad00, 
 
 1. Disepakati sementara 20 hati per runner (Figma contoh 10), agar ekonomi gaji/nonton tetap memungkinkan Happy di semua durasi tanpa mengubah biaya.
 2. Apakah cinta prolog memang masuk target akhir? Implementasi menghitungnya di kedua sisi rasio.
-3. Apakah durasi 3 bulan tetap ingin ditampilkan di rilis, atau hanya untuk QA?
+3. Durasi rilis hanya 1/6/12 bulan sesuai revisi; durasi 3 bulan hanya untuk kompatibilitas save lama dan simulasi QA.
 4. Apakah runner harus mengikuti platform berlubang di Figma, atau auto-run ground kontinu sesuai interpretasi brief ini?
 5. Dialog Indonesia santai adalah improvisasi. Audio dan adegan pernikahan menunggu aset/cerita lanjutan.
 

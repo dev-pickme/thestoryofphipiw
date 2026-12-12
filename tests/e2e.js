@@ -19,7 +19,9 @@ async function dialogs(until) {
 await page.goto('http://127.0.0.1:5173'); await ready(); await screenshot('start');
 await click('Mulai Cerita'); await scene('select_character'); await screenshot('select_character');
 await click('Bermain Sebagai Phi'); await scene('select_month'); await screenshot('select_month');
-await click('Pilih 3 Bulan'); await scene('main_menu'); await screenshot('main_menu');
+assert.deepEqual(await page.locator('.month-card button').allTextContents(), ['Pilih 1 Bulan', 'Pilih 6 Bulan', 'Pilih 12 Bulan']);
+assert.equal(await page.getByRole('button', { name: 'Pilih 3 Bulan', exact: true }).count(), 0);
+await click('Pilih 6 Bulan'); await scene('main_menu'); await screenshot('main_menu');
 await click('Mulai'); await scene('prologue_start'); await screenshot('prologue_start');
 await dialogs('prologue_room'); await screenshot('prologue_room');
 await dialogs('minigame_running');
@@ -33,10 +35,10 @@ await screenshot('gajian'); await page.reload(); await ready(); await click('Lan
 await click('Ambil Gaji'); await dialogs('minigame_selector'); await screenshot('minigame_selector');
 assert.ok(await page.getByRole('button', { name: /Makan Bersama/ }).isDisabled());
 await click('Engga dulu deh');
-for (let month = 2; month <= 3; month++) { await scene('gajian'); assert.equal((await state()).currentMonth, month); await click('Ambil Gaji'); await dialogs('minigame_selector'); await click('Engga dulu deh'); }
+for (let month = 2; month <= 6; month++) { await scene('gajian'); assert.equal((await state()).currentMonth, month); await click('Ambil Gaji'); await dialogs('minigame_selector'); await click('Engga dulu deh'); }
 await scene('ending'); await screenshot('ending'); assert.equal(await page.evaluate(() => localStorage.getItem('phipiw.save.v1')), null);
 assert.equal(await page.locator('[data-ending]').getAttribute('data-ending'), 'kenal');
-console.log('PASS natural start → prologue runner → 3 months → ending, save/load and pause');
+console.log('PASS natural start → prologue runner → 6 months → ending, save/load and pause');
 const fixtures = ['prologue_gbk_first_meet','prologue_gbk_after_minigame','prologue_caffee','prologue_stasiun','story_room','story_gbk_after_run','story_other_action','loading_work','nongkrong_loading','nonton_loading','pulang_loading','minigame_run'];
 for (const name of fixtures) {
  await page.evaluate(async name => { const { initialState, update } = await import('/src/core/GameState.js'); const s = initialState(); Object.assign(s, { scene: name, character: 'female', money: 80000, love: 25 }); s.flags['run:prologue'] = { hearts: 20, won: true, love: 25 }; update(s); localStorage.setItem('phipiw.save.v1', JSON.stringify(s)); }, name);
