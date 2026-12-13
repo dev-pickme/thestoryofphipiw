@@ -1,0 +1,14 @@
+/* Figma 34:451, reviewed with all original frame nodes for revision 1.2. */
+.settings-overlay{position:absolute;inset:0;pointer-events:auto;background:#302e29b3;display:grid;place-items:center}
+.settings-menu{width:1000px;background:var(--cream);border:var(--border);box-shadow:2px 4px black;padding:32px;display:flex;flex-direction:column;gap:44px}
+.settings-header{display:flex;flex-direction:column;gap:8px;width:100%}.settings-header h1{font-size:64px}.settings-rule{height:4px;width:930px;background:var(--ink)}
+.settings-controls{display:flex;flex-direction:column;gap:24px;width:100%}.settings-controls .switch-row{font-size:40px;width:100%}
+.volume-row{width:920px;padding:12px 0;display:flex;align-items:center}.volume-slider{appearance:none;margin:0;width:100%;height:12px;border:var(--border);border-radius:100px;background:linear-gradient(to right,#2c692b var(--volume),#e7ffe6 var(--volume));cursor:pointer}
+.volume-slider::-webkit-slider-thumb{appearance:none;width:22px;height:22px;background:#2c692b;border:var(--border);border-radius:12px}
+.volume-slider::-moz-range-thumb{width:16px;height:16px;background:#2c692b;border:var(--border);border-radius:12px}
+.settings-actions{display:flex;gap:24px;justify-content:flex-end}.settings-actions .button{font-size:24px;box-shadow:2px 4px var(--ink)}.settings-actions .return-button{background:#e88d8d}
+.global-button.fullscreen[aria-pressed=true]{background:var(--yellow)}
+.dialog-next[hidden]{display:none}.dialog-box{cursor:pointer}.salary-transfer{position:absolute;left:0;top:0;z-index:8;display:flex;flex-direction:column;align-items:center;font-size:36px;white-space:nowrap;pointer-events:none}.salary-transfer img{width:100px;height:100px;object-fit:contain}.salary-transfer span{background:var(--cream);border:var(--border);padding:4px 12px}
+.hud-icon{position:absolute;left:-32px;top:50%;transform:translateY(-50%);width:58px;height:58px;overflow:hidden}
+.hud-pill.month .hud-icon img{position:absolute;transform:none;width:124.05%;height:122.75%;left:-12.03%;top:-10.51%;max-width:none}
+.run-counter{display:flex;align-items:center;gap:6px;padding:8px 30px}.run-counter img{width:24px;height:24px;object-fit:cover}.race-flag{position:absolute;right:110px;top:128px;width:32px;height:32px;object-fit:contain;pointer-events:none}

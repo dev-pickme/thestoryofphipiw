@@ -5,15 +5,16 @@ import { el, img } from '../../ui/dom.js';
 import { audio } from '../../core/Audio.js';
 import { createRun, step, jump, releaseJump, won } from './simulation.js';
 export function startRunner(root, manager, onFinish) {
- const run = createRun((GameState.seed + (GameState.flags.runPrologue ? 0 : GameState.currentMonth)) >>> 0);
+ const run = createRun((GameState.seed + (GameState.flags.runPrologue ? 0 : GameState.currentMonth)) >>> 0, { gaps: !GameState.flags.runPrologue });
  const canvas = el('canvas', 'run-canvas'); canvas.width = 1920; canvas.height = 1080; canvas.setAttribute('aria-label', 'Lintasan lari. Space, panah atas, atau ketuk untuk melompat. Tahan untuk lompat tinggi.');
  const ctx = canvas.getContext('2d', { alpha: false }); ctx.imageSmoothingEnabled = false;
  const gender = GameState.character, other = gender === 'male' ? 'female' : 'male';
  const player = img(manifest[gender + '_run'], 'runner'), opponent = img(manifest[other + '_run'], 'runner shadow');
  const tracks = el('div', 'race-tracks'), pFill = el('div', 'race-fill'), oFill = el('div', 'race-fill'), pIcon = img(manifest[gender + '_run']), oIcon = img(manifest[other + '_run']);
  for (const [fill, icon, name] of [[oFill, oIcon, 'Lawan'], [pFill, pIcon, 'Kamu']]) { const bar = el('div', 'race-track'); bar.setAttribute('aria-label', name); bar.append(fill, icon); tracks.append(bar); }
- const counter = el('div', 'run-counter', 'Kumpulkan cinta 0/' + BALANCE.RUN.hearts), instructions = el('p', 'run-instructions', 'Space / ↑ / ketuk untuk lompat\nTahan untuk lompat tinggi · lepas untuk lompat rendah');
- root.append(canvas, opponent, player, tracks, counter, instructions);
+ const counter = el('div', 'run-counter'), countText = el('span', '', '0/' + BALANCE.RUN.hearts), instructions = el('p', 'run-instructions', 'Space / ↑ / ketuk untuk lompat\nTahan untuk melompati lubang');
+ counter.append(el('span', '', 'Kumpulkan'), img(manifest.loveIcon), countText);
+ root.append(canvas, opponent, player, tracks, img(manifest.raceFlag, 'race-flag'), counter, instructions);
  const controller = new AbortController(), signal = controller.signal;
  const down = () => { if (!manager.paused && !manager.transitioning) { audio.unlock(); if (jump(run)) audio.sfx(); } };
  canvas.addEventListener('pointerdown', e => { e.preventDefault(); canvas.setPointerCapture(e.pointerId); down(); }, { signal });
@@ -22,7 +23,7 @@ export function startRunner(root, manager, onFinish) {
  document.addEventListener('keydown', e => { if (['Space', 'ArrowUp'].includes(e.code) && !e.target.closest('#modal, #global')) { e.preventDefault(); if (!e.repeat) down(); } }, { signal });
  document.addEventListener('keyup', e => { if (['Space', 'ArrowUp'].includes(e.code)) releaseJump(run); }, { signal });
  const ground = 827, playerScreen = 160;
- let raf, last = performance.now(), accumulator = 0, oldHearts = -1, oldPose = '', stopped = false;
+ let raf, last = performance.now(), accumulator = 0, oldHearts = -1, oldPose = '', oldOpponentPose = '', stopped = false;
  // Scenery is rendered from repository layers; GIFs stay animated as DOM images.
  function tile(key, y, height, speed, offset = 0) {
   const image = images[key]; if (!image) return; const width = image.naturalWidth / image.naturalHeight * height, start = -((run.x * speed + offset) % width);
@@ -36,24 +37,38 @@ export function startRunner(root, manager, onFinish) {
   ctx.fillStyle = '#61c2fd'; ctx.fillRect(0, 0, 1920, 1080);
   tile('sky_run', 0, 1080, .05); tile('cloud_run', -120, 850, .18); tile('gbk_run', -100, 1100, .4, -1100);
   ctx.fillStyle = '#302e29'; ctx.fillRect(0, ground, 1920, 1080 - ground);
-  const floor = images.platform_base, floorWidth = 247, floorStep = 221;
-  for (let x = -(run.x % floorStep) - floorStep; x < 1920; x += floorStep) ctx.drawImage(floor, x, ground - 35, floorWidth, 356);
   const camera = run.x - playerScreen;
+  const floor = images.platform_base, floorWidth = 247, floorStep = 221;
+  // Clip the same world-space gaps used by collision: no invisible floor over a hole.
+  ctx.save(); ctx.beginPath(); let solidStart = camera - 247;
+  for (const gap of run.gaps) {
+   if (gap.x + gap.width <= solidStart) continue;
+   if (gap.x >= camera + 2167) break;
+   if (gap.x > solidStart) ctx.rect(solidStart - camera, ground - 35, gap.x - solidStart, 400);
+   solidStart = gap.x + gap.width;
+  }
+  if (solidStart < camera + 2167) ctx.rect(solidStart - camera, ground - 35, camera + 2167 - solidStart, 400);
+  ctx.clip();
+  for (let x = Math.floor((camera - 247) / floorStep) * floorStep; x < camera + 1920; x += floorStep) ctx.drawImage(floor, x - camera, ground - 35, floorWidth, 356);
+  ctx.restore();
   drawObject('start', -camera + 100, ground, 49, 307);
   drawObject('finish', BALANCE.RUN.length - camera + 100, ground, 165, 445);
   ctx.font = '64px Jersey20'; ctx.fillStyle = '#302e29';
   if (100 - camera > -200) ctx.fillText('Start', 45 - camera, ground - 335);
   if (BALANCE.RUN.length - camera < 1920) ctx.fillText('Finish', BALANCE.RUN.length - camera + 50, ground - 470);
-  for (const o of run.obstacles) drawObject(o.big ? 'rintangan_pagar_besar' : 'rintangan_pagar_kecil', o.x - camera, ground, o.width, o.height);
+  for (const o of run.obstacles) drawObject('rintangan_pagar_kecil', o.x - camera, ground, o.width, o.height);
   for (const h of run.hearts) if (!h.taken) drawObject('cinta_item', h.x - camera - 29, ground - h.y + 29, 58, 58);
-  const pose = run.y > 0 ? 'jump' : 'run'; if (pose !== oldPose) { player.src = manifest[gender + '_' + pose]; oldPose = pose; }
+  const pose = run.y !== 0 ? 'jump' : 'run'; if (pose !== oldPose) { player.src = manifest[gender + '_' + pose]; oldPose = pose; }
   player.style.transform = 'translate(' + (playerScreen - 54) + 'px,' + (ground - 150 - run.y) + 'px)';
-  opponent.style.transform = 'translate(' + Math.max(-150, Math.min(1940, run.opponentX - camera - 54)) + 'px,' + (ground - 150) + 'px)';
+  let opponentY = 0;
+  for (const gap of run.gaps) { const phase = (run.opponentX - gap.x + 150) / (gap.width + 300); if (phase > 0 && phase < 1) opponentY = Math.sin(phase * Math.PI) * 210; }
+  const opponentPose = opponentY > 0 ? 'jump' : 'run'; if (opponentPose !== oldOpponentPose) { opponent.src = manifest[other + '_' + opponentPose]; oldOpponentPose = opponentPose; }
+  opponent.style.transform = 'translate(' + Math.max(-150, Math.min(1940, run.opponentX - camera - 54)) + 'px,' + (ground - 150 - opponentY) + 'px)';
   player.style.opacity = run.stun > 0 ? '.55' : '1';
   const pp = run.x / BALANCE.RUN.length, op = run.opponentX / BALANCE.RUN.length;
   pFill.style.width = pp * 100 + '%'; oFill.style.width = op * 100 + '%'; pIcon.style.left = pp * 1668 + 'px'; oIcon.style.left = op * 1668 + 'px';
-  if (oldHearts !== run.heartsCollected) { if (oldHearts >= 0) audio.sfx('heart'); oldHearts = run.heartsCollected; counter.textContent = 'Kumpulkan cinta ' + oldHearts + '/' + BALANCE.RUN.hearts; }
-  if (run.done) { stopped = true; onFinish(run.heartsCollected, won(run)); } else raf = requestAnimationFrame(frame);
+  if (oldHearts !== run.heartsCollected) { if (oldHearts >= 0) audio.sfx('heart'); oldHearts = run.heartsCollected; countText.textContent = oldHearts + '/' + BALANCE.RUN.hearts; }
+  if (run.done) { stopped = true; onFinish(run.heartsCollected, won(run), run.fallen); } else raf = requestAnimationFrame(frame);
  }
  raf = requestAnimationFrame(frame);
  return () => { stopped = true; cancelAnimationFrame(raf); controller.abort(); };

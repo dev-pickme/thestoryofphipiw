@@ -1,3 +1,19 @@
+# Revisi 1.2 — 13 Desember 2026
+
+- 15/15 unit test lulus, termasuk 100 seed lari sempurna, jatuh, cooldown satu bulan, transaksi gaji, dan migrasi volume.
+- tests/revision12.js lulus: navigasi arrow/Enter, gaji sebelum/sesudah klaim dan animasi, dialog tap/Space, slider dan persistensi, gain SFX, warna fullscreen, kedua rute stasiun, jatuh, reload saat pemulihan, dan pembukaan lari kembali.
+- tests/dialog-audio.js lulus: waveform suara dialog, kedua suara karakter, mute/jeda/cleanup, durasi 1/6/12 dan Happy Ending pernikahan.
+- tests/mobile.js lulus: sentuhan, fullscreen, persistensi pengaturan pada emulasi mobile.
+- npm run test:e2e lulus: perjalanan penuh 6 bulan, seluruh fixture scene, pembelian/reload, kedua karakter, responsive, tanpa browser/HTTP error.
+- npm run build berhasil.
+- Audit 48 frame referensi: docs/FIGMA_AUDIT_1.2.md. Screenshot setting_menu ditinjau; panel mengikuti ukuran, posisi dan kontrol referensi terbaru.
+
+Batas: BGM belum memiliki file sumber; slider siap mengatur track terdaftar. Tidak ada klaim pixel-perfect semua frame atau benchmark ponsel fisik.
+
+---
+
+## Arsip QA versi awal (sebagian perilaku diganti Revisi 1.2)
+
 # Laporan QA — 12 Desember 2026
 
 ## Revisi durasi, Happy Ending, dan suara dialog

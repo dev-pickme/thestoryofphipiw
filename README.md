@@ -23,11 +23,11 @@ Hasil statis berada di `dist/`. `base: './'` membuat path aset aman untuk subfol
 ## Bermain
 
 - Pilih Phi atau Piwww dan durasi 1, 6, atau 12 bulan.
-- Dialog: klik **Lanjutkan**, Enter, atau Space. Tekan pertama menampilkan kalimat lengkap; tekan berikutnya melanjutkan.
+- Dialog: tap area cerita atau Space. Tekan pertama menampilkan kalimat lengkap; tekan berikutnya melanjutkan. Tombol **Lanjutkan** muncul setelah teks selesai. Gunakan arrow untuk memilih tombol menu dan Enter untuk konfirmasi.
 - Runner bergerak otomatis. Space, ↑, atau sentuh/klik area lintasan untuk lompat. Tahan untuk lompat tinggi; lepas lebih awal untuk lompat rendah.
-- Tabrakan memperlambat selama 0,5 detik. Tetap bisa menyelesaikan lomba.
+- Pagar kecil memperlambat selama 0,5 detik. Lari bulanan memiliki lubang: jatuh mengakhiri ronde dan memicu cerita sakit. Hati yang terkumpul tetap disimpan tanpa bonus finish; lari dikunci satu bulan berikutnya, lalu dibuka kembali. Tutorial prolog tanpa lubang.
 - Dialog berbunyi seperti suku kata pendek mengikuti huruf, dengan nada berbeda untuk Phi/Piwww/narator. Suara mengikuti toggle SFX, berhenti ketika teks dilewati, pindah scene, membuka pengaturan, atau tab tidak aktif. Ini efek suara sintetis, bukan pembacaan kalimat/TTS.
-- Pengaturan menjeda runner, typewriter, dan loading. BGM/SFX tersimpan terpisah. Audio diaktifkan setelah interaksi pengguna.
+- Pengaturan menjeda runner, typewriter, dan loading. Switch dan slider volume BGM/SFX tersimpan terpisah di setting_menu. Audio diaktifkan setelah interaksi pengguna.
 - Lanjutkan tersedia di menu jika ada save. Reload saat runner mengulang lintasan seed yang sama, tanpa menggandakan hadiah.
 - Tampilan portrait menampilkan permintaan rotasi. Ukuran desain 1920×1080 diskalakan proporsional dan diberi letterbox.
 
@@ -78,7 +78,7 @@ Aset Figma awalnya gagal di host `www.figma.com`; endpoint `figma.com` berhasil.
 
 Satu `GameState` dengan event bus. Key save `phipiw.save.v1`; setting `phipiw.settings.v1`. Scene dan index dialog disimpan, dengan validasi untuk save rusak. Scene transisi fade memiliki `enter()` dan `exit()`; listener, RAF, interval dan timer dibersihkan ketika keluar.
 
-Pembayaran gaji memakai flag `salary:bulan`; hasil lari memakai `run:prologue` / `run:bulan`; pembelian memakai `action:bulan`. Operasi idempoten: reload gajian, hasil lari, atau loading kegiatan tidak menggandakan uang/cinta. Ending menghapus save permainan, mempertahankan setting.
+Nominal gaji ditawarkan tanpa mengubah saldo; klik Ambil Gaji membayar sekali dan menganimasikan nominal tersebut ke HUD selama 1,2 detik. Reload saat animasi tetap aman. Pembayaran gaji memakai flag `salary:bulan`; hasil lari memakai `run:prologue` / `run:bulan`; pembelian memakai `action:bulan`. Operasi idempoten: reload gajian, hasil lari, atau loading kegiatan tidak menggandakan uang/cinta. Ending menghapus save permainan, mempertahankan setting.
 
 Satu iterasi loop = satu bulan, sesuai diagram brief. Label Senin–Jumat dan kegiatan Sabtu bersifat naratif, bukan simulasi empat minggu terpisah. `deadline.month` menyimpan bulan yang tersisa; `week:4` menyatakan empat minggu pada bulan tersebut. HUD memperlihatkan bulan berjalan dan total.
 
@@ -86,7 +86,7 @@ Satu iterasi loop = satu bulan, sesuai diagram brief. Label Senin–Jumat dan ke
 
 Gaji acak uniform: 5.000 + integer(0..25) × 1.000. Nongkrong 10.000/+1/3 detik; nonton 50.000/+7/4 detik; pulang 0/0/2 detik; bekerja 3 detik.
 
-Setiap runner memiliki **20 hati**, +1 per hati, bonus menang +5 / kalah +2.
+Setiap runner memiliki **20 hati**, +1 per hati, bonus finish menang +5 / kalah +2. Jatuh tidak mendapat bonus finish.
 
 ```text
 maxRunLove = hearts × perHeart + winBonus = 20 + 5 = 25
@@ -128,6 +128,7 @@ npm test
 npm run test:e2e
 node tests/mobile.js
 node tests/dialog-audio.js
+node tests/revision12.js
 ```
 
 Jalankan server dev pada `http://127.0.0.1:5173` sebelum E2E. E2E default memakai Edge terpasang. Untuk Chrome: set environment variable `BROWSER_CHANNEL=chrome`. Screenshot dan laporan di `test-results/`.
@@ -142,8 +143,8 @@ Token dari Figma: frame 1920×1080; ink #302e29, cream #f2e8cf, yellow #ffad00, 
 
 **Kesamaan 1:1 untuk setiap layar belum diklaim.** Selain nilai dinamis dan dialog improvisasi, ada perbedaan yang diperlukan/masih terbuka:
 - Durasi Figma 1/6/12 tetap pada posisi asli. Pilihan 3 bulan telah dihapus dari UI; save lama 3 bulan masih dapat dilanjutkan dan simulasi QA 3 bulan tetap tersedia.
-- Figma runner adalah lintasan statis berplatform terputus dan petunjuk A/D; brief meminta auto-run prosedural tanpa game over. Versi ini memakai ground kontinu, parallax dan kontrol tap/tahan. Layout runner tidak pixel-identical terhadap frame statis.
-- BGM dan SFX dipisahkan di popup, menggantikan satu switch Sound. Tutup menggantikan Quit karena browser tidak bisa menutup tab yang dibuka pengguna.
+- Runner tetap auto-run prosedural dengan kontrol tap/tahan. Revisi 1.2 menambahkan platform berlubang dan hanya pagar kecil. HUD runner memakai penghitung hati tengah, dua indikator posisi, dan bendera finish dari Figma; layout lintasan prosedural tidak pixel-identical terhadap frame statis.
+- Popup lama dihapus. setting_menu mengikuti node 34:451: panel tengah, Musik/Efek Suara, dua slider, Menu Awal dan Kembali.
 - Layar hasil lari dan ending tidak memiliki node khusus yang diberikan; menggunakan komponen/token yang sama.
 - Gaji contoh Figma +50.000 diganti nilai 5.000–30.000 sesuai aturan brief.
 - Teks narasi/dialog diganti dari placeholder lorem ipsum; data menyediakan {player}, {partner}, {love}, {result}.
@@ -156,6 +157,10 @@ Token dari Figma: frame 1920×1080; ink #302e29, cream #f2e8cf, yellow #ffad00, 
 1. Disepakati sementara 20 hati per runner (Figma contoh 10), agar ekonomi gaji/nonton tetap memungkinkan Happy di semua durasi tanpa mengubah biaya.
 2. Apakah cinta prolog memang masuk target akhir? Implementasi menghitungnya di kedua sisi rasio.
 3. Durasi rilis hanya 1/6/12 bulan sesuai revisi; durasi 3 bulan hanya untuk kompatibilitas save lama dan simulasi QA.
-4. Apakah runner harus mengikuti platform berlubang di Figma, atau auto-run ground kontinu sesuai interpretasi brief ini?
+4. Jatuh bulan N mengunci lari pada bulan N+1; tersedia kembali bulan N+2. Bulan terakhir langsung menuju ending setelah cerita cedera.
 5. Dialog Indonesia santai adalah improvisasi. Audio dan adegan pernikahan menunggu aset/cerita lanjutan.
 
+
+## Revisi 1.2
+
+story_room mempunyai dialog berbeda untuk masing-masing 12 bulan, selalu menuju minigame_selector. Nongkrong dan nonton menuju story_stasiun sebelum pergantian bulan/loading_work. Saat cedera, dialog kamar membahas pemulihan. HUD disesuaikan dari audit 48 frame referensi (termasuk setting_menu baru): crop ikon bulan diperbarui; prologue_start/loading_work tanpa HUD; runner memakai HUD khusus. Lihat docs/FIGMA_AUDIT_1.2.md.

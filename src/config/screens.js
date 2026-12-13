@@ -15,8 +15,8 @@ export const SCREENS = {
     "https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=26-591",
     "https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=26-625"
   ],
-  "setting_popup": [
-    "https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=26-2766"
+  "setting_menu": [
+    "https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=34-451"
   ],
   "prologue_start": [
     "https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=26-667",

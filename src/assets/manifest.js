@@ -1,6 +1,7 @@
 const root = import.meta.env.BASE_URL;
 const asset = path => root + 'assets/' + path;
 export const manifest = {
+  raceFlag: root + 'design/race-flag.png',
   fullscreenIcon: root + 'design/imgGroup1.svg', settingIcon: root + 'design/imgSetting.svg',
   maleHalf: root + 'design/imgMaleHalfDefault.png', femaleHalf: root + 'design/imgFemaleHalfDefault.png',
   loveIcon: root + 'design/imgLoveIcon.png', moneyIcon: root + 'design/imgMoneyIcon.png', monthIcon: root + 'design/imgMonthIcon.png',

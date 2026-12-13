@@ -6,7 +6,7 @@ export const BALANCE = {
   WORK_LOADING_SEC: 3,
   ENDING_THRESHOLD: { happy: 0.85, gebetan: 0.50, teman: 0.30 },
   RUN_LOVE: { perHeart: 1, winBonus: 5, loseBonus: 2 },
-  RUN: { hearts: 20, length: 15000, speed: 620, gravity: 2200, jump: 970, shortJump: 620, minGap: 900, stunSec: 0.5 },
+  RUN: { hearts: 20, length: 15000, speed: 620, gravity: 2200, jump: 970, shortJump: 780, minGap: 900, stunSec: 0.5 },
   MAX_LOVE_PER_MONTH: null
 };
 export const maxRunLove = () => BALANCE.RUN.hearts * BALANCE.RUN_LOVE.perHeart + BALANCE.RUN_LOVE.winBonus;

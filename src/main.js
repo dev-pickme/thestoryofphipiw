@@ -1,11 +1,13 @@
 import './styles/main.css';
 import './styles/refinements.css';
+import './styles/revision12.css';
 import { el } from './ui/dom.js';
 import { preload } from './assets/manifest.js';
 import { GameState, update, bus } from './core/GameState.js';
 import { readSettings, readSave, save } from './core/Save.js';
 import { SceneManager } from './core/SceneManager.js';
-import { installGlobal } from './scenes/setting_popup.js';
+import { installGlobal } from './scenes/setting_menu.js';
+import { installKeyboardNavigation } from './core/KeyboardNavigation.js';
 import start from './scenes/start.js';
 import select_character from './scenes/select_character.js';
 import select_month from './scenes/select_month.js';
@@ -28,8 +30,10 @@ import nongkrong_loading from './scenes/nongkrong_loading.js';
 import nonton_loading from './scenes/nonton_loading.js';
 import pulang_loading from './scenes/pulang_loading.js';
 import ending from './scenes/ending.js';
+import story_stasiun from './scenes/story_stasiun.js';
+import story_injury from './scenes/story_injury.js';
 import run_result from './minigames/run/resultScreen.js';
-const scenes = { start, select_character, select_month, main_menu, prologue_start, prologue_room, prologue_gbk_first_meet, prologue_gbk_after_minigame, prologue_caffee, prologue_stasiun, loading_work, gajian, story_room, minigame_selector, minigame_running, minigame_run, story_gbk_after_run, story_other_action, nongkrong_loading, nonton_loading, pulang_loading, ending, run_result };
+const scenes = { start, select_character, select_month, main_menu, prologue_start, prologue_room, prologue_gbk_first_meet, prologue_gbk_after_minigame, prologue_caffee, prologue_stasiun, loading_work, gajian, story_room, minigame_selector, minigame_running, minigame_run, story_gbk_after_run, story_other_action, nongkrong_loading, nonton_loading, pulang_loading, ending, run_result, story_stasiun, story_injury };
 const stage = document.querySelector('#game'), root = document.querySelector('#scene');
 function resize() { stage.style.transform = 'scale(' + Math.min(innerWidth / 1920, innerHeight / 1080) + ')'; }
 addEventListener('resize', resize); resize();
@@ -45,6 +49,7 @@ if (failed.length) {
 } else {
  const manager = new SceneManager(root, scenes);
  installGlobal(manager);
+ installKeyboardNavigation(manager);
  const saved = readSave();
  if (saved && scenes[saved.scene]) { update(saved); await manager.go('main_menu'); } else await manager.go('start');
  // Save on visibility change; interrupted runs restart from their deterministic seed.

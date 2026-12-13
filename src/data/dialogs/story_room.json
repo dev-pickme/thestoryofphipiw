@@ -1,26 +1,264 @@
-[
-  {
-    "speaker": "player",
-    "text": "Akhirnya Jumat juga. {partner}, besok ketemu jam tujuh seperti biasa?",
-    "sprite": "phone",
-    "bg": "room_split"
-  },
-  {
-    "speaker": "partner",
-    "text": "Boleh. Kali ini mau ngapain? Aku kosong sampai sore.",
-    "sprite": "phone",
-    "bg": "room_split"
-  },
-  {
-    "speaker": "player",
-    "text": "Aku cek dompet dulu... yang penting bisa ketemu kamu.",
-    "sprite": "phone",
-    "bg": "room_split"
-  },
-  {
-    "speaker": "partner",
-    "text": "Hahaha, pilih yang nyaman aja. Waktu barengnya juga berharga.",
-    "sprite": "phone",
-    "bg": "room_split"
-  }
-]
+{
+  "months": [
+    [
+      {
+        "speaker": "player",
+        "text": "Akhirnya Jumat pertama sejak kita janjian rutin. Aku sudah pasang dua alarm buat besok.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "partner",
+        "text": "Dua alarm? Yang satu buat bangun, yang satu buat ingat aku, ya?",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "player",
+        "text": "Ketahuan. Kita tentukan kegiatan Sabtu di sini, yuk.",
+        "sprite": "phone",
+        "bg": "room_split"
+      }
+    ],
+    [
+      {
+        "speaker": "player",
+        "text": "Minggu ini kerjaan lumayan padat. Rasanya butuh udara segar dan teman ngobrol.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "partner",
+        "text": "Aku juga. Notifikasi dari kamu lumayan bikin capeknya berkurang.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "player",
+        "text": "Kalau begitu, pilih kegiatan Sabtu kita, yuk. Biar ada yang ditunggu.",
+        "sprite": "phone",
+        "bg": "room_split"
+      }
+    ],
+    [
+      {
+        "speaker": "player",
+        "text": "Tadi playlist kita muncul waktu aku di perjalanan. Jadi ingat obrolan terakhir.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "partner",
+        "text": "Lagu yang kamu nyanyikan fals itu? Masih terngiang, sih.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "player",
+        "text": "Waduh. Sabtu ini aku tebus dengan kegiatan yang seru. Kita pilih, ya.",
+        "sprite": "phone",
+        "bg": "room_split"
+      }
+    ],
+    [
+      {
+        "speaker": "player",
+        "text": "Sekarang aku hafal jam kamu biasanya balas chat. Kok bisa, ya?",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "partner",
+        "text": "Mungkin karena kamu selalu muncul pas aku mau istirahat.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "player",
+        "text": "Pas banget. Besok kita istirahat dari rutinitas bareng. Pilih kegiatan dulu, yuk.",
+        "sprite": "phone",
+        "bg": "room_split"
+      }
+    ],
+    [
+      {
+        "speaker": "player",
+        "text": "Aku nemu foto waktu kita pertama kali ketemu. Ekspresiku tegang banget.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "partner",
+        "text": "Aku juga gugup, tahu. Untung kamu mulai dengan candaan receh.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "player",
+        "text": "Berarti candaan itu berjasa. Sabtu besok mau ngapain? Kita pilih di menu kegiatan.",
+        "sprite": "phone",
+        "bg": "room_split"
+      }
+    ],
+    [
+      {
+        "speaker": "player",
+        "text": "Sudah setengah tahun kita sering ketemu. Cepat juga, ya.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "partner",
+        "text": "Iya. Dulu cuma teman satu lobby, sekarang jadi teman cerita hampir setiap hari.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "player",
+        "text": "Aku senang kita tetap menyempatkan waktu. Yuk, tentukan kegiatan Sabtu ini.",
+        "sprite": "phone",
+        "bg": "room_split"
+      }
+    ],
+    [
+      {
+        "speaker": "player",
+        "text": "Tadi aku hampir kirim cerita panjang, terus kepikiran lebih enak cerita langsung.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "partner",
+        "text": "Simpan buat besok. Aku mau dengar sambil lihat ekspresi kamu.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "player",
+        "text": "Siap. Biar tempatnya cocok buat cerita, kita pilih kegiatan Sabtu dulu.",
+        "sprite": "phone",
+        "bg": "room_split"
+      }
+    ],
+    [
+      {
+        "speaker": "player",
+        "text": "Hari ini ada hal kecil yang bikin aku bangga. Nanti aku ceritain.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "partner",
+        "text": "Aku penasaran! Hal kecil juga boleh dirayakan, lho.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "player",
+        "text": "Setuju. Kita rayakan dengan waktu bareng Sabtu ini. Pilih kegiatannya, yuk.",
+        "sprite": "phone",
+        "bg": "room_split"
+      }
+    ],
+    [
+      {
+        "speaker": "player",
+        "text": "Minggu ini hujan terus. Aku jadi sering ingat obrolan kita di perjalanan pulang.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "partner",
+        "text": "Yang kita ketawa sampai hampir kelewatan kereta? Itu masih lucu.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "player",
+        "text": "Iya, itu. Semoga Sabtu cerah. Kita pilih kegiatan yang mau dilakukan.",
+        "sprite": "phone",
+        "bg": "room_split"
+      }
+    ],
+    [
+      {
+        "speaker": "player",
+        "text": "Aku sadar, sekarang hal pertama setelah pulang kerja adalah pengin cerita ke kamu.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "partner",
+        "text": "Aku senang dengarnya. Cerita yang biasa-biasa pun aku mau dengar.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "player",
+        "text": "Besok lanjut ngobrol langsung, ya. Kita pilih kegiatan Sabtu dulu.",
+        "sprite": "phone",
+        "bg": "room_split"
+      }
+    ],
+    [
+      {
+        "speaker": "player",
+        "text": "Sebelas bulan, dan kamu masih tahan sama leluconku. Salut.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "partner",
+        "text": "Jangan besar kepala. Kadang aku ketawa karena ekspresi kamu sendiri.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "player",
+        "text": "Berarti masih ada harapan. Yuk, pilih kegiatan untuk Sabtu kita berikutnya.",
+        "sprite": "phone",
+        "bg": "room_split"
+      }
+    ],
+    [
+      {
+        "speaker": "player",
+        "text": "Hampir setahun sejak semuanya dimulai. Banyak banget cerita kecil yang kita kumpulkan.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "partner",
+        "text": "Dari satu lobby sampai Sabtu-Sabtu yang selalu ditunggu. Aku bersyukur, sih.",
+        "sprite": "phone",
+        "bg": "room_split"
+      },
+      {
+        "speaker": "player",
+        "text": "Aku juga. Untuk Sabtu kali ini, kita pilih kegiatan yang bikin nyaman berdua, yuk.",
+        "sprite": "phone",
+        "bg": "room_split"
+      }
+    ]
+  ],
+  "recovery": [
+    {
+      "speaker": "partner",
+      "text": "Gimana kondisi kamu setelah jatuh kemarin? Jangan memaksakan lari dulu, ya.",
+      "sprite": "phone",
+      "bg": "room_split"
+    },
+    {
+      "speaker": "player",
+      "text": "Masih sakit sedikit. Bulan ini aku istirahat dulu sampai benar-benar pulih.",
+      "sprite": "phone",
+      "bg": "room_split"
+    },
+    {
+      "speaker": "partner",
+      "text": "Oke, aku tetap temani lewat chat. Kita lihat pilihan kegiatannya, tapi lari tunggu bulan depan.",
+      "sprite": "phone",
+      "bg": "room_split"
+    }
+  ]
+}

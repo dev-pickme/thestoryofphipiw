@@ -1,1 +1,17 @@
-{"name":"the-story-of-phipiw","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"vite --host 127.0.0.1","build":"vite build","preview":"vite preview --host 127.0.0.1","test":"node --test tests/*.test.js","test:e2e":"node tests/e2e.js"},"devDependencies":{"vite":"^6.1.0","@playwright/test":"^1.51.0"}}
+{
+  "name": "the-story-of-phipiw",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test tests/*.test.js",
+    "test:e2e": "node tests/e2e.js"
+  },
+  "devDependencies": {
+    "vite": "^6.1.0",
+    "@playwright/test": "^1.51.0"
+  }
+}

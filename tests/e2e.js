@@ -13,7 +13,7 @@ async function ready() { await page.waitForFunction(() => document.querySelector
 async function state() { return page.evaluate(async () => (await import('/src/core/GameState.js')).GameState); }
 async function scene(name) { await page.waitForFunction(n => document.querySelector('#scene').dataset.scene === n && !document.querySelector('#scene').classList.contains('fade'), name); await page.waitForTimeout(180); }
 async function dialogs(until) {
- for (let i = 0; i < 80; i++) { if ((await state()).scene === until) return; await page.waitForFunction(() => !document.querySelector('#scene').classList.contains('fade')); const b = page.getByRole('button', { name: 'Lanjutkan', exact: true }); if (await b.count()) { await b.click(); await page.waitForTimeout(220); } else await page.waitForTimeout(200); }
+ for (let i = 0; i < 80; i++) { if ((await state()).scene === until) return; await page.waitForFunction(() => !document.querySelector('#scene').classList.contains('fade')); const b = page.locator('.dialog-next'); if (await b.count()) { await page.locator('#scene').click({position:{x:20,y:100}}); await page.waitForTimeout(220); } else await page.waitForTimeout(200); }
  throw new Error('Dialog flow did not reach ' + until);
 }
 await page.goto('http://127.0.0.1:5173'); await ready(); await screenshot('start');
@@ -27,7 +27,7 @@ await dialogs('prologue_room'); await screenshot('prologue_room');
 await dialogs('minigame_running');
 await page.keyboard.down('Space'); await page.waitForTimeout(160); assert.ok((await page.locator('.runner:not(.shadow)').getAttribute('src')).includes('jump')); await page.keyboard.up('Space');
 await screenshot('minigame_running');
-await click('Pengaturan'); const before = await page.locator('.runner.shadow').getAttribute('style'); await page.waitForTimeout(350); assert.equal(await page.locator('.runner.shadow').getAttribute('style'), before); await screenshot('setting_popup'); await page.keyboard.press('Escape');
+await click('Pengaturan'); const before = await page.locator('.runner.shadow').getAttribute('style'); await page.waitForTimeout(350); assert.equal(await page.locator('.runner.shadow').getAttribute('style'), before); await screenshot('setting_menu'); await page.keyboard.press('Escape');
 await page.waitForSelector('.result-love', { timeout: 40000 }); await screenshot('run_result'); await click('Lanjutkan Cerita');
 await dialogs('loading_work'); await scene('gajian');
 const salary = (await state()).money;

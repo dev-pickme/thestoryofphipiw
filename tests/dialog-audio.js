@@ -13,7 +13,7 @@ try {
  // Tap to reveal then advance narration into the first character dialogue.
  while (await page.locator('#scene').getAttribute('data-scene') !== 'prologue_room') {
   const next = page.getByRole('button', { name: 'Lanjutkan', exact: true });
-  if (await next.count()) await next.click();
+  if (await next.count()) await page.locator('#scene').click({position:{x:20,y:100}});
   await page.waitForTimeout(200);
  }
  await scene('prologue_room');
@@ -38,14 +38,14 @@ try {
  await page.waitForTimeout(250);
  assert.equal(await page.evaluate(() => window.dialogAudioProbe.tones), pausedCount);
  assert.equal(await page.evaluate(async () => (await import('/src/core/Audio.js')).audio.dialogueVoices.size), 0);
- await page.getByRole('switch', { name: 'SFX' }).uncheck(); await click('Tutup'); await page.waitForTimeout(250);
+ await page.getByRole('switch', { name: 'Efek Suara' }).uncheck(); await click('Kembali'); await page.waitForTimeout(250);
  assert.equal(await page.evaluate(() => window.dialogAudioProbe.tones), pausedCount);
- await click('Pengaturan'); await page.getByRole('switch', { name: 'SFX' }).check(); await click('Tutup');
- await click('Lanjutkan'); await page.waitForTimeout(100);
+ await click('Pengaturan'); await page.getByRole('switch', { name: 'Efek Suara' }).check(); await click('Kembali');
+ await page.locator('#scene').click({position:{x:20,y:100}}); await page.waitForTimeout(100);
  assert.equal(await page.evaluate(async () => (await import('/src/core/Audio.js')).audio.dialogueVoices.size), 0);
- await click('Lanjutkan'); await page.waitForTimeout(200);
+ await page.locator('#scene').click({position:{x:20,y:100}}); await page.waitForTimeout(200);
  assert.ok(await page.evaluate(() => window.dialogAudioProbe.speakers.includes('female')));
- await click('Pengaturan'); await click('Main Menu'); await scene('main_menu'); await page.waitForTimeout(100);
+ await click('Pengaturan'); await click('Menu Awal'); await scene('main_menu'); await page.waitForTimeout(100);
  assert.equal(await page.evaluate(async () => (await import('/src/core/Audio.js')).audio.dialogueVoices.size), 0);
  // Reach the actual ending screen from a valid final-month loading checkpoint.
  await page.evaluate(async () => {

@@ -1,0 +1,26 @@
+[
+  {
+    "speaker": "narrator",
+    "text": "Langkah {player} meleset di bagian lintasan yang berlubang. Lari hari itu harus dihentikan.",
+    "sprite": "none",
+    "bg": "gbk"
+  },
+  {
+    "speaker": "player",
+    "text": "Aduh... kakiku sakit. Aku nggak bisa lanjut lari.",
+    "sprite": "default",
+    "bg": "gbk"
+  },
+  {
+    "speaker": "partner",
+    "text": "Jangan dipaksa. Aku temani pulang, ya. Kita istirahat dari lari selama satu bulan penuh.",
+    "sprite": "default",
+    "bg": "gbk"
+  },
+  {
+    "speaker": "narrator",
+    "text": "{player} menyimpan hati yang sudah terkumpul, tanpa bonus finish. Bulan berikutnya digunakan untuk pemulihan.",
+    "sprite": "none",
+    "bg": "gbk"
+  }
+]
