@@ -10,7 +10,8 @@ export function reset(character = GameState.character, totalMonths = GameState.t
 export function prepareSalary(state = GameState, random = Math.random) {
   const paid = 'salary:' + state.currentMonth, offer = 'salaryOffer:' + state.currentMonth;
   if (paid in state.flags) return state.flags[paid];
-  if (!(offer in state.flags)) state.flags[offer] = salary(random);
+  if (!(offer in state.flags)) state.flags[offer] = salary(random, state.totalMonths);
+  state.flags[offer] = Math.max(BALANCE.SALARY_MIN, Math.min(state.totalMonths === 1 ? BALANCE.SHORT_SALARY_MAX : BALANCE.SALARY_MAX, state.flags[offer]));
   return state.flags[offer];
 }
 export function grantSalary(state = GameState, random = Math.random) {

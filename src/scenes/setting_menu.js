@@ -22,17 +22,18 @@ export function installGlobal(manager) {
   const header = el('header', 'settings-header'); header.append(el('h1', '', 'Pengaturan'), el('div', 'settings-rule'));
   const controls = el('div', 'settings-controls');
   for (const [key, label] of [['bgm', 'Musik'], ['sfx', 'Efek Suara']]) {
-   controls.append(Switch(label, GameState.settings[key], checked => { GameState.settings[key] = checked; apply(); }));
+   controls.append(Switch(label, GameState.settings[key], checked => { GameState.settings[key] = checked; wrap.hidden = !checked; apply(); }));
    const range = el('input', 'volume-slider'), wrap = el('div', 'volume-row');
    range.type = 'range'; range.min = '0'; range.max = '100'; range.step = '1'; range.value = Math.round(GameState.settings[key + 'Volume'] * 100);
    range.setAttribute('aria-label', 'Volume ' + (key === 'bgm' ? 'BGM' : 'SFX'));
    const render = () => { range.style.setProperty('--volume', range.value + '%'); range.setAttribute('aria-valuetext', range.value + '%'); };
    render(); range.addEventListener('input', () => { GameState.settings[key + 'Volume'] = Number(range.value) / 100; render(); apply(); });
    range.addEventListener('change', () => { if (key === 'sfx') audio.sfx(); });
-   wrap.append(range); controls.append(wrap);
+   wrap.hidden = !GameState.settings[key]; wrap.append(range); controls.append(wrap);
   }
   const actions = el('div', 'settings-actions');
-  actions.append(Button('Menu Awal', () => { save(); close(); manager.go('main_menu'); }), Button('Kembali', close, 'return-button'));
+  if (GameState.scene !== 'main_menu') actions.append(Button('Menu Awal', () => { save(); close(); manager.go('main_menu'); }));
+  actions.append(Button('Kembali', close, 'return-button'));
   controls.append(actions); panel.append(header, controls); overlay.append(panel); modal.append(overlay);
   panel.querySelector('input').focus();
  }
@@ -40,7 +41,7 @@ export function installGlobal(manager) {
   if (!modal.childElementCount) return;
   if (e.key === 'Escape') { e.preventDefault(); close(); }
   if (e.key === 'Tab') {
-   const nodes = modal.querySelectorAll('input,button'), first = nodes[0], last = nodes[nodes.length - 1];
+   const nodes = [...modal.querySelectorAll('input,button')].filter(node => node.getClientRects().length), first = nodes[0], last = nodes[nodes.length - 1];
    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }

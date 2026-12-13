@@ -25,6 +25,24 @@
   },
   {
     "speaker": "male",
+    "text": "Phi sama Piwww? Nama kita hampir sama, ya. Kalau disambung bisa dibaca PhiPiw!",
+    "sprite": "gaming",
+    "bg": "room_split"
+  },
+  {
+    "speaker": "female",
+    "text": "PhiPiw... lucu juga. Kedengarannya kayak nama duo yang selalu satu tim. Jangan sampai salah panggil pas mabar, ya!",
+    "sprite": "gaming",
+    "bg": "room_split"
+  },
+  {
+    "speaker": "male",
+    "text": "Kalau ada yang manggil PhiPiw, kita jawab berdua saja. Biar kompak dari nama dulu.",
+    "sprite": "gaming",
+    "bg": "room_split"
+  },
+  {
+    "speaker": "male",
     "text": "Kalau capek duduk, Sabtu lari di GBK yuk? Kali ini nggak ada tombol respawn.",
     "sprite": "gaming",
     "bg": "room_split"

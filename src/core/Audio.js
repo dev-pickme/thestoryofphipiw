@@ -1,5 +1,6 @@
 import { GameState } from './GameState.js';
 import { SCENE_MUSIC } from './Music.js';
+export const SFX_GAIN = 2.5;
 // Scene tracks are cached so transitions preserve playback position.
 class AudioManager {
   tracks = new Map(); context = null; dialogueVoices = new Set(); nextSyllableAt = 0; sfxBus = null; activeMusic = null; unlocked = false;
@@ -12,7 +13,7 @@ class AudioManager {
   }
   register(name, url) { const track = new Audio(url); track.loop = name === 'bgm'; this.tracks.set(name, track); }
   unlock() { this.unlocked = true; try { this.context ??= new AudioContext(); if (!this.sfxBus) { this.sfxBus = this.context.createGain(); this.sfxBus.connect(this.context.destination); } this.context.resume().catch(() => {}); this.sync(); } catch {} }
-  sync() { const s = GameState.settings, track = this.tracks.get('bgm'); if (this.sfxBus) this.sfxBus.gain.setValueAtTime(s.sfx ? (s.sfxVolume ?? .65) * 2.5 : 0, this.context.currentTime); if (!s.sfx || s.sfxVolume === 0) this.stopDialogue(); if (track) { track.volume = s.bgmVolume ?? .65; if (s.bgm && this.unlocked) track.play().catch(() => {}); else track.pause(); } }
+  sync() { const s = GameState.settings, track = this.tracks.get('bgm'); if (this.sfxBus) this.sfxBus.gain.setValueAtTime(s.sfx ? (s.sfxVolume ?? .65) * SFX_GAIN : 0, this.context.currentTime); if (!s.sfx || s.sfxVolume === 0) this.stopDialogue(); if (track) { track.volume = s.bgmVolume ?? .75; if (s.bgm && this.unlocked) track.play().catch(() => {}); else track.pause(); } }
   sfx(kind = 'click') { if (!GameState.settings.sfx || GameState.settings.sfxVolume === 0 || !this.sfxBus) return; const t = this.context.currentTime, osc = this.context.createOscillator(), gain = this.context.createGain(); osc.type = 'sine'; osc.frequency.value = kind === 'heart' ? 880 : 440; gain.gain.setValueAtTime(.035, t); gain.gain.exponentialRampToValueAtTime(.001, t + .07); osc.connect(gain); gain.connect(this.sfxBus); osc.onended = () => { osc.disconnect(); gain.disconnect(); }; osc.start(t); osc.stop(t + .08); }
   // Short vowel-like syllables follow the typewriter, without network or voice files.
   talk(character, speaker = 'narrator') {

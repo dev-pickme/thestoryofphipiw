@@ -1,3 +1,16 @@
+# Revisi 1.4 — 13 Desember 2026
+
+- Build produksi berhasil; 21 unit test lulus. Mode satu bulan diuji pada 100 seed: juara satu, 20 hati terkumpul, tanpa tabrakan. 1.200 lintasan bulanan sebelumnya tetap lulus.
+- Gaji Rp10.000–Rp15.000 / Rp10.000–Rp30.000, tawaran lama, dan perlindungan pembayaran lama diuji.
+- tests/revision14.js lulus: enam awan pada empat menu, gerak/reduced-motion, background baru, default BGM 75% dan playback volume, hide/show slider tanpa kehilangan nilai, tombol Menu Awal kontekstual, Percepat/Lanjutkan, auto jeda/off/progres antar-scene, Space pada checkbox, dialog PhiPiw, persistensi switch OFF.
+- tests/dialog-audio.js dan tests/mobile.js lulus. E2E start sampai ending enam bulan dan seluruh fixture lulus tanpa error browser/HTTP.
+- Screenshot revision14-start.png dan revision14-dialog.png ditinjau. Aset background/awan berasal dari upload repository; salinan runtime tersedia lokal.
+- SFX 250% adalah gain dasar 2,5×; volume efektif mengikuti slider tersimpan. Default musik 75% tidak menimpa pilihan volume tersimpan.
+
+---
+
+## Arsip Revisi 1.3
+
 # Revisi 1.3 — 13 Desember 2026
 
 - Build produksi berhasil; lima MP3 runtime identik dengan file upload. Latar stasiun malam memakai aset upload terbaru.

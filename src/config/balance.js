@@ -1,5 +1,5 @@
 export const BALANCE = {
-  SALARY_MIN: 5000, SALARY_MAX: 30000,
+  SALARY_MIN: 10000, SALARY_MAX: 30000, SHORT_SALARY_MAX: 15000,
   NONGKRONG: { cost: 10000, love: 1, loadingSec: 3 },
   NONTON: { cost: 50000, love: 7, loadingSec: 4 },
   PULANG: { cost: 0, love: 0, loadingSec: 2 },
@@ -12,7 +12,7 @@ export const BALANCE = {
 export const maxRunLove = () => BALANCE.RUN.hearts * BALANCE.RUN_LOVE.perHeart + BALANCE.RUN_LOVE.winBonus;
 BALANCE.MAX_LOVE_PER_MONTH = maxRunLove() + BALANCE.NONTON.love;
 export const maxLovePossible = months => maxRunLove() + months * BALANCE.MAX_LOVE_PER_MONTH;
-export function salary(random = Math.random) { return BALANCE.SALARY_MIN + Math.floor(random() * ((BALANCE.SALARY_MAX - BALANCE.SALARY_MIN) / 1000 + 1)) * 1000; }
+export function salary(random = Math.random, totalMonths = 6) { const max = totalMonths === 1 ? BALANCE.SHORT_SALARY_MAX : BALANCE.SALARY_MAX; return BALANCE.SALARY_MIN + Math.floor(random() * ((max - BALANCE.SALARY_MIN) / 1000 + 1)) * 1000; }
 export function runReward(hearts, won) { return hearts * BALANCE.RUN_LOVE.perHeart + (won ? BALANCE.RUN_LOVE.winBonus : BALANCE.RUN_LOVE.loseBonus); }
 export function endingFor(love, months) {
   const ratio = love / maxLovePossible(months), t = BALANCE.ENDING_THRESHOLD;

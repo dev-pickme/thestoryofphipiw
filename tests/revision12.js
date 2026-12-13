@@ -23,9 +23,9 @@ try {
  assert.match(await page.locator('.salary-transfer').innerText(), new RegExp(amount.toLocaleString('id-ID').replaceAll('.', '\\.')));
  await page.screenshot({ path: 'test-results/salary-transfer.png' }); await scene('story_room'); assert.equal((await state()).money, 12000 + amount);
  await fixture('gajian', { money: 12000 + amount, flags: { 'salary:1': amount } }); await click('Ambil Gaji'); await scene('story_room'); assert.equal((await state()).money, 12000 + amount);
- assert.equal(await page.locator('.dialog-next').isVisible(), false);
+ assert.equal(await page.locator('.dialog-next').innerText(), 'Percepat');
  await page.keyboard.press('Space'); assert.equal(await page.locator('.dialog-next').isVisible(), true); assert.equal((await state()).dialogIndex, 0);
- await page.keyboard.press('Space'); assert.equal((await state()).dialogIndex, 1); assert.equal(await page.locator('.dialog-next').isVisible(), false);
+ await page.keyboard.press('Space'); assert.equal((await state()).dialogIndex, 1); assert.equal(await page.locator('.dialog-next').innerText(), 'Percepat');
  await click('Pengaturan'); await page.waitForSelector('.settings-menu');
  assert.equal(await page.locator('.settings-menu').evaluate(n => getComputedStyle(n).width), '1000px');
  for (const [label, value] of [['Volume BGM', '25'], ['Volume SFX', '40']]) { await page.getByRole('slider', { name: label }).fill(value); }

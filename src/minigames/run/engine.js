@@ -5,7 +5,7 @@ import { el, img } from '../../ui/dom.js';
 import { audio } from '../../core/Audio.js';
 import { createRun, step, jump, releaseJump, won } from './simulation.js';
 export function startRunner(root, manager, onFinish) {
- const run = createRun((GameState.seed + (GameState.flags.runPrologue ? 0 : GameState.currentMonth)) >>> 0, { gaps: !GameState.flags.runPrologue, month: GameState.currentMonth });
+ const run = createRun((GameState.seed + (GameState.flags.runPrologue ? 0 : GameState.currentMonth)) >>> 0, { gaps: !GameState.flags.runPrologue, month: GameState.currentMonth, totalMonths: GameState.totalMonths });
  const canvas = el('canvas', 'run-canvas'); canvas.width = 1920; canvas.height = 1080; canvas.setAttribute('aria-label', 'Lintasan lari. Space, panah atas, atau ketuk untuk melompat. Tahan untuk lompat tinggi.');
  const ctx = canvas.getContext('2d', { alpha: false }); ctx.imageSmoothingEnabled = false;
  const gender = GameState.character, other = gender === 'male' ? 'female' : 'male';

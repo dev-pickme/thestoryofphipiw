@@ -33,18 +33,18 @@ test('fall on final month still reaches ending without an extra month', () => {
  const s = initialState(); s.currentMonth = 3; recordFall(2, s); assert.equal(advanceMonth(s), 'ending');
 });
 test('older volume settings migrate and slider values clamp to valid range', () => {
- assert.deepEqual(normalizeSettings({ bgm: false, sfx: true }), { bgm: false, sfx: true, bgmVolume: .65, sfxVolume: .65, fullscreen: false });
+ assert.deepEqual(normalizeSettings({ bgm: false, sfx: true }), { bgm: false, sfx: true, bgmVolume: .75, sfxVolume: .65, fullscreen: false, autoDialog: false });
  assert.equal(normalizeSettings({ sfxVolume: 5 }).sfxVolume, 1);
  assert.equal(normalizeSettings({ bgmVolume: -2 }).bgmVolume, 0);
 });
 test('all salaries are reachable, inclusive, and multiples of 1000', () => {
- const values = Array.from({ length: 26 }, (_, i) => salary(() => (i + .1) / 26));
- assert.equal(values[0], 5000); assert.equal(values.at(-1), 30000);
- assert.equal(new Set(values).size, 26); values.forEach(v => assert.equal(v % 1000, 0));
+ const values = Array.from({ length: 21 }, (_, i) => salary(() => (i + .1) / 21));
+ assert.equal(values[0], 10000); assert.equal(values.at(-1), 30000);
+ assert.equal(new Set(values).size, 21); values.forEach(v => assert.equal(v % 1000, 0));
 });
 test('reload/re-entry cannot duplicate salary, run rewards, or purchases', () => {
- const s = initialState(); assert.equal(grantSalary(s, () => 0), 5000); grantSalary(s, () => .999); assert.equal(s.money, 5000);
- assert.equal(chooseAction('NONTON', s), false); assert.equal(s.money, 5000);
+ const s = initialState(); assert.equal(grantSalary(s, () => 0), 10000); grantSalary(s, () => .999); assert.equal(s.money, 10000);
+ assert.equal(chooseAction('NONTON', s), false); assert.equal(s.money, 10000);
  awardRun(20, true, true, s); awardRun(20, true, true, s); assert.equal(s.love, 25);
  s.money = 50000; assert.equal(chooseAction('NONTON', s), true); chooseAction('NONTON', s); assert.equal(s.money, 0); assert.equal(s.love, 32);
  assert.equal(chooseAction('NONGKRONG', s), false);

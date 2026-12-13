@@ -23,7 +23,7 @@ Hasil statis berada di `dist/`. `base: './'` membuat path aset aman untuk subfol
 ## Bermain
 
 - Pilih Phi atau Piwww dan durasi 1, 6, atau 12 bulan.
-- Dialog: tap area cerita atau Space. Tekan pertama menampilkan kalimat lengkap; tekan berikutnya melanjutkan. Tombol **Lanjutkan** muncul setelah teks selesai. Gunakan arrow untuk memilih tombol menu dan Enter untuk konfirmasi.
+- Dialog: tap area cerita atau Space. Tekan pertama menampilkan kalimat lengkap; tekan berikutnya melanjutkan. Tombol selalu terlihat: **Percepat** saat mengetik, **Lanjutkan** setelah selesai. Centang **Otomatis** untuk melanjutkan dialog setelah jeda baca. Gunakan arrow untuk memilih tombol menu dan Enter untuk konfirmasi.
 - Runner bergerak otomatis. Space, ↑, atau sentuh/klik area lintasan untuk lompat. Tahan untuk lompat tinggi; lepas lebih awal untuk lompat rendah.
 - Pagar kecil memperlambat selama 0,5 detik. Lari bulanan memiliki lubang: jatuh mengakhiri ronde dan memicu cerita sakit. Hati yang terkumpul tetap disimpan tanpa bonus finish; lari dikunci satu bulan berikutnya, lalu dibuka kembali. Tutorial prolog tanpa lubang.
 - Dialog berbunyi seperti suku kata pendek mengikuti huruf, dengan nada berbeda untuk Phi/Piwww/narator. Suara mengikuti toggle SFX, berhenti ketika teks dilewati, pindah scene, membuka pengaturan, atau tab tidak aktif. Ini efek suara sintetis, bukan pembacaan kalimat/TTS.
@@ -84,9 +84,9 @@ Satu iterasi loop = satu bulan, sesuai diagram brief. Label Senin–Jumat dan ke
 
 ## Rumus balance dan ending
 
-Gaji acak uniform: 5.000 + integer(0..25) × 1.000. Nongkrong 10.000/+1/3 detik; nonton 50.000/+7/4 detik; pulang 0/0/2 detik; bekerja 3 detik.
+Gaji acak uniform per kelipatan 1.000: Rp10.000–Rp30.000 untuk durasi 6/12 bulan, Rp10.000–Rp15.000 untuk durasi 1 bulan. Nongkrong 10.000/+1/3 detik; nonton 50.000/+7/4 detik; pulang 0/0/2 detik; bekerja 3 detik.
 
-Setiap runner memiliki **20 hati**, +1 per hati, bonus finish menang +5 / kalah +2. Jatuh tidak mendapat bonus finish.
+Runner awal memiliki **20 hati** (30 mulai bulan ketujuh), +1 per hati, bonus finish menang +5 / kalah +2. Jatuh tidak mendapat bonus finish.
 
 ```text
 maxRunLove = hearts × perHeart + winBonus = 20 + 5 = 25
@@ -146,7 +146,7 @@ Token dari Figma: frame 1920×1080; ink #302e29, cream #f2e8cf, yellow #ffad00, 
 - Runner tetap auto-run prosedural dengan kontrol tap/tahan. Revisi 1.2 menambahkan platform berlubang dan hanya pagar kecil. HUD runner memakai penghitung hati tengah, dua indikator posisi, dan bendera finish dari Figma; layout lintasan prosedural tidak pixel-identical terhadap frame statis.
 - Popup lama dihapus. setting_menu mengikuti node 34:451: panel tengah, Musik/Efek Suara, dua slider, Menu Awal dan Kembali.
 - Layar hasil lari dan ending tidak memiliki node khusus yang diberikan; menggunakan komponen/token yang sama.
-- Gaji contoh Figma +50.000 diganti nilai 5.000–30.000 sesuai aturan brief.
+- Gaji contoh Figma +50.000 diganti nilai Rp10.000–Rp30.000 (mode satu bulan maksimal Rp15.000) sesuai Revisi 1.4.
 - Teks narasi/dialog diganti dari placeholder lorem ipsum; data menyediakan {player}, {partner}, {love}, {result}.
 - Happy Ending menceritakan Phi dan Piwww pacaran sampai ke jenjang pernikahan; adegan visual khusus masih placeholder. Hook `bus.on('ending:happy', ...)` tersedia.
 - BGM dipilih berdasarkan scene, loop, dan mempertahankan posisi playback pada pergantian scene dengan track sama. Browser mulai audio setelah interaksi pertama.
@@ -186,3 +186,15 @@ story_room mempunyai dialog berbeda untuk masing-masing 12 bulan, selalu menuju 
 Scene lain (loading, gajian, hasil, cedera, ending) meneruskan track sebelumnya. Track yang sama tidak diulang saat pindah scene; track yang dikunjungi kembali pada sesi sama melanjutkan posisi sebelumnya. Muat ulang halaman memulai sesi audio baru. Slider BGM mengatur volume kelima track; hanya satu track bermain pada satu waktu.
 
 Tes tambahan: `node tests/revision13.js` dan `npm test` (19 tes, termasuk 1.200 lintasan bulanan yang diselesaikan sempurna).
+
+## Revisi 1.4
+
+- Gain dasar SFX ditetapkan **250% (2,5×)**, bukan ditambah 250% lagi. Slider SFX tetap mengatur proporsi dari gain tersebut; mute menghilangkan suara.
+- Musik default **75%** dan bar setting mencerminkan nilainya. Pilihan volume yang sudah disimpan pengguna tetap dipertahankan.
+- Slider Musik/Efek Suara disembunyikan saat switch OFF dan muncul dengan nilai sebelumnya saat ON. Menu Awal tidak ditampilkan bila pengaturan dibuka dari main_menu.
+- Gaji minimum Rp10.000. Mode satu bulan memakai Rp10.000–Rp15.000 serta tingkat rintangan 12 (15 bahaya, lubang lebih lebar) sejak lari bulanan pertama. Tetap 20 hati dan tutorial tanpa lubang. Mode 6/12 bulan tetap progresif dan bergaji maksimal Rp30.000. Tawaran gaji lama yang belum diklaim disesuaikan; gaji yang sudah dibayar tidak diubah.
+- Tombol dialog selalu terlihat: Percepat saat typewriter berjalan, Lanjutkan setelah teks lengkap. Checkbox Otomatis di sebelahnya melanjutkan setelah jeda baca 1,6–3,5 detik; mengetik, pengaturan, tab tersembunyi, dan portrait tidak dilewati. Pilihan otomatis disimpan; listener/timer dibersihkan ketika keluar scene.
+- Perkenalan Phi/Piwww kini membahas kemiripan nama dan sebutan PhiPiw.
+- Empat menu (start, select_character, select_month, main_menu) memakai level/main/main_background.png dengan tepat enam cloud.png. Awan bergerak kanan-kiri 70px dengan periode 24–32 detik, fase berbeda, tanpa menghalangi klik; reduced-motion menonaktifkan gerak.
+
+Pengujian tambahan: `node tests/revision14.js`; total `npm test` 21 tes, termasuk 100 lintasan mode satu bulan dan 1.200 lintasan bulanan. Alur UI enam bulan, suara dialog, dan kontrol mobile turut diuji.
