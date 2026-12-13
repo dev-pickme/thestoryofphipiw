@@ -1,13 +1,61 @@
 [
   {
     "speaker": "narrator",
-    "text": "Kadang cerita besar dimulai dari hal kecil. Satu tombol play, satu lobby, dan suara asing yang tiba-tiba terasa akrab.",
+    "text": "Setelah hari yang panjang, kadang kita cuma ingin pulang, menyalakan game, dan berhenti memikirkan dunia sebentar.",
     "sprite": "none",
     "bg": "prologue_first"
   },
   {
     "speaker": "narrator",
-    "text": "Malam itu, {player} belum tahu: pertemuan dengan {partner} bakal bikin hari Sabtu punya arti baru.",
+    "text": "Bagi {player}, sebuah lobby awalnya hanya tempat mencari teman satu tim. Nama-nama di layar datang dan pergi setelah pertandingan selesai.",
+    "sprite": "none",
+    "bg": "prologue_first"
+  },
+  {
+    "speaker": "narrator",
+    "text": "Sampai suatu malam, suara {partner} terdengar di headset. Bukan sapaan yang istimewa. Cuma, \"Masih ada slot? Aku ikut, ya.\"",
+    "sprite": "none",
+    "bg": "prologue_first"
+  },
+  {
+    "speaker": "narrator",
+    "text": "Mereka belum tahu wajah satu sama lain. Yang mereka kenal lebih dulu justru kebiasaan kecil: siapa yang selalu membantu, siapa yang suka panik, dan siapa yang tertawa saat rencana berantakan.",
+    "sprite": "none",
+    "bg": "prologue_first"
+  },
+  {
+    "speaker": "narrator",
+    "text": "Kalah jadi bahan bercanda. Menang jadi alasan bermain satu ronde lagi. Pelan-pelan, kata \"mabar\" berubah menjadi janji kecil yang ditunggu setiap malam.",
+    "sprite": "none",
+    "bg": "prologue_first"
+  },
+  {
+    "speaker": "narrator",
+    "text": "Obrolan yang semula tentang strategi mulai melebar. Tentang kerjaan yang melelahkan, makanan favorit, sampai hal-hal sederhana yang tidak sempat diceritakan kepada orang lain.",
+    "sprite": "none",
+    "bg": "prologue_first"
+  },
+  {
+    "speaker": "narrator",
+    "text": "Ada malam ketika permainan sudah ditutup, tetapi percakapan belum ingin diakhiri. Di antara jeda dan suara keyboard, mereka belajar saling mendengarkan.",
+    "sprite": "none",
+    "bg": "prologue_first"
+  },
+  {
+    "speaker": "narrator",
+    "text": "Tentu, dekat di dalam game belum berarti sudah mengenal semuanya. Di luar layar, ada waktu yang harus dibagi, keberanian untuk bertemu, dan perasaan yang perlu dijaga.",
+    "sprite": "none",
+    "bg": "prologue_first"
+  },
+  {
+    "speaker": "narrator",
+    "text": "Namun sebuah hubungan tidak selalu membutuhkan awal yang megah. Kadang cukup seseorang yang kembali hadir dan bertanya, \"Hari ini kamu gimana?\"",
+    "sprite": "none",
+    "bg": "prologue_first"
+  },
+  {
+    "speaker": "narrator",
+    "text": "Malam ini, {player} kembali masuk ke lobby. Nama {partner} sudah menyala. Dari tombol play yang sederhana, cerita mereka akan melangkah lebih jauh daripada layar.",
     "sprite": "none",
     "bg": "prologue_first"
   }

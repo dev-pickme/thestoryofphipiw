@@ -30,7 +30,7 @@ try {
  assert.equal(await page.locator('.settings-menu').evaluate(n => getComputedStyle(n).width), '1000px');
  for (const [label, value] of [['Volume BGM', '25'], ['Volume SFX', '40']]) { await page.getByRole('slider', { name: label }).fill(value); }
  assert.equal((await state()).settings.bgmVolume, .25); assert.equal((await state()).settings.sfxVolume, .4);
- await page.waitForFunction(async () => Math.abs((await import('/src/core/Audio.js')).audio.sfxBus.gain.value - .4) < .001);
+ await page.waitForFunction(async () => Math.abs((await import('/src/core/Audio.js')).audio.sfxBus.gain.value - 1) < .001);
  await page.screenshot({ path: 'test-results/setting_menu.png' }); await click('Kembali');
  const color = await page.locator('.fullscreen').evaluate(n => getComputedStyle(n).backgroundColor);
  await click('Layar penuh'); await page.waitForFunction(() => !!document.fullscreenElement); assert.equal(await page.locator('.fullscreen').evaluate(n => getComputedStyle(n).backgroundColor), color); await click('Keluar layar penuh');

@@ -21,8 +21,12 @@ export function grantSalary(state = GameState, random = Math.random) {
 export function awardRun(hearts, won, prologue, state = GameState) {
   const key = prologue ? 'run:prologue' : 'run:' + state.currentMonth;
   if (!(key in state.flags)) {
-    const love = runReward(hearts, won);
-    state.flags[key] = { hearts, won, love }; state.love += love; state.loveEarnedThisRound = love;
+    const history = Object.entries(state.flags).filter(([key]) => /^run:\d+$/.test(key) && Number(key.slice(4)) < state.currentMonth).sort(([a], [b]) => Number(b.slice(4)) - Number(a.slice(4)));
+    let streak = !prologue && won ? 1 : 0;
+    if (streak) for (const [, result] of history) { if (!result.won || result.fallen) break; streak++; }
+    const multiplier = streak >= 3 ? 2 : 1;
+    const love = runReward(hearts, won) * multiplier;
+    state.flags[key] = { hearts, won, love, streak, multiplier }; state.love += love; state.loveEarnedThisRound = love;
   }
   return state.flags[key];
 }

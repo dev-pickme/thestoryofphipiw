@@ -5,18 +5,20 @@ import { el, img } from '../../ui/dom.js';
 import { audio } from '../../core/Audio.js';
 import { createRun, step, jump, releaseJump, won } from './simulation.js';
 export function startRunner(root, manager, onFinish) {
- const run = createRun((GameState.seed + (GameState.flags.runPrologue ? 0 : GameState.currentMonth)) >>> 0, { gaps: !GameState.flags.runPrologue });
+ const run = createRun((GameState.seed + (GameState.flags.runPrologue ? 0 : GameState.currentMonth)) >>> 0, { gaps: !GameState.flags.runPrologue, month: GameState.currentMonth });
  const canvas = el('canvas', 'run-canvas'); canvas.width = 1920; canvas.height = 1080; canvas.setAttribute('aria-label', 'Lintasan lari. Space, panah atas, atau ketuk untuk melompat. Tahan untuk lompat tinggi.');
  const ctx = canvas.getContext('2d', { alpha: false }); ctx.imageSmoothingEnabled = false;
  const gender = GameState.character, other = gender === 'male' ? 'female' : 'male';
  const player = img(manifest[gender + '_run'], 'runner'), opponent = img(manifest[other + '_run'], 'runner shadow');
  const tracks = el('div', 'race-tracks'), pFill = el('div', 'race-fill'), oFill = el('div', 'race-fill'), pIcon = img(manifest[gender + '_run']), oIcon = img(manifest[other + '_run']);
  for (const [fill, icon, name] of [[oFill, oIcon, 'Lawan'], [pFill, pIcon, 'Kamu']]) { const bar = el('div', 'race-track'); bar.setAttribute('aria-label', name); bar.append(fill, icon); tracks.append(bar); }
- const counter = el('div', 'run-counter'), countText = el('span', '', '0/' + BALANCE.RUN.hearts), instructions = el('p', 'run-instructions', 'Space / ↑ / ketuk untuk lompat\nTahan untuk melompati lubang');
+ const counter = el('div', 'run-counter'), countText = el('span', '', '0/' + run.hearts.length), instructions = el('p', 'run-instructions', '');
+ instructions.dataset.figmaNode = '34:1196'; instructions.append(el('u', '', 'Space/🔺/Tap'), document.createTextNode(' for Jump'));
+ const countdown = el('div', 'run-countdown', '3'); countdown.setAttribute('role', 'status'); countdown.setAttribute('aria-label', 'Bersiap: 3'); root.append(countdown); let countdownLeft = 3, lastCount = 3;
  counter.append(el('span', '', 'Kumpulkan'), img(manifest.loveIcon), countText);
  root.append(canvas, opponent, player, tracks, img(manifest.raceFlag, 'race-flag'), counter, instructions);
  const controller = new AbortController(), signal = controller.signal;
- const down = () => { if (!manager.paused && !manager.transitioning) { audio.unlock(); if (jump(run)) audio.sfx(); } };
+ const down = () => { if (countdownLeft <= 0 && !manager.paused && !manager.transitioning) { audio.unlock(); if (jump(run)) audio.sfx(); } };
  canvas.addEventListener('pointerdown', e => { e.preventDefault(); canvas.setPointerCapture(e.pointerId); down(); }, { signal });
  canvas.addEventListener('pointerup', () => releaseJump(run), { signal });
  canvas.addEventListener('pointercancel', () => releaseJump(run), { signal });
@@ -33,7 +35,10 @@ export function startRunner(root, manager, onFinish) {
  function frame(now) {
   if (stopped) return;
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (!manager.paused && !document.hidden && innerWidth >= innerHeight) { accumulator += dt; while (accumulator >= 1 / 120) { step(run, 1 / 120); accumulator -= 1 / 120; } }
+  if (!manager.paused && !document.hidden && innerWidth >= innerHeight) {
+   if (countdownLeft > 0) { countdownLeft = Math.max(0, countdownLeft - dt); const count = Math.ceil(countdownLeft); if (count !== lastCount) { lastCount = count; countdown.textContent = String(count); countdown.setAttribute('aria-label', 'Bersiap: ' + count); if (count) audio.sfx(); else countdown.remove(); } }
+   else { accumulator += dt; while (accumulator >= 1 / 120) { step(run, 1 / 120); accumulator -= 1 / 120; } }
+  }
   ctx.fillStyle = '#61c2fd'; ctx.fillRect(0, 0, 1920, 1080);
   tile('sky_run', 0, 1080, .05); tile('cloud_run', -120, 850, .18); tile('gbk_run', -100, 1100, .4, -1100);
   ctx.fillStyle = '#302e29'; ctx.fillRect(0, ground, 1920, 1080 - ground);
@@ -67,7 +72,7 @@ export function startRunner(root, manager, onFinish) {
   player.style.opacity = run.stun > 0 ? '.55' : '1';
   const pp = run.x / BALANCE.RUN.length, op = run.opponentX / BALANCE.RUN.length;
   pFill.style.width = pp * 100 + '%'; oFill.style.width = op * 100 + '%'; pIcon.style.left = pp * 1668 + 'px'; oIcon.style.left = op * 1668 + 'px';
-  if (oldHearts !== run.heartsCollected) { if (oldHearts >= 0) audio.sfx('heart'); oldHearts = run.heartsCollected; countText.textContent = oldHearts + '/' + BALANCE.RUN.hearts; }
+  if (oldHearts !== run.heartsCollected) { if (oldHearts >= 0) audio.sfx('heart'); oldHearts = run.heartsCollected; countText.textContent = oldHearts + '/' + run.hearts.length; }
   if (run.done) { stopped = true; onFinish(run.heartsCollected, won(run), run.fallen); } else raf = requestAnimationFrame(frame);
  }
  raf = requestAnimationFrame(frame);

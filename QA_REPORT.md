@@ -1,3 +1,19 @@
+# Revisi 1.3 — 13 Desember 2026
+
+- Build produksi berhasil; lima MP3 runtime identik dengan file upload. Latar stasiun malam memakai aset upload terbaru.
+- 19 unit test lulus, mencakup 1.200 lintasan bulanan (12 bulan × 100 seed): semua hati terkumpul, tanpa tabrakan, finish juara satu. Menguji variasi layout, peningkatan bahaya, dan 30 hati mulai bulan 7.
+- Bonus juara ketiga, rentetan berlanjut, reset karena kalah/jatuh, bulan dilewati, dan idempotensi reload diperiksa.
+- tests/revision13.js lulus: playback MP3 nyata, kontinuitas musik, volume/mute, background malam, countdown dijeda dan input dikunci, penghitung 30 hati, gain SFX 2,5×, dialog kalcer, serta geometri instruksi Figma.
+- tests/dialog-audio.js dan tests/mobile.js lulus: suara sintetis, pause/mute/cleanup, durasi, Happy Ending, sentuhan, fullscreen, persistensi.
+- Tes alur penuh enam bulan sampai ending dan seluruh fixture scene lulus, tanpa error browser/HTTP.
+- Screenshot test-results/revision13-runner.png dibandingkan dengan komponen Figma 34:1196. Tidak ada aset gambar pada komponen instruksi; teks/emoji dan properti tampilannya diimplementasikan sesuai konteks desain. Bentuk emoji dapat mengikuti browser/OS.
+
+Asumsi rilis: kenaikan SFX 150% berarti gain lama ×2,5; tambahan +10 berarti 10 hati ekstra mulai bulan ketujuh; multiplier dimulai kemenangan ketiga dan berlaku untuk seluruh reward finish. Target dasar ending tidak dinaikkan karena bonus.
+
+---
+
+## Arsip Revisi 1.2
+
 # Revisi 1.2 — 13 Desember 2026
 
 - 15/15 unit test lulus, termasuk 100 seed lari sempurna, jatuh, cooldown satu bulan, transaksi gaji, dan migrasi volume.

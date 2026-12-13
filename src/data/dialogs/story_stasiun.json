@@ -4,25 +4,25 @@
       "speaker": "player",
       "text": "Nggak terasa sudah malam. Ngobrol sama kamu selalu bikin waktu cepat lewat.",
       "sprite": "default",
-      "bg": "stasiun"
+      "bg": "stasiun_night"
     },
     {
       "speaker": "partner",
       "text": "Iya, tadi cuma mau duduk sebentar, malah jadi banyak cerita.",
       "sprite": "default",
-      "bg": "stasiun"
+      "bg": "stasiun_night"
     },
     {
       "speaker": "player",
       "text": "Kereta kita sebentar lagi datang. Hati-hati pulang, {partner}. Sampai ketemu lagi!",
       "sprite": "default",
-      "bg": "stasiun"
+      "bg": "stasiun_night"
     },
     {
       "speaker": "narrator",
       "text": "Mereka berpisah di stasiun, membawa obrolan hangat menuju rutinitas bulan berikutnya.",
       "sprite": "none",
-      "bg": "stasiun"
+      "bg": "stasiun_night"
     }
   ],
   "nonton": [
@@ -30,25 +30,25 @@
       "speaker": "partner",
       "text": "Aku masih kepikiran ending filmnya. Nanti kita bahas lagi lewat chat, ya.",
       "sprite": "default",
-      "bg": "stasiun"
+      "bg": "stasiun_night"
     },
     {
       "speaker": "player",
       "text": "Boleh. Tapi favoritku justru komentar kamu sepanjang perjalanan tadi.",
       "sprite": "default",
-      "bg": "stasiun"
+      "bg": "stasiun_night"
     },
     {
       "speaker": "partner",
       "text": "Hahaha. Makasih sudah menemani nonton. Hati-hati pulang, {player}!",
       "sprite": "default",
-      "bg": "stasiun"
+      "bg": "stasiun_night"
     },
     {
       "speaker": "narrator",
       "text": "Di peron stasiun, mereka melambaikan tangan. Cerita berlanjut setelah kesibukan bulan berikutnya.",
       "sprite": "none",
-      "bg": "stasiun"
+      "bg": "stasiun_night"
     }
   ]
 }

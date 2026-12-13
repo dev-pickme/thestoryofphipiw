@@ -1,3 +1,8 @@
 import { dialogScene } from './dialog.js';
 import lines from '../data/dialogs/story_gbk_after_run.json';
-export default dialogScene(lines, 'story_other_action');
+import { GameState } from '../core/GameState.js';
+export default manager => {
+ const result = GameState.flags['run:' + GameState.currentMonth];
+ const extra = result?.multiplier === 2 ? [{ speaker: 'partner', text: 'Juara satu lagi! Tiga kemenangan berturut-turut atau lebih. Kamu resmi jadi pelari kalcer! Hadiah cinta larimu sekarang dua kali lipat selama rentetan menangmu bertahan.', sprite: 'default', bg: 'gbk' }] : [];
+ return dialogScene([...extra, ...lines], 'story_other_action')(manager);
+};

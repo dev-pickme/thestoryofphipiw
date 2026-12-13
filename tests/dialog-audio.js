@@ -12,7 +12,7 @@ try {
  await click('Pilih 1 Bulan'); await click('Mulai'); await scene('prologue_start');
  // Tap to reveal then advance narration into the first character dialogue.
  while (await page.locator('#scene').getAttribute('data-scene') !== 'prologue_room') {
-  const next = page.getByRole('button', { name: 'Lanjutkan', exact: true });
+  const next = page.locator('.dialog-next');
   if (await next.count()) await page.locator('#scene').click({position:{x:20,y:100}});
   await page.waitForTimeout(200);
  }

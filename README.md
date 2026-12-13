@@ -70,7 +70,7 @@ Penyesuaian terhadap nama pada brief:
 | `caffee_gbk_choice.png` | Tidak ada di repo; diunduh dari node Figma 26:1811 sebagai `public/design/imgCaffeeGbkChoice.png` |
 | Potret setengah badan, ikon HUD, narrator, fullscreen, settings | Tidak ada di repo; diunduh dari Figma, tanpa menggambar ulang |
 | Font | Jersey 10 dan Jersey 20 dari Google Fonts, disimpan lokal |
-| Audio | Repo tidak menyediakan audio; hook BGM tersedia, SFX dan suara dialog per suku kata disintesis Web Audio |
+| Audio | Lima MP3 dari folder bgm/ disalin ke public/bgm/; SFX dan suara dialog disintesis Web Audio |
 
 Aset Figma awalnya gagal di host `www.figma.com`; endpoint `figma.com` berhasil. Tidak ada aset yang masih menunggu unduhan.
 
@@ -149,7 +149,7 @@ Token dari Figma: frame 1920×1080; ink #302e29, cream #f2e8cf, yellow #ffad00, 
 - Gaji contoh Figma +50.000 diganti nilai 5.000–30.000 sesuai aturan brief.
 - Teks narasi/dialog diganti dari placeholder lorem ipsum; data menyediakan {player}, {partner}, {love}, {result}.
 - Happy Ending menceritakan Phi dan Piwww pacaran sampai ke jenjang pernikahan; adegan visual khusus masih placeholder. Hook `bus.on('ending:happy', ...)` tersedia.
-- Belum ada track BGM. Tambahkan `audio.register('bgm', localUrl)` di bootstrap sebelum game dimulai.
+- BGM dipilih berdasarkan scene, loop, dan mempertahankan posisi playback pada pergantian scene dengan track sama. Browser mulai audio setelah interaksi pertama.
 - Screenshot QA membandingkan tata letak utama; belum ada metrik pixel-diff otomatis seluruh variasi frame.
 
 ## Pertanyaan/asumsi
@@ -158,9 +158,31 @@ Token dari Figma: frame 1920×1080; ink #302e29, cream #f2e8cf, yellow #ffad00, 
 2. Apakah cinta prolog memang masuk target akhir? Implementasi menghitungnya di kedua sisi rasio.
 3. Durasi rilis hanya 1/6/12 bulan sesuai revisi; durasi 3 bulan hanya untuk kompatibilitas save lama dan simulasi QA.
 4. Jatuh bulan N mengunci lari pada bulan N+1; tersedia kembali bulan N+2. Bulan terakhir langsung menuju ending setelah cerita cedera.
-5. Dialog Indonesia santai adalah improvisasi. Audio dan adegan pernikahan menunggu aset/cerita lanjutan.
+5. Dialog Indonesia santai adalah improvisasi. Adegan visual pernikahan masih memakai placeholder.
 
 
 ## Revisi 1.2
 
 story_room mempunyai dialog berbeda untuk masing-masing 12 bulan, selalu menuju minigame_selector. Nongkrong dan nonton menuju story_stasiun sebelum pergantian bulan/loading_work. Saat cedera, dialog kamar membahas pemulihan. HUD disesuaikan dari audit 48 frame referensi (termasuk setting_menu baru): crop ikon bulan diperbarui; prologue_start/loading_work tanpa HUD; runner memakai HUD khusus. Lihat docs/FIGMA_AUDIT_1.2.md.
+
+## Revisi 1.3
+
+- Semua SFX (termasuk suara dialog) mendapat gain 2,5 kali versi 1.2: kenaikan 150%. Slider tetap 0–100% dan mute tetap bekerja.
+- Prolog diperluas menjadi 10 bagian narator tentang hubungan yang bermula dari mabar. story_stasiun memakai stasiun_night.png.
+- Countdown 3, 2, 1 sebelum kedua runner; input lompat terkunci sampai selesai. Pengaturan, tab tersembunyi, dan portrait menjeda countdown.
+- Instruksi mengikuti komponen Figma 34:1196 (cream, border 3px, shadow bawah, Jersey20 24px, padding 8px 30px, kontrol digarisbawahi).
+- Lintasan ditentukan oleh seed dan bulan: 10–15 bahaya kecil, lubang makin lebar, hati bervariasi tinggi dan jaraknya di zona aman. Bulan 1–6 memiliki 20 hati; bulan 7–12 memiliki 30 hati. Tutorial tetap 20 hati tanpa lubang.
+- Tiga kemenangan lari bulanan berturut-turut membuka **pelari kalcer**. Mulai kemenangan ketiga, seluruh hadiah ronde (hati + bonus juara) dikali 2. Kalah/jatuh memutus rentetan; bulan tanpa lari tidak dihitung; tutorial tidak dihitung. Label muncul di hasil dan dialog setelah lari. Hadiah dan rentetan aman terhadap reload.
+- Target dasar ending tetap 25 + 32 × bulan agar bonus membantu kemajuan. Hati ekstra dan pelari kalcer adalah bonus di atas target dasar; skor dapat melampaui 100%.
+
+| Track | Scene |
+|---|---|
+| main_menu.mp3 | start, select_character, select_month, main_menu |
+| prologue.mp3 | prologue_start, prologue_room |
+| public.mp3 | prologue_gbk_first_meet, prologue_gbk_after_minigame, prologue_caffee, prologue_stasiun, story_gbk_after_run, story_other_action, story_stasiun |
+| minigame_run.mp3 | minigame_run dan tutorial minigame_running |
+| story_private.mp3 | story_room, minigame_selector |
+
+Scene lain (loading, gajian, hasil, cedera, ending) meneruskan track sebelumnya. Track yang sama tidak diulang saat pindah scene; track yang dikunjungi kembali pada sesi sama melanjutkan posisi sebelumnya. Muat ulang halaman memulai sesi audio baru. Slider BGM mengatur volume kelima track; hanya satu track bermain pada satu waktu.
+
+Tes tambahan: `node tests/revision13.js` dan `npm test` (19 tes, termasuk 1.200 lintasan bulanan yang diselesaikan sempurna).

@@ -7,7 +7,7 @@ export const manifest = {
   loveIcon: root + 'design/imgLoveIcon.png', moneyIcon: root + 'design/imgMoneyIcon.png', monthIcon: root + 'design/imgMonthIcon.png',
   choice: root + 'design/imgCaffeeGbkChoice.png', narratorIcon: root + 'design/imgImage1.png',
   main: asset('level/main.png'),
-  ...Object.fromEntries(['prologue_first', 'room_split', 'gbk', 'stasiun', 'caffee'].map(k => [k, asset('level/prologue_storyline/' + k + '.png')])),
+  ...Object.fromEntries(['prologue_first', 'room_split', 'gbk', 'stasiun', 'stasiun_night', 'caffee'].map(k => [k, asset('level/prologue_storyline/' + k + '.png')])),
   ...Object.fromEntries(['sky_run', 'cloud_run', 'gbk_run'].map(k => [k, asset('level/minigame/run/' + k + '.png')])),
   ...Object.fromEntries(['cinta_item', 'finish', 'platform_base', 'rintangan_pagar_kecil', 'rintangan_pagar_besar', 'start'].map(k => [k, asset('level/minigame/run/platform/' + k + '.png')])),
   ...Object.fromEntries(['nongkrong', 'nonton', 'pulang'].map(k => [k, asset('character/together/' + k + '.png')]))
