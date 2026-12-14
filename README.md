@@ -244,7 +244,7 @@ Pemeriksaan revisi: `node --check` untuk JavaScript dan `git diff --check`. Buil
 - Target hati memasukkan hadiah streak lari, batas gaji, biaya, dan cinta dari kegiatan: target HUD 103/352/743 untuk durasi 1/6/12 bulan. Maksimum ekonomi masing-masing 51/299/743 cinta; satu bulan tidak cukup untuk nonton, sedangkan anggaran 6 dan 12 bulan dihitung dari gaji maksimum serta satu kegiatan per bulan.
 - Pemeriksaan sintaks JavaScript dan `git diff --check`; tes dan build tidak dijalankan.
 
-## Revisi 2.0.0
+## Revisi 2.0
 
 - Pre-release hanya mengaktifkan durasi bermain 1 bulan; pilihan 6 dan 12 bulan tetap terlihat tetapi dinonaktifkan. Validasi save hanya menerima durasi 1 bulan.
 - Setelah alur demo selesai, save permainan dibersihkan dan pemain diarahkan ke scene Coming Soon berdasarkan Figma 60:1296. Scene ini tidak menghitung atau menyimpan ending dan menyediakan tombol untuk memulai ulang.
