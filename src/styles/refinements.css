@@ -1,6 +1,8 @@
 .speaker.male{left:32px;transform:none}.speaker.female{left:auto;right:29px;transform:none}.global-button[hidden]{display:none}.hud-pill.love img{object-fit:cover;object-position:center}.activity-card small{white-space:nowrap}.prelude-title{position:absolute;top:476px;left:50%;transform:translateX(-50%);color:var(--yellow);font-size:128px;text-shadow:2px 3px var(--ink)}
 .activity-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.activity-badges{display:flex;gap:4px}.activity-badge{background:white;border:1px solid var(--ink);display:flex;align-items:center;gap:4px;padding:0 4px;font-size:24px;white-space:nowrap}.activity-badge img{width:24px;height:24px;object-fit:cover}
 .loading-art.run-character{width:300px;height:440px;top:49%;}
+.menu-character{left:1288px;right:auto;top:487px;width:512px;height:512px;object-fit:cover}
+.version-label{position:absolute;left:24px;bottom:16px;margin:0;color:#fff;font:18px Jersey20;text-shadow:1px 1px 2px #302e29;white-space:nowrap;pointer-events:none;z-index:2}
 .prologue-clouds{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
 .prologue-cloud{position:absolute;height:auto;object-fit:contain;opacity:.92;animation:prologue-cloud-drift 30s ease-in-out infinite alternate;will-change:transform;}
 .prologue-cloud-0{left:5%;top:7%;width:310px;animation-duration:31s;}

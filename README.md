@@ -212,3 +212,8 @@ Pengujian tambahan: `node tests/revision14.js`; total `npm test` 21 tes, termasu
 - Musik `minigame_run.mp3` juga mencakup scene `loading_run` agar musik berlanjut selama persiapan.
 
 Pemeriksaan revisi: `node --check` untuk seluruh JavaScript dan `git diff --check`. Build Vite tidak dijalankan karena `npm`/Vite tidak tersedia pada lingkungan kerja.
+
+## Revisi 1.6
+
+- GIF idle pada main_menu mengikuti frame Figma male (26:574) dan female (26:608), masing-masing menempati kotak 512×512 pada posisi x=1288, y=487 di artboard 1920×1080.
+- Label versi putih kecil ditambahkan pada kiri bawah main_menu: `versi 1.6 © Ghuffrony Rezaldhy MS 2026`. Jarak dari tepi 24px kiri dan 16px bawah, dengan bayangan teks untuk keterbacaan; label tidak menangkap input.
