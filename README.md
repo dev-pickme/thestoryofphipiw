@@ -1,251 +1,93 @@
 # The Story of PhiPiw
 
-Base game visual novel 2D + runner, Vite dan JavaScript ES modules. Semua gambar karakter dan level menggunakan repository sumber; aset UI yang tidak ada di repo diunduh dari Figma. Tidak menggunakan framework UI.
+Visual novel 2D dan runner berbasis Vite serta JavaScript ES modules, tanpa framework UI atau backend. Versi demo saat ini hanya membuka durasi satu bulan. Opsi 6 dan 12 bulan terlihat tetapi nonaktif; setelah cerita bulan pertama selesai, pemain masuk ke layar **Coming Soon** (3 Januari 2027), tanpa perhitungan ending.
 
-## Jalankan
+## Menjalankan proyek
 
-Prasyarat: Node.js 20.19+ atau 22.12+ (diverifikasi dengan Node 24).
+Prasyarat: Node.js 20.19+ atau 22.12+.
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-Buka alamat yang dicetak Vite. Untuk produksi:
-
-```sh
-npm run build
-npm run preview
-```
-
-Hasil statis berada di `dist/`. `base: './'` membuat path aset aman untuk subfolder GitHub Pages. Netlify/Vercel: build command `npm run build`, output directory `dist`. GitHub Pages: unggah isi `dist` sebagai artifact Pages. Game tidak memerlukan server backend atau route rewrite.
-
-## Bermain
-
-- Pilih Phi atau Piwww. Untuk pre-release, hanya durasi 1 bulan yang aktif; opsi 6 dan 12 bulan ditampilkan nonaktif.
-- Dialog: tap area cerita atau Space. Tekan pertama menampilkan kalimat lengkap; tekan berikutnya melanjutkan. Tombol selalu terlihat: **Percepat** saat mengetik, **Lanjutkan** setelah selesai. Centang **Otomatis** untuk melanjutkan dialog setelah jeda baca. Gunakan arrow untuk memilih tombol menu dan Enter untuk konfirmasi.
-- Runner bergerak otomatis. Space untuk melompat (tahan untuk lompat tinggi, lepas lebih awal untuk lompat rendah); mobile menampilkan tombol lompat.
-- Pagar kecil memperlambat selama 0,5 detik. Lari bulanan memiliki lubang: jatuh mengakhiri ronde dan memicu cerita sakit. Hati yang terkumpul tetap disimpan tanpa bonus finish; lari dikunci satu bulan berikutnya, lalu dibuka kembali. Tutorial prolog tanpa lubang.
-- Dialog berbunyi seperti suku kata pendek mengikuti huruf, dengan nada berbeda untuk Phi/Piwww/narator. Suara mengikuti toggle SFX, berhenti ketika teks dilewati, pindah scene, membuka pengaturan, atau tab tidak aktif. Ini efek suara sintetis, bukan pembacaan kalimat/TTS.
-- Pengaturan menjeda runner, typewriter, dan loading. Switch dan slider volume BGM/SFX tersimpan terpisah di setting_menu. Audio diaktifkan setelah interaksi pengguna.
-- Lanjutkan tersedia di menu jika ada save. Reload saat runner mengulang lintasan seed yang sama, tanpa menggandakan hadiah.
-- Tampilan portrait menampilkan permintaan rotasi. Ukuran desain 1920×1080 diskalakan proporsional dan diberi letterbox.
+Untuk build produksi: `npm run build`, lalu `npm run preview`. Hasilnya berada di `dist/`. Konfigurasi Vite memakai `base: './'` agar aset bekerja dari subfolder saat situs statis diterbitkan.
 
 ## Struktur
 
-```
-src/
-  main.js                 bootstrap, preload, resize
-  assets/manifest.js      seluruh path, preload berkonkurensi 4
-  config/balance.js       seluruh angka balance dan fisika
-  config/screens.js       peta scene → semua node sumber Figma
-  core/                   state, event bus, save, scene manager, audio
-  data/dialogs/*.json      dialog speaker/text/sprite/bg
-  data/endings.json        teks keempat ending
-  scenes/                 satu entry per scene + factory reusable
-  ui/                     Button, Card, Menu, Switch, HUD, DialogBox, Loading
-  minigames/run/           engine, simulation, collision, obstacles, opponent, result
-  styles/                 token Figma dan styling
-local/                    aset sumber yang dikelompokkan lokal; tidak dipakai runtime
-public/assets/            latar, karakter, ikon UI/HUD, kontrol, dan aset minigame
-public/fonts/             Jersey 10/20 + lisensi OFL
-tests/                    unit/simulasi dan QA browser
+```text
+src/main.js                 Bootstrap, preload, daftar scene, dan skala layar
+src/assets/manifest.js      Path aset runtime dan preload gambar
+src/config/balance.js       Angka ekonomi, runner, dan rumus target/ending
+src/config/screens.js       Referensi node layar Figma
+src/core/                   GameState, save, pengaturan, scene, input, audio
+src/data/dialogs/           Isi dialog per adegan
+src/data/endings.json       Data ending lama; tidak dipakai alur demo
+src/scenes/                 Adegan dan alur cerita
+src/minigames/run/          Level, simulasi, collision, render, hasil
+src/ui/                     Komponen DOM yang dipakai lintas adegan
+src/styles/                 CSS utama dan penyesuaian revisi
+public/assets/             Gambar dan GIF yang dimuat game
+public/bgm/                Lima trek musik
+public/fonts/              Font Jersey lokal dan lisensi
+local/                     Arsip aset sumber; bukan path runtime
+tests/                     Tes unit/simulasi dan skrip QA browser
+docs/                      Audit desain
 ```
 
-Folder `local/` mengelompokkan aset sumber yang dipindahkan agar rapi; aplikasi tidak membaca folder itu. Semua aset runtime berada di `public/assets/`. Tidak ada URL aset Figma temporer saat runtime.
+Alur utama: pilih karakter → pilih 1 bulan → prolog dan tutorial lari → kerja/gajian → cerita kamar → pilih lari atau lewati → cerita lanjutan/kegiatan setelah lari → Coming Soon. `src/main.js` mendaftarkan scene, sedangkan `SceneManager` menangani perpindahan dan penyimpanan scene.
 
 ## Sumber dan audit aset
 
-Repo: https://github.com/dev-pickme/thestoryofphipiw  
-Figma: https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw
+Sumber proyek: [repositori GitHub](https://github.com/dev-pickme/thestoryofphipiw). Referensi visual: [Figma The Story of PhiPiw](https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw); catatan audit ada di `docs/FIGMA_AUDIT_1.2.md`.
 
-Penyesuaian terhadap nama pada brief:
-
-| Brief | Repo / implementasi |
-|---|---|
-| `assets/backgrounds/` | Repo menggunakan `level/`; runtime `public/assets/level/` |
-| `male_working.gif` | Repo sebenarnya `male_work.gif`, dipetakan oleh key `male_working` |
-| `female_working.gif` | Repo sebenarnya `female_work.gif`, dipetakan oleh key `female_working` |
-| `femele_work.gif` | Tidak ada; gunakan `female_work.gif` |
-| `caffee_gbk_choice.png` | Selector memakai variasi latar cafe di `public/assets/level/prologue_storyline/` |
-| Potret setengah badan, ikon HUD, narrator, fullscreen, settings | Berada di `public/assets/`; file sumber Figma lama sudah dihapus setelah pemindahan |
-| Font | Jersey 10 dan Jersey 20 dari Google Fonts, disimpan lokal |
-| Audio | Lima MP3 dari folder bgm/ disalin ke public/bgm/; SFX dan suara dialog disintesis Web Audio |
-
-Aset Figma awalnya gagal di host `www.figma.com`; endpoint `figma.com` berhasil. Tidak ada aset yang masih menunggu unduhan.
+`src/assets/manifest.js` memetakan aset ke `public/assets/` dan memuat gambar dengan empat pekerja paralel. Latar cafe variasi tertentu sengaja tidak dipreload, tetapi tetap memakai path lokal. GIF karakter `male_work.gif` dan `female_work.gif` dipetakan ke key `male_working`/`female_working`. Ikon UI, potret, latar, serta aset runner telah berada di `public/assets/`; game tidak mengambil URL Figma saat runtime. Musik dibaca dari `public/bgm/`, sementara efek dan suara dialog dibuat melalui Web Audio. `local/` hanya arsip sumber dan tidak dibaca aplikasi.
 
 ## State, save, dan transaksi
 
-Satu `GameState` dengan event bus. Key save `phipiw.save.v1`; setting `phipiw.settings.v1`. Scene dan index dialog disimpan, dengan validasi untuk save rusak. Scene transisi fade memiliki `enter()` dan `exit()`; listener, RAF, interval dan timer dibersihkan ketika keluar.
+`GameState` menyimpan karakter, uang, cinta, bulan, scene, posisi dialog, seed lintasan, pengaturan, dan `flags`. Save permainan berada di `localStorage` dengan key `phipiw.save.v1`, pengaturan terpisah di `phipiw.settings.v1`. Validasi save saat ini hanya menerima durasi satu bulan; save rusak atau format lama yang tidak cocok tidak dilanjutkan. Menu awal menawarkan **Lanjutkan** bila save valid. Ketika demo selesai, `coming_soon` menghapus save permainan tetapi mempertahankan pengaturan.
 
-Nominal gaji ditawarkan tanpa mengubah saldo; klik Ambil Gaji membayar sekali dan menganimasikan nominal tersebut ke HUD selama 1,2 detik. Reload saat animasi tetap aman. Pembayaran gaji memakai flag `salary:bulan`; hasil lari memakai `run:prologue` / `run:bulan`; pembelian memakai `action:bulan`. Operasi idempoten: reload gajian, hasil lari, atau loading kegiatan tidak menggandakan uang/cinta. Penyelesaian durasi demo menghapus save permainan, mempertahankan setting, lalu membuka scene Coming Soon tanpa memberi ending.
+Tawaran gaji disimpan sebagai `salaryOffer:bulan` tanpa langsung menambah uang. Tombol **Ambil Gaji** mencatat `salary:bulan` dan menambah saldo sekali; animasi HUD 1,2 detik hanya tampilan. Hadiah lari disimpan sebagai `run:prologue` atau `run:bulan`; pembelian kegiatan dicatat sebagai `action:bulan`. Flag tersebut membuat kunjungan ulang atau reload tidak menggandakan transaksi. Hasil lari menyimpan scene tujuan bersamaan dengan hadiah sebelum transisi. Reload di tengah lari mengulang lintasan dari seed yang sama.
 
-Satu iterasi loop = satu bulan, sesuai diagram brief. Label Senin–Jumat dan kegiatan Sabtu bersifat naratif, bukan simulasi empat minggu terpisah. `deadline.month` menyimpan bulan yang tersisa; `week:4` menyatakan empat minggu pada bulan tersebut. HUD memperlihatkan bulan berjalan dan total.
+`advanceMonth()` menaikkan bulan dan mengarahkan bulan setelah durasi ke `coming_soon`. `deadline.week = 4` adalah penanda naratif empat minggu, bukan empat siklus mingguan tersendiri. Scene dibersihkan saat keluar, dan simulasi/audio mengikuti jeda pengaturan serta visibilitas tab.
 
 ## Rumus balance
 
-Gaji acak per kelipatan Rp1.000: Rp10.000–Rp15.000 untuk 1 bulan dan Rp10.000–Rp30.000 untuk durasi 6/12 bulan. Nongkrong berbiaya Rp10.000 memberi 1 cinta; nonton berbiaya Rp50.000 memberi 7 cinta. Satu kegiatan dipilih per bulan. Runner memberi maksimal 25 cinta per lari (20 hati dan bonus menang 5), atau 35 cinta mulai bulan ketujuh (30 hati dan bonus menang 5); streak menang bulanan menggandakan hadiah mulai kemenangan ketiga. Prolog juga dapat memberi maksimal 25 cinta.
+Untuk demo satu bulan, gaji acak dalam kelipatan Rp1.000 dari Rp10.000 sampai Rp15.000. Konfigurasi durasi lain masih menyimpan rentang Rp10.000–Rp30.000. Setelah lari bulanan, pilihan kegiatan adalah Nongkrong (Rp10.000, +1 cinta), Nonton (Rp50.000, +7), atau Pulang (gratis, +0); pilihan yang tak terjangkau dinonaktifkan. Dengan gaji satu bulan, Nonton tidak terjangkau tanpa saldo tambahan.
 
-Target tampilan hati memperhitungkan batas pemasukan, jumlah lari, streak, dan kegiatan yang mampu dibayar:
+Satu hati lari bernilai 1 cinta. Finish menang memberi bonus 5; finish kalah memberi bonus 2. Jatuh ke lubang menyimpan hati yang telah diambil tanpa bonus finish dan mengunci lari pada bulan berikutnya. Tiga kemenangan bulanan beruntun memberi pengali 2 untuk hadiah mulai kemenangan ketiga; tutorial tidak masuk streak. Tutorial dan bulan pertama masing-masing menyediakan 20 hati. Konfigurasi bulan 7–12 menyediakan 30 hati, tetapi durasi itu belum dapat dipilih di demo.
 
-| Durasi | Maksimum simulasi hati | Target HUD | Persentase maksimum | Ending tertinggi |
-|---|---:|---:|---:|---|
-| 1 bulan | 51 | 103 | 49,5% | Sebatas Teman |
-| 6 bulan | 299 | 352 | 84,9% | Gebetan |
-| 12 bulan | 743 | 743 | 100% | Happy Ending |
-
-Dalam pre-release, hanya simulasi satu bulan tersedia. Durasi 6 dan 12 bulan dinonaktifkan, dan game tidak menghitung maupun menyimpan ending. Baris 6/12 bulan di atas adalah referensi balance untuk pengembangan penuh mendatang.
-
-Batas rasio tetap: Happy ≥85%, Gebetan ≥50%, Sebatas Teman ≥30%, dan Cuma Kenal di bawah 30%.
+`maxLovePossible()` tetap menyimpan perhitungan target historis: target 103/352/745 untuk 1/6/12 bulan, berdasarkan maksimum hati, bonus, streak, batas gaji, dan satu kegiatan berbayar per bulan. `endingFor()` memiliki ambang Happy ≥85%, Gebetan ≥50%, Sebatas Teman ≥30%, serta batas ending tertinggi menurut durasi. Fungsi tersebut tidak dipanggil oleh alur demo, sehingga target dan ending ini adalah referensi kode untuk pengembangan penuh, bukan hasil yang diberikan pemain saat ini.
 
 ## Runner dan performa
 
-- Seed LCG deterministik dari seed save + nomor bulan.
-- Pool hati dan pagar dibuat sekali per ronde; tidak membuat entitas baru di loop.
-- Fisika timestep tetap 1/120 detik, render `requestAnimationFrame`, delta dibatasi agar tab tidak aktif tidak menyebabkan teleport.
-- Jarak antar pagar minimum 1.270px, lebih besar dari minimum konfigurasi 900px dan jangkauan lompat penuh sekitar 547px.
-- Shadow lawan memakai kecepatan 600 ± 9 px/detik; pemain 620 px/detik sebelum stun.
-- GIF karakter memakai elemen `img` DOM di atas canvas; browser menjaga animasinya. Canvas merender latar parallax, lantai, hati, pagar, start, finish.
-- Style transform/progress diperbarui per frame; tidak ada alokasi entitas game per frame. String style dan alokasi internal browser tetap terjadi.
-- Tab tidak aktif dan overlay pengaturan menghentikan simulasi. Runner juga berhenti pada portrait.
-- Target 60 FPS; belum ada benchmark pada perangkat Android/iOS kelas menengah fisik. QA desktop headless bukan bukti performa mobile.
+Runner bergerak maju otomatis. Space atau tombol sentuh **Lompat** memulai lompatan; menahan menghasilkan lompatan lebih tinggi dan melepas lebih awal memendekkannya. Kontrol kiri/kanan sudah dihapus. Countdown 3–2–1 mengunci input sampai mulai. Tutorial tidak memiliki lubang; lari cerita memakai tingkat kesulitan ekstrem sejak bulan pertama, dengan lubang, pagar kecil/besar, dan burung. Menabrak rintangan memperlambat pemain selama 0,5 detik; jatuh mengakhiri ronde dan memicu cerita cedera.
+
+Level dibangkitkan dari seed tersimpan dan bulan dengan generator deterministik. Objek hati, pagar, lubang, dan burung dibuat sebelum ronde. Simulasi memakai langkah tetap 1/120 detik di dalam `requestAnimationFrame`, dengan delta frame dibatasi 50 ms. Canvas menggambar parallax dan lintasan; GIF pemain, lawan, dan burung memakai elemen gambar DOM agar tetap animasi. Tab tersembunyi, pengaturan, dan orientasi portrait menjeda simulasi. Sasaran render 60 FPS belum dibuktikan lewat benchmark perangkat mobile fisik.
 
 ## Pengujian
 
 ```sh
 npm test
+npm run build
 npm run test:e2e
 node tests/mobile.js
 node tests/dialog-audio.js
-node tests/revision12.js
+node tests/revision13.js
+node tests/revision14.js
 ```
 
-Jalankan server dev pada `http://127.0.0.1:5173` sebelum E2E. E2E default memakai Edge terpasang. Untuk Chrome: set environment variable `BROWSER_CHANNEL=chrome`. Screenshot dan laporan di `test-results/`.
-
-Unit test historis memeriksa nilai gaji, balance ending per durasi, transaksi idempoten, save rusak, seed berulang, dan collision. Di build pre-release, ending tidak diberikan.
-
-Skrip E2E historis mencakup alur dan fixture beberapa durasi. Pre-release saat ini hanya menerima save satu bulan; setelah bulan terakhir, save dibersihkan dan scene Coming Soon ditampilkan.
+Skrip browser memerlukan server dev di `http://127.0.0.1:5173`; default memakai Edge, atau set `BROWSER_CHANNEL=chrome` untuk Chrome. Hasil tangkapan layar/laporan ditulis ke `test-results/`. Tes unit mencakup ekonomi, transaksi, seed, collision, dan simulasi lari. Suite saat ini belum hijau: sejumlah tes masih mengasumsikan ending/durasi lama, target 12 bulan 743 (kode menghasilkan 745), atau lari sempurna yang tidak sesuai dengan rintangan saat ini. Kegagalan tersebut perlu ditinjau sebelum dipakai sebagai gerbang rilis.
 
 ## Desain dan penyesuaian yang disengaja
 
-Token dari Figma: frame 1920×1080; ink #302e29, cream #f2e8cf, yellow #ffad00, blue #8dd9e8; border 3px; tombol padding 12px; dialog 1700×320 pada x110 / bottom70; sprite dan potret menggunakan ukuran node. Metadata seluruh node yang disebut brief telah dibaca via Figma MCP.
+Artboard acuan 1920×1080 diskalakan proporsional dengan letterbox; portrait menampilkan permintaan rotasi. UI memakai font Jersey lokal, token warna dan komponen dari Figma. Kesamaan pixel untuk semua frame belum diklaim: lintasan runner dibangkitkan secara prosedural, HUD menampilkan state dinamis, dan dialog Indonesia disesuaikan dengan alur game.
 
-**Kesamaan 1:1 untuk setiap layar belum diklaim.** Selain nilai dinamis dan dialog improvisasi, ada perbedaan yang diperlukan/masih terbuka:
-- Durasi Figma 1/6/12 tetap pada posisi asli. Dalam pre-release, hanya 1 bulan yang aktif; 6 dan 12 bulan dinonaktifkan.
-- Runner memakai lintasan prosedural dan bergerak otomatis; revisi 1.7 menambah kontrol mundur/maju, lubang, pagar besar, dan burung pada mode storyline. HUD memakai penghitung hati tengah, dua indikator posisi, dan bendera finish dari Figma; layout lintasan prosedural tidak pixel-identical terhadap frame statis.
-- Popup lama dihapus. setting_menu mengikuti node 34:451: panel tengah, Musik/Efek Suara, dua slider, Menu Awal dan Kembali.
-- Layar hasil lari tidak memiliki node khusus yang diberikan; seusai demo, scene Coming Soon mengikuti Figma 60:1296 dan tidak ada layar atau riwayat ending.
-- Gaji contoh Figma +50.000 diganti nilai Rp10.000–Rp30.000 (mode satu bulan maksimal Rp15.000) sesuai Revisi 1.4.
-- Teks narasi/dialog diganti dari placeholder lorem ipsum; data menyediakan {player}, {partner}, {love}, {result}.
-- Konten ending historis tidak digunakan pada build pre-release.
-- BGM dipilih berdasarkan scene, loop, dan mempertahankan posisi playback pada pergantian scene dengan track sama. Browser mulai audio setelah interaksi pertama.
-- Screenshot QA membandingkan tata letak utama; belum ada metrik pixel-diff otomatis seluruh variasi frame.
+Pemilih durasi tetap menampilkan 1/6/12 bulan, tetapi hanya 1 bulan aktif. Pemilih kegiatan Sabtu menampilkan **Makan Bersama** dan **Meracik Minuman** sebagai *Akan Datang*; hanya **Lari Bersama** aktif, dengan opsi melewati lari. Setelah lari, pilihan Nongkrong/Nonton/Pulang tetap ada. Layar hasil lari masih dipakai, sedangkan riwayat dan layar ending tidak ditampilkan di demo. Musik mengikuti scene, dan trek runner dimulai ulang saat memasuki scene lari; browser memulai audio setelah interaksi pengguna.
 
 ## Pertanyaan/asumsi
 
-1. Runner memakai 20 hati (30 mulai bulan ketujuh). Balance ending historis tercatat di bawah; build pre-release tidak memberikan ending.
-2. Apakah cinta prolog memang masuk target akhir? Implementasi menghitungnya di kedua sisi rasio.
-3. Pre-release hanya membuka durasi 1 bulan; pilihan 6 dan 12 bulan ditampilkan nonaktif.
-4. Jatuh bulan N mengunci lari pada bulan N+1; tersedia kembali bulan N+2. Untuk demo satu bulan, penyelesaian alur mengarah ke Coming Soon.
-5. Dialog Indonesia santai adalah improvisasi. Adegan visual pernikahan masih memakai placeholder.
-
-
-## Revisi 1.2
-
-story_room mempunyai dialog berbeda untuk masing-masing 12 bulan, selalu menuju minigame_selector. Nongkrong dan nonton menuju story_stasiun sebelum pergantian bulan/loading_work. Saat cedera, dialog kamar membahas pemulihan. HUD disesuaikan dari audit 48 frame referensi (termasuk setting_menu baru): crop ikon bulan diperbarui; prologue_start/loading_work tanpa HUD; runner memakai HUD khusus. Lihat docs/FIGMA_AUDIT_1.2.md.
-
-## Revisi 1.3
-
-- Semua SFX (termasuk suara dialog) mendapat gain 2,5 kali versi 1.2: kenaikan 150%. Slider tetap 0–100% dan mute tetap bekerja.
-- Prolog diperluas menjadi 10 bagian narator tentang hubungan yang bermula dari mabar. story_stasiun memakai stasiun_night.png.
-- Countdown 3, 2, 1 sebelum kedua runner; input lompat terkunci sampai selesai. Pengaturan, tab tersembunyi, dan portrait menjeda countdown.
-- Instruksi mengikuti komponen Figma 34:1196 (cream, border 3px, shadow bawah, Jersey20 24px, padding 8px 30px, kontrol digarisbawahi).
-- Lintasan ditentukan oleh seed dan bulan: 10–15 bahaya kecil, lubang makin lebar, hati bervariasi tinggi dan jaraknya di zona aman. Bulan 1–6 memiliki 20 hati; bulan 7–12 memiliki 30 hati. Tutorial tetap 20 hati tanpa lubang.
-- Tiga kemenangan lari bulanan berturut-turut membuka **pelari kalcer**. Mulai kemenangan ketiga, seluruh hadiah ronde (hati + bonus juara) dikali 2. Kalah/jatuh memutus rentetan; bulan tanpa lari tidak dihitung; tutorial tidak dihitung. Label muncul di hasil dan dialog setelah lari. Hadiah dan rentetan aman terhadap reload.
-- Target dasar ending tetap 25 + 32 × bulan agar bonus membantu kemajuan. Hati ekstra dan pelari kalcer adalah bonus di atas target dasar; skor dapat melampaui 100%.
-
-| Track | Scene |
-|---|---|
-| main_menu.mp3 | start, select_character, select_month, main_menu |
-| prologue.mp3 | prologue_start, prologue_room |
-| public.mp3 | prologue_gbk_first_meet, prologue_gbk_after_minigame, prologue_caffee, prologue_stasiun, story_gbk_after_run, story_other_action, story_stasiun |
-| minigame_run.mp3 | loading_run, minigame_run, dan tutorial minigame_running |
-| story_private.mp3 | story_room, minigame_selector |
-
-Scene lain (loading, gajian, hasil, cedera, Coming Soon) meneruskan track sebelumnya. Track yang sama tidak diulang saat pindah scene; track yang dikunjungi kembali pada sesi sama melanjutkan posisi sebelumnya. Muat ulang halaman memulai sesi audio baru. Slider BGM mengatur volume kelima track; hanya satu track bermain pada satu waktu.
-
-Tes tambahan: `node tests/revision13.js` dan `npm test` (19 tes, termasuk 1.200 lintasan bulanan yang diselesaikan sempurna).
-
-## Revisi 1.4
-
-- Gain dasar SFX ditetapkan **250% (2,5×)**, bukan ditambah 250% lagi. Slider SFX tetap mengatur proporsi dari gain tersebut; mute menghilangkan suara.
-- Musik default **75%** dan bar setting mencerminkan nilainya. Pilihan volume yang sudah disimpan pengguna tetap dipertahankan.
-- Slider Musik/Efek Suara disembunyikan saat switch OFF dan muncul dengan nilai sebelumnya saat ON. Menu Awal tidak ditampilkan bila pengaturan dibuka dari main_menu.
-- Gaji minimum Rp10.000. Mode satu bulan memakai Rp10.000–Rp15.000 serta tingkat rintangan 12 (15 bahaya, lubang lebih lebar) sejak lari bulanan pertama. Tetap 20 hati dan tutorial tanpa lubang. Mode 6/12 bulan tetap progresif dan bergaji maksimal Rp30.000. Tawaran gaji lama yang belum diklaim disesuaikan; gaji yang sudah dibayar tidak diubah.
-- Tombol dialog selalu terlihat: Percepat saat typewriter berjalan, Lanjutkan setelah teks lengkap. Checkbox Otomatis di sebelahnya melanjutkan setelah jeda baca 1,6–3,5 detik; mengetik, pengaturan, tab tersembunyi, dan portrait tidak dilewati. Pilihan otomatis disimpan; listener/timer dibersihkan ketika keluar scene.
-- Perkenalan Phi/Piwww kini membahas kemiripan nama dan sebutan PhiPiw.
-- Empat menu (start, select_character, select_month, main_menu) memakai level/main/main_background.png dengan tepat enam cloud.png. Awan bergerak kanan-kiri 70px dengan periode 24–32 detik, fase berbeda, tanpa menghalangi klik; reduced-motion menonaktifkan gerak.
-
-Pengujian tambahan: `node tests/revision14.js`; total `npm test` 21 tes, termasuk 100 lintasan mode satu bulan dan 1.200 lintasan bulanan. Alur UI enam bulan, suara dialog, dan kontrol mobile turut diuji.
-
-## Revisi 1.5
-
-- Slider Musik mengatur gain BGM lewat Web Audio agar volume dapat diubah pada browser mobile yang mengabaikan `HTMLAudioElement.volume`.
-- Gain dasar Efek Suara dinaikkan menjadi **350% (3,5×)**. Slider SFX tetap mengatur level relatif dan switch tetap mematikan suara sepenuhnya.
-- Switch pengaturan dirapikan dengan track dan knob animasi, serta tetap mendukung fokus keyboard dan label aksesibel.
-- Tombol memainkan SFX saat hover dengan mouse dan saat klik, disertai feedback visual hover dan tekan.
-- Deskripsi pilihan satu bulan diubah menjadi “Yakin cuma 1 bulan main sama dia?”.
-- Main menu memakai GIF `male_idle.gif` atau `female_idle.gif` sesuai karakter. Kedua GIF ditambahkan ke `public/assets/`.
-- `prologue_start` memakai latar `prologue_first.png` terbaru dan enam `cloud_prologue.png` yang bergerak lembut ke kanan-kiri. Aset tersedia di folder sumber dan runtime.
-- Scene `loading_run` ditambahkan sebelum runner, untuk prolog dan storyline. Phi memakai `male_run.gif`, Piwww memakai `female_run.gif`; frame referensi tercatat di `config/screens.js` pada node 42:527 dan 42:561.
-- Musik `minigame_run.mp3` juga mencakup scene `loading_run` agar musik berlanjut selama persiapan.
-
-Pemeriksaan revisi: `node --check` untuk seluruh JavaScript dan `git diff --check`. Build Vite tidak dijalankan karena `npm`/Vite tidak tersedia pada lingkungan kerja.
-
-## Revisi 1.6
-
-- GIF idle pada main_menu mengikuti frame Figma male (26:574) dan female (26:608), masing-masing menempati kotak 512×512 pada posisi x=1288, y=487 di artboard 1920×1080.
-- Label versi putih kecil ditambahkan pada kiri bawah main_menu: `versi 1.6 © Ghuffrony Rezaldhy MS 2026`. Jarak dari tepi 24px kiri dan 16px bawah, dengan bayangan teks untuk keterbacaan; label tidak menangkap input.
-
-## Revisi 1.7
-
-- Copyright versi 1.7 ditampilkan sejak boot/loading pertama hingga menu dan scene permainan; teks tetap kecil di kiri bawah, dengan kontras bayangan, dan tidak menangkap input.
-- Volume BGM default diturunkan dari 75% ke 60%. Slider Musik dan Efek Suara menampilkan angka 0–100% yang mengikuti posisi dan langsung mengubah gain terkait.
-- Pengaturan mengikuti frame Figma 34:451, termasuk label persentase pada kedua slider.
-- Target sentuh runner diperbesar untuk perangkat touch. Pada layar mobile, kontrol Figma menampilkan kiri, kanan, dan lompat; input desktop A/← mundur, D/→ maju, Space melompat.
-- `minigame_run` storyline memakai tingkat kesulitan extreme: lubang lebih lebar, pagar besar muncul, dan kombinasi rintangan lebih rapat. Tutorial prolog tetap memakai tingkat terpisah.
-- `minigame_running` mengikuti layout Figma 28:4436 dan varian mobile 54:726. Bird GIF bergerak melintasi layar dari kanan ke kiri melalui parallax lintasan; lokasi spawn diacak deterministik per level dan dijaga jaraknya dari lubang, pagar, serta hati.
-- Pelari lawan semi transparan melompati sejumlah lubang/rintangan dan melambat sebentar saat terkena. Ia tidak mengubah collision pemain.
-- Teks Start dan Finish diubah menjadi putih. Favicon memakai `favicon.svg` dan disalin ke `public/` untuk runtime.
-
-Pemeriksaan revisi: `node --check` untuk JavaScript dan `git diff --check`. Build Vite tidak dijalankan karena `npm`/Vite tidak tersedia di lingkungan kerja.
-
-## Revisi 1.8
-
-- Musik `minigame_run.mp3` diulang dari awal ketika scene runner dimulai, baik pada `minigame_run` storyline maupun `minigame_running` prolog.
-- Bird GIF ditampilkan sebagai elemen animasi native di lintasan agar frame GIF terus bergerak saat posisi rintangan bergeser dari kanan ke kiri.
-- Kontrol kanan/kiri A, D, dan tombol panah dihapus dari runner. Space dan tombol mobile hanya menjalankan aksi lompat; aset tombol kiri/kanan dihapus dari folder sumber dan runtime.
-- Scene `minigame_selector` menampilkan kartu Makan Bersama, Lari Bersama, dan Meracik Minuman dengan ikon sate, bendera, dan matcha sesuai frame Figma 57:995.
-- Latar dipilih dari status kegiatan: `cafe0_gbk1.png` untuk Makan (Akan Datang)+Lari, `cafe1_gbk1.png` untuk Makan+Lari, `cafe0_cs0_gbk1.png` untuk Makan (Akan Datang)+Lari+Meracik (Akan Datang), dan `cafe0_cs1_gbk1.png` jika Meracik tersedia. Kombinasi saat ini memakai `cafe0_cs0_gbk1.png`.
-- Variasi cafe dan ikon meracik ditambahkan ke folder sumber serta `public/assets/`. `stasiun_night.png` yang diperbarui juga disalin ke aset runtime.
-
-## Revisi 1.9
-
-- Copyright di kiri bawah kini menampilkan `versi 1.9 © Ghuffrony Rezaldhy MS 2026` sejak loading pertama.
-- Aset portrait, ikon HUD, fullscreen, settings, dan narrator dipindahkan dari `public/design/` ke `public/assets/` dengan nama runtime yang lebih jelas. Race flag memakai `public/assets/level/minigame/run/platform/race_flag.png`.
-- Referensi manifest diperbarui ke lokasi baru dan folder `public/design/` dihapus setelah tidak ada aset runtime yang menggunakannya. Folder sementara `public/asset/` kemudian digabung ke `public/assets/`.
-- Folder `local/` yang berisi aset terorganisir dipertahankan sebagai arsip sumber lokal; aplikasi mengambil aset dari folder `public/`.
-
-## Revisi 1.10
-
-- Main Menu menampilkan panel “Ending yang kamu dapatkan” setelah setidaknya satu cerita selesai. Panel mencantumkan ending yang sudah diraih dan memakai titik untuk ending yang belum didapat; tanpa riwayat, panel tidak ditampilkan.
-- Riwayat ending disimpan terpisah dari save permainan, sehingga tetap ada setelah save cerita dibersihkan atau permainan baru dimulai.
-- Ending tertinggi dibatasi oleh durasi: 1 bulan Sebatas Teman, 6 bulan Gebetan, 12 bulan Happy Ending. Batas tetap diterapkan meski skor save melewati target.
-- Target hati memasukkan hadiah streak lari, batas gaji, biaya, dan cinta dari kegiatan: target HUD 103/352/743 untuk durasi 1/6/12 bulan. Maksimum ekonomi masing-masing 51/299/743 cinta; satu bulan tidak cukup untuk nonton, sedangkan anggaran 6 dan 12 bulan dihitung dari gaji maksimum serta satu kegiatan per bulan.
-- Pemeriksaan sintaks JavaScript dan `git diff --check`; tes dan build tidak dijalankan.
-
-## Revisi 2.0
-
-- Pre-release hanya mengaktifkan durasi bermain 1 bulan; pilihan 6 dan 12 bulan tetap terlihat tetapi dinonaktifkan. Validasi save hanya menerima durasi 1 bulan.
-- Setelah alur demo selesai, save permainan dibersihkan dan pemain diarahkan ke scene Coming Soon berdasarkan Figma 60:1296. Scene ini tidak menghitung atau menyimpan ending dan menyediakan tombol untuk memulai ulang.
-- Panel riwayat ending di Main Menu dan layar ending dihapus untuk build pre-release.
+- Cinta tutorial masuk ke total cinta dan ke rumus target historis. Perlu dipastikan apakah aturan ini tetap berlaku pada versi penuh.
+- Mode 6/12 bulan, target ending, dan data ending masih ada di kode, tetapi belum menjadi janji perilaku demo. Aktivasi mode tersebut memerlukan penyesuaian validasi save, alur akhir, dan tes.
+- Dialog dan beberapa adegan visual merupakan adaptasi dari referensi Figma; audit visual lengkap per frame masih terbuka.
+- Tanggal 3 Januari 2027 adalah teks yang ditampilkan pada layar Coming Soon dan `note.txt`.
