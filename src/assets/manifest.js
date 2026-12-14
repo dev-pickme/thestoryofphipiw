@@ -7,6 +7,8 @@ export const manifest = {
   loveIcon: root + 'design/imgLoveIcon.png', moneyIcon: root + 'design/imgMoneyIcon.png', monthIcon: root + 'design/imgMonthIcon.png',
   choice: root + 'design/imgCaffeeGbkChoice.png', narratorIcon: root + 'design/imgImage1.png',
   main: asset('level/main.png'), menuBackground: asset('level/main/main_background.png'), menuCloud: asset('level/main/cloud.png'), cloudPrologue: asset('level/prologue_storyline/cloud_prologue.png'),
+  bird: asset('level/minigame/run/bird.gif'),
+  leftArrow: asset('gameplay/left_arrow.png'), rightArrow: asset('gameplay/right_arrow.png'), jumpKey: asset('gameplay/jump_key.png'),
   ...Object.fromEntries(['prologue_first', 'room_split', 'gbk', 'stasiun', 'stasiun_night', 'caffee'].map(k => [k, asset('level/prologue_storyline/' + k + '.png')])),
   ...Object.fromEntries(['sky_run', 'cloud_run', 'gbk_run'].map(k => [k, asset('level/minigame/run/' + k + '.png')])),
   ...Object.fromEntries(['cinta_item', 'finish', 'platform_base', 'rintangan_pagar_kecil', 'rintangan_pagar_besar', 'start'].map(k => [k, asset('level/minigame/run/platform/' + k + '.png')])),

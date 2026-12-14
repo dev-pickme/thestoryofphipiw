@@ -23,8 +23,8 @@ try {
  await click('Mulai Cerita'); await scene('select_character'); await clouds();
  await click('Bermain Sebagai Phi'); await scene('select_month'); await clouds(); await click('Pilih 1 Bulan'); await scene('main_menu'); await clouds();
  await click('Pengaturan'); assert.equal(await page.getByRole('button', { name: 'Menu Awal', exact: true }).count(), 0);
- assert.equal(await page.getByRole('slider', { name: 'Volume BGM' }).inputValue(), '75');
- assert.equal(await page.evaluate(async () => (await import('/src/core/Audio.js')).audio.tracks.get('bgm').volume), .75);
+ assert.equal(await page.getByRole('slider', { name: 'Volume BGM' }).inputValue(), '60');
+ assert.equal(await page.evaluate(async () => (await import('/src/core/Audio.js')).audio.tracks.get('bgm').volume), .60);
  for (const [name, slider] of [['Musik', 'Volume BGM'], ['Efek Suara', 'Volume SFX']]) {
   const range = page.getByRole('slider', { name: slider }); await range.fill('45');
   await page.getByRole('switch', { name, exact: true }).uncheck(); assert.equal(await range.isVisible(), false);
@@ -51,5 +51,5 @@ try {
  await page.reload(); await click('Lanjutkan'); await scene('minigame_selector'); await click('Pengaturan');
  assert.equal(await page.getByRole('slider', { name: 'Volume BGM' }).isVisible(), false);
  assert.deepEqual(errors, []);
- console.log('PASS revision 1.4: six clouds on four menus, motion/reduced motion, 75% BGM default, hidden sliders with retained volume, contextual menu button, Percepat/Lanjutkan, auto pause/off/scene progression, checkbox Space, PhiPiw introduction, persistence');
+ console.log('PASS revision 1.4: six clouds on four menus, motion/reduced motion, 60% BGM default, hidden sliders with retained volume, contextual menu button, Percepat/Lanjutkan, auto pause/off/scene progression, checkbox Space, PhiPiw introduction, persistence');
 } finally { await browser.close(); }

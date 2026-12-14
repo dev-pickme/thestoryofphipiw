@@ -35,7 +35,8 @@ export const SCREENS = {
     "https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=26-1121"
   ],
   "minigame_running": [
-    "https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=28-4436"
+    "https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=28-4436",
+    "https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=54-726"
   ],
   "minigame_run": [
     "https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=28-4628"

@@ -11,6 +11,6 @@ export function runScene(prologue) { return scene((m, root) => {
   if (fallen) recordFall(hearts); else awardRun(hearts, won, prologue);
   // Save the next scene atomically with the award so refresh cannot resume a failed run.
   GameState.scene = fallen ? 'story_injury' : 'run_result'; GameState.dialogIndex = 0; save(); m.go(GameState.scene);
- });
+ }, { extreme: !prologue });
 }); }
 

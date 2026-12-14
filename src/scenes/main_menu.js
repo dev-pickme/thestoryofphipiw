@@ -15,6 +15,5 @@ export default scene((m, root) => {
   Button('Ganti Karakter', () => m.go('select_character')),
   Button('Pengaturan', () => m.openSettings())
  ));
- root.append(el('p', 'version-label', 'versi 1.6 © Ghuffrony Rezaldhy MS 2026'));
 });
 

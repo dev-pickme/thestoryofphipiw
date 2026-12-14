@@ -24,7 +24,7 @@ Hasil statis berada di `dist/`. `base: './'` membuat path aset aman untuk subfol
 
 - Pilih Phi atau Piwww dan durasi 1, 6, atau 12 bulan.
 - Dialog: tap area cerita atau Space. Tekan pertama menampilkan kalimat lengkap; tekan berikutnya melanjutkan. Tombol selalu terlihat: **Percepat** saat mengetik, **Lanjutkan** setelah selesai. Centang **Otomatis** untuk melanjutkan dialog setelah jeda baca. Gunakan arrow untuk memilih tombol menu dan Enter untuk konfirmasi.
-- Runner bergerak otomatis. Space, ↑, atau sentuh/klik area lintasan untuk lompat. Tahan untuk lompat tinggi; lepas lebih awal untuk lompat rendah.
+- Runner bergerak otomatis. Space untuk melompat (tahan untuk lompat tinggi, lepas lebih awal untuk lompat rendah); A/← untuk mundur dan D/→ untuk maju lebih cepat. Mobile menampilkan tombol kiri, kanan, dan lompat.
 - Pagar kecil memperlambat selama 0,5 detik. Lari bulanan memiliki lubang: jatuh mengakhiri ronde dan memicu cerita sakit. Hati yang terkumpul tetap disimpan tanpa bonus finish; lari dikunci satu bulan berikutnya, lalu dibuka kembali. Tutorial prolog tanpa lubang.
 - Dialog berbunyi seperti suku kata pendek mengikuti huruf, dengan nada berbeda untuk Phi/Piwww/narator. Suara mengikuti toggle SFX, berhenti ketika teks dilewati, pindah scene, membuka pengaturan, atau tab tidak aktif. Ini efek suara sintetis, bukan pembacaan kalimat/TTS.
 - Pengaturan menjeda runner, typewriter, dan loading. Switch dan slider volume BGM/SFX tersimpan terpisah di setting_menu. Audio diaktifkan setelah interaksi pengguna.
@@ -143,7 +143,7 @@ Token dari Figma: frame 1920×1080; ink #302e29, cream #f2e8cf, yellow #ffad00, 
 
 **Kesamaan 1:1 untuk setiap layar belum diklaim.** Selain nilai dinamis dan dialog improvisasi, ada perbedaan yang diperlukan/masih terbuka:
 - Durasi Figma 1/6/12 tetap pada posisi asli. Pilihan 3 bulan telah dihapus dari UI; save lama 3 bulan masih dapat dilanjutkan dan simulasi QA 3 bulan tetap tersedia.
-- Runner tetap auto-run prosedural dengan kontrol tap/tahan. Revisi 1.2 menambahkan platform berlubang dan hanya pagar kecil. HUD runner memakai penghitung hati tengah, dua indikator posisi, dan bendera finish dari Figma; layout lintasan prosedural tidak pixel-identical terhadap frame statis.
+- Runner memakai lintasan prosedural dan bergerak otomatis; revisi 1.7 menambah kontrol mundur/maju, lubang, pagar besar, dan burung pada mode storyline. HUD memakai penghitung hati tengah, dua indikator posisi, dan bendera finish dari Figma; layout lintasan prosedural tidak pixel-identical terhadap frame statis.
 - Popup lama dihapus. setting_menu mengikuti node 34:451: panel tengah, Musik/Efek Suara, dua slider, Menu Awal dan Kembali.
 - Layar hasil lari dan ending tidak memiliki node khusus yang diberikan; menggunakan komponen/token yang sama.
 - Gaji contoh Figma +50.000 diganti nilai Rp10.000–Rp30.000 (mode satu bulan maksimal Rp15.000) sesuai Revisi 1.4.
@@ -217,3 +217,16 @@ Pemeriksaan revisi: `node --check` untuk seluruh JavaScript dan `git diff --chec
 
 - GIF idle pada main_menu mengikuti frame Figma male (26:574) dan female (26:608), masing-masing menempati kotak 512×512 pada posisi x=1288, y=487 di artboard 1920×1080.
 - Label versi putih kecil ditambahkan pada kiri bawah main_menu: `versi 1.6 © Ghuffrony Rezaldhy MS 2026`. Jarak dari tepi 24px kiri dan 16px bawah, dengan bayangan teks untuk keterbacaan; label tidak menangkap input.
+
+## Revisi 1.7
+
+- Copyright versi 1.7 ditampilkan sejak boot/loading pertama hingga menu dan scene permainan; teks tetap kecil di kiri bawah, dengan kontras bayangan, dan tidak menangkap input.
+- Volume BGM default diturunkan dari 75% ke 60%. Slider Musik dan Efek Suara menampilkan angka 0–100% yang mengikuti posisi dan langsung mengubah gain terkait.
+- Pengaturan mengikuti frame Figma 34:451, termasuk label persentase pada kedua slider.
+- Target sentuh runner diperbesar untuk perangkat touch. Pada layar mobile, kontrol Figma menampilkan kiri, kanan, dan lompat; input desktop A/← mundur, D/→ maju, Space melompat.
+- `minigame_run` storyline memakai tingkat kesulitan extreme: lubang lebih lebar, pagar besar muncul, dan kombinasi rintangan lebih rapat. Tutorial prolog tetap memakai tingkat terpisah.
+- `minigame_running` mengikuti layout Figma 28:4436 dan varian mobile 54:726. Bird GIF bergerak melintasi layar dari kanan ke kiri melalui parallax lintasan; lokasi spawn diacak deterministik per level dan dijaga jaraknya dari lubang, pagar, serta hati.
+- Pelari lawan semi transparan melompati sejumlah lubang/rintangan dan melambat sebentar saat terkena. Ia tidak mengubah collision pemain.
+- Teks Start dan Finish diubah menjadi putih. Favicon memakai `favicon.svg` dan disalin ke `public/` untuk runtime.
+
+Pemeriksaan revisi: `node --check` untuk JavaScript dan `git diff --check`. Build Vite tidak dijalankan karena `npm`/Vite tidak tersedia di lingkungan kerja.

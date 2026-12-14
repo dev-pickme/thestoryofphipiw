@@ -1,0 +1,32 @@
+/* Revisi 1.7: persistent credit, larger touch targets, and runner controls. */
+#copyright{position:absolute;left:24px;bottom:16px;z-index:25;margin:0;color:#fff;font-family:Jersey20;font-size:var(--copyright-size,18px);text-shadow:1px 1px 2px #302e29;white-space:nowrap;pointer-events:none}
+.run-instructions{left:auto;right:92px;top:auto;bottom:27px;transform:none}
+.run-touch-controls{position:absolute;inset:0;z-index:10;display:none;pointer-events:none}
+.run-control{position:absolute;display:grid;place-items:center;margin:0;padding:0;border:0;background:transparent;box-shadow:none;touch-action:none;user-select:none;-webkit-user-select:none;pointer-events:auto;cursor:pointer}
+.run-control:hover,.run-control:active{filter:brightness(1.08);box-shadow:none}
+.run-control:active{scale:.96}
+.run-control-icon{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.run-control.left-arrow{left:176px;bottom:60px;width:200px;height:200px}
+.run-control.right-arrow{left:436px;bottom:60px;width:200px;height:200px}
+.run-control.jump-key{right:60px;bottom:60px;width:350px;height:350px}
+@media(pointer:coarse){
+ .run-touch-controls{display:block}
+ .run-instructions{display:none}
+ .button:not(.global-button){min-height:128px;padding-block:24px}
+ .menu{gap:12px}
+ .menu-title{left:120px;top:78px;font-size:100px}
+ .menu-name{left:120px;top:184px;font-size:160px}
+ .menu{left:120px;top:394px}
+ .settings-actions .button{min-height:128px}
+ .global-button{top:45px;width:126px;height:126px}
+ .global-button.settings{left:1570px}
+ .global-button.fullscreen{left:1734px}
+ .global-button.fullscreen img,.global-button.settings img{width:46px;height:46px}
+ #copyright{left:40px;bottom:36px}
+ .switch-row{min-height:128px}
+ .switch-row .switch-input{width:128px;height:128px}
+ .volume-slider{height:128px;border:0;background:transparent}
+ .volume-slider::-webkit-slider-runnable-track{height:12px;border:var(--border);border-radius:100px;background:linear-gradient(to right,#2c692b var(--volume),#e7ffe6 var(--volume))}
+ .volume-slider::-moz-range-track{height:12px;border:var(--border);border-radius:100px;background:linear-gradient(to right,#2c692b var(--volume),#e7ffe6 var(--volume))}
+}
+@media(prefers-reduced-motion:reduce){.run-control{transition:none}}

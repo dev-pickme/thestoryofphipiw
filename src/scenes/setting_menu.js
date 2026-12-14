@@ -23,13 +23,13 @@ export function installGlobal(manager) {
   const controls = el('div', 'settings-controls');
   for (const [key, label] of [['bgm', 'Musik'], ['sfx', 'Efek Suara']]) {
    controls.append(Switch(label, GameState.settings[key], checked => { GameState.settings[key] = checked; wrap.hidden = !checked; apply(); }));
-   const range = el('input', 'volume-slider'), wrap = el('div', 'volume-row');
+   const range = el('input', 'volume-slider'), wrap = el('div', 'volume-row'), level = el('span', 'volume-value');
    range.type = 'range'; range.min = '0'; range.max = '100'; range.step = '1'; range.value = Math.round(GameState.settings[key + 'Volume'] * 100);
    range.setAttribute('aria-label', 'Volume ' + (key === 'bgm' ? 'BGM' : 'SFX'));
-   const render = () => { range.style.setProperty('--volume', range.value + '%'); range.setAttribute('aria-valuetext', range.value + '%'); };
+   const render = () => { range.style.setProperty('--volume', range.value + '%'); range.setAttribute('aria-valuetext', range.value + '%'); level.textContent = range.value + ' %'; };
    render(); range.addEventListener('input', () => { GameState.settings[key + 'Volume'] = Number(range.value) / 100; render(); apply(); });
    range.addEventListener('change', () => { if (key === 'sfx') audio.sfx(); });
-   wrap.hidden = !GameState.settings[key]; wrap.append(range); controls.append(wrap);
+   wrap.hidden = !GameState.settings[key]; wrap.append(range, level); controls.append(wrap);
   }
   const actions = el('div', 'settings-actions');
   if (GameState.scene !== 'main_menu') actions.append(Button('Menu Awal', () => { save(); close(); manager.go('main_menu'); }));
