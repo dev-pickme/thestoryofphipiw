@@ -1,6 +1,6 @@
 import { GameState } from './GameState.js';
 import { SCENE_MUSIC } from './Music.js';
-export const SFX_GAIN = 3.5;
+export const SFX_GAIN = 10;
 // Scene tracks are cached so transitions preserve playback position.
 class AudioManager {
   tracks = new Map(); musicSources = new WeakMap(); context = null; dialogueVoices = new Set(); nextSyllableAt = 0; sfxBus = null; musicBus = null; activeMusic = null; unlocked = false;
