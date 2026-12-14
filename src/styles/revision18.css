@@ -1,0 +1,15 @@
+/* Revisi 1.8: selector activity cards and runner touch controls. */
+.choice-row{flex-wrap:wrap;justify-content:center}
+.activity-card{position:relative;flex:0 0 calc(50% - 12px);min-height:108px;padding:12px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.activity-card.activity-eat,.activity-card.activity-mix{background:#8e8e8e}
+.activity-card.activity-run{background:#8dd9e8}
+.activity-card .activity-top{gap:10px;width:calc(100% - 118px);white-space:normal}
+.activity-card strong{font-size:40px;line-height:1;white-space:nowrap}
+.activity-card small{font-size:20px;white-space:nowrap}
+.activity-card .activity-description{width:calc(100% - 118px);font-size:24px;line-height:1.05}
+.activity-icon{position:absolute;right:18px;top:50%;transform:translateY(-50%);width:100px;height:100px;object-fit:contain;pointer-events:none}
+.run-touch-controls{display:none}
+.run-bird{position:absolute;left:0;top:0;width:150px;height:100px;object-fit:contain;pointer-events:none;will-change:transform}
+.run-control.jump-key{right:60px;bottom:60px;width:350px;height:350px}
+@media(max-aspect-ratio:4/3){.activity-card{flex-basis:100%}.choice-panel{gap:22px;padding:32px}}
+@media(pointer:coarse){.run-touch-controls{position:absolute;inset:0;z-index:10;display:block;pointer-events:none}.run-control{position:absolute;display:grid;place-items:center;margin:0;padding:0;border:0;background:transparent;box-shadow:none;touch-action:none;user-select:none;-webkit-user-select:none;pointer-events:auto;cursor:pointer}.run-control-icon{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}.run-control.jump-key{right:60px;bottom:60px;width:350px;height:350px}}

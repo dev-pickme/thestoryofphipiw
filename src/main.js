@@ -2,6 +2,7 @@ import './styles/main.css';
 import './styles/refinements.css';
 import './styles/revision12.css';
 import './styles/revision17.css';
+import './styles/revision18.css';
 import { el } from './ui/dom.js';
 import { preload } from './assets/manifest.js';
 import { GameState, update, bus } from './core/GameState.js';

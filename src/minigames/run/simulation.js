@@ -2,15 +2,13 @@ import { BALANCE } from '../../config/balance.js';
 import { makeLevel } from './obstacles.js';
 import { overlap } from './collision.js';
 import { opponentSpeed } from './opponent.js';
-export function createRun(seed, options) { return { seed, ...makeLevel(seed, options), x: 0, y: 0, vy: 0, direction: 0, opponentX: 210, opponentY: 0, opponentStun: 0, time: 0, stun: 0, heartsCollected: 0, done: false, falling: false, fallen: false, playerFinish: null, opponentFinish: null }; }
-export function setDirection(run, direction) { run.direction = Math.max(-1, Math.min(1, Math.sign(direction))); }
+export function createRun(seed, options) { return { seed, ...makeLevel(seed, options), x: 0, y: 0, vy: 0, opponentX: 210, opponentY: 0, opponentStun: 0, time: 0, stun: 0, heartsCollected: 0, done: false, falling: false, fallen: false, playerFinish: null, opponentFinish: null }; }
 export function jump(run) { if (run.y === 0 && !run.falling && !run.done) { run.vy = BALANCE.RUN.jump; run.y = .01; return true; } return false; }
 export function releaseJump(run) { if (run.vy > BALANCE.RUN.shortJump) run.vy = BALANCE.RUN.shortJump; }
 export function step(run, dt) {
  if (run.done) return;
  run.time += dt; run.stun = Math.max(0, run.stun - dt); run.opponentStun = Math.max(0, run.opponentStun - dt);
- const pace = run.direction < 0 ? -.72 : run.direction > 0 ? 1.28 : 1;
- if (!run.falling) run.x = Math.max(0, Math.min(BALANCE.RUN.length, run.x + BALANCE.RUN.speed * pace * (run.stun > 0 ? .35 : 1) * dt));
+ if (!run.falling) run.x = Math.min(BALANCE.RUN.length, run.x + BALANCE.RUN.speed * (run.stun > 0 ? .35 : 1) * dt);
  run.opponentX = Math.min(BALANCE.RUN.length, run.opponentX + opponentSpeed(run.time, run.seed) * (run.opponentStun > 0 ? .38 : 1) * dt);
  run.opponentY = opponentLeapHeight(run);
  let overGap = false;

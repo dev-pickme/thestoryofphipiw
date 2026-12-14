@@ -4,12 +4,15 @@ export const SFX_GAIN = 10;
 // Scene tracks are cached so transitions preserve playback position.
 class AudioManager {
   tracks = new Map(); musicSources = new WeakMap(); context = null; dialogueVoices = new Set(); nextSyllableAt = 0; sfxBus = null; musicBus = null; activeMusic = null; unlocked = false;
-  forScene(scene) {
+  forScene(scene, { restart = false } = {}) {
     const name = SCENE_MUSIC[scene];
-    if (!name || name === this.activeMusic) return;
-    this.tracks.get('bgm')?.pause();
+    if (!name) return;
+    if (name === this.activeMusic && !restart) return;
+    if (name !== this.activeMusic) this.tracks.get('bgm')?.pause();
     if (!this.tracks.has(name)) { const track = new Audio(import.meta.env.BASE_URL + 'bgm/' + name + '.mp3'); track.loop = true; track.preload = 'auto'; this.tracks.set(name, track); this.routeMusic(track); }
-    this.activeMusic = name; this.tracks.set('bgm', this.tracks.get(name)); this.sync();
+    this.activeMusic = name; this.tracks.set('bgm', this.tracks.get(name));
+    if (restart) { try { this.tracks.get(name).currentTime = 0; } catch {} }
+    this.sync();
   }
   register(name, url) { const track = new Audio(url); track.loop = name === 'bgm'; this.tracks.set(name, track); this.routeMusic(track); }
   routeMusic(track) {

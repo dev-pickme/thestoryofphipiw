@@ -9,7 +9,7 @@ export class SceneManager {
     await new Promise(r => setTimeout(r, 120));
     this.root.replaceChildren();
     if (!options.resume) GameState.dialogIndex = 0;
-    update({ scene: name }); audio.forScene(name);
+    update({ scene: name }); audio.forScene(name, { restart: name === 'minigame_run' || name === 'minigame_running' });
     this.current = this.scenes[name](this);
     this.transitioning = false;
     this.current.enter(); this.root.dataset.scene = name; save();

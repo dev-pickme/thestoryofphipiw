@@ -3,47 +3,35 @@ import { GameState } from '../../core/GameState.js';
 import { manifest, images } from '../../assets/manifest.js';
 import { el, img } from '../../ui/dom.js';
 import { audio } from '../../core/Audio.js';
-import { createRun, step, jump, releaseJump, setDirection, won } from './simulation.js';
+import { createRun, step, jump, releaseJump, won } from './simulation.js';
 export function startRunner(root, manager, onFinish, options = {}) {
  const run = createRun((GameState.seed + (GameState.flags.runPrologue ? 0 : GameState.currentMonth)) >>> 0, { gaps: !GameState.flags.runPrologue, month: GameState.currentMonth, totalMonths: GameState.totalMonths, ...options });
- const canvas = el('canvas', 'run-canvas'); canvas.width = 1920; canvas.height = 1080; canvas.setAttribute('aria-label', 'Lintasan lari. A atau panah kiri untuk mundur, D atau panah kanan untuk maju, Space untuk melompat.');
+ const canvas = el('canvas', 'run-canvas'); canvas.width = 1920; canvas.height = 1080; canvas.setAttribute('aria-label', 'Lintasan lari. Space atau ketuk untuk melompat.');
  const ctx = canvas.getContext('2d', { alpha: false }); ctx.imageSmoothingEnabled = false;
  const gender = GameState.character, other = gender === 'male' ? 'female' : 'male';
  const player = img(manifest[gender + '_run'], 'runner'), opponent = img(manifest[other + '_run'], 'runner shadow');
  const tracks = el('div', 'race-tracks'), pFill = el('div', 'race-fill'), oFill = el('div', 'race-fill'), pIcon = img(manifest[gender + '_run']), oIcon = img(manifest[other + '_run']);
  for (const [fill, icon, name] of [[oFill, oIcon, 'Lawan'], [pFill, pIcon, 'Kamu']]) { const bar = el('div', 'race-track'); bar.setAttribute('aria-label', name); bar.append(fill, icon); tracks.append(bar); }
  const counter = el('div', 'run-counter'), countText = el('span', '', '0/' + run.hearts.length), instructions = el('p', 'run-instructions', '');
- instructions.dataset.figmaNode = '34:1196'; instructions.textContent = 'A / ← Mundur  ·  D / → Maju  ·  Space Lompat';
+ instructions.dataset.figmaNode = '34:1196'; instructions.textContent = 'Space / Tap untuk Lompat';
  const touchControls = el('div', 'run-touch-controls');
- const touchButton = (label, key, direction = 0) => {
-  const assetKey = { 'left-arrow': 'leftArrow', 'right-arrow': 'rightArrow', 'jump-key': 'jumpKey' }[key];
-  const button = el('button', 'run-control ' + key), icon = img(manifest[assetKey], 'run-control-icon');
-  button.type = 'button'; button.setAttribute('aria-label', label); button.append(icon);
-  button.addEventListener('pointerdown', event => { event.preventDefault(); event.stopPropagation(); button.setPointerCapture(event.pointerId); if (direction) setDirection(run, direction); else down(); });
-  const release = event => { event.preventDefault(); if (direction && run.direction === direction) setDirection(run, 0); if (!direction) releaseJump(run); };
-  button.addEventListener('pointerup', release); button.addEventListener('pointercancel', release); button.addEventListener('lostpointercapture', release);
-  touchControls.append(button); return button;
- };
- touchButton('Mundur', 'left-arrow', -1); touchButton('Maju', 'right-arrow', 1); touchButton('Lompat', 'jump-key');
+ const jumpButton = el('button', 'run-control jump-key'), jumpIcon = img(manifest.jumpKey, 'run-control-icon');
+ jumpButton.type = 'button'; jumpButton.setAttribute('aria-label', 'Lompat'); jumpButton.append(jumpIcon);
+ jumpButton.addEventListener('pointerdown', event => { event.preventDefault(); event.stopPropagation(); jumpButton.setPointerCapture(event.pointerId); down(); });
+ const releaseJumpButton = event => { event.preventDefault(); releaseJump(run); };
+ jumpButton.addEventListener('pointerup', releaseJumpButton); jumpButton.addEventListener('pointercancel', releaseJumpButton); jumpButton.addEventListener('lostpointercapture', releaseJumpButton);
+ touchControls.append(jumpButton);
+ const birdSprites = run.birds.map(bird => { const sprite = img(manifest.bird, 'run-bird'); sprite.setAttribute('aria-hidden', 'true'); return { bird, sprite }; });
  const countdown = el('div', 'run-countdown', '3'); countdown.setAttribute('role', 'status'); countdown.setAttribute('aria-label', 'Bersiap: 3'); root.append(countdown); let countdownLeft = 3, lastCount = 3;
  counter.append(el('span', '', 'Kumpulkan'), img(manifest.loveIcon), countText);
- root.append(canvas, opponent, player, tracks, img(manifest.raceFlag, 'race-flag'), counter, instructions, touchControls);
+ root.append(canvas, ...birdSprites.map(entry => entry.sprite), opponent, player, tracks, img(manifest.raceFlag, 'race-flag'), counter, instructions, touchControls);
  const controller = new AbortController(), signal = controller.signal;
  const down = () => { if (countdownLeft <= 0 && !manager.paused && !manager.transitioning) { audio.unlock(); if (jump(run)) audio.sfx(); } };
  canvas.addEventListener('pointerdown', e => { e.preventDefault(); canvas.setPointerCapture(e.pointerId); down(); }, { signal });
  canvas.addEventListener('pointerup', () => releaseJump(run), { signal });
  canvas.addEventListener('pointercancel', () => releaseJump(run), { signal });
- document.addEventListener('keydown', e => {
-  if (e.target.closest('#modal, #global')) return;
-  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) down(); }
-  else if (['KeyA', 'ArrowLeft'].includes(e.code)) { e.preventDefault(); setDirection(run, -1); }
-  else if (['KeyD', 'ArrowRight'].includes(e.code)) { e.preventDefault(); setDirection(run, 1); }
- }, { signal });
- document.addEventListener('keyup', e => {
-  if (e.code === 'Space') releaseJump(run);
-  if (['KeyA', 'ArrowLeft', 'KeyD', 'ArrowRight'].includes(e.code)) setDirection(run, 0);
- }, { signal });
- window.addEventListener('blur', () => setDirection(run, 0), { signal });
+ document.addEventListener('keydown', e => { if (e.code === 'Space' && !e.target.closest('#modal, #global')) { e.preventDefault(); if (!e.repeat) down(); } }, { signal });
+ document.addEventListener('keyup', e => { if (e.code === 'Space') releaseJump(run); }, { signal });
  const ground = 827, playerScreen = 151;
  let raf, last = performance.now(), accumulator = 0, oldHearts = -1, oldPose = '', oldOpponentPose = '', stopped = false;
  // Scenery is rendered from repository layers; GIFs stay animated as DOM images.
@@ -82,7 +70,7 @@ export function startRunner(root, manager, onFinish, options = {}) {
   if (100 - camera > -200) ctx.fillText('Start', 45 - camera, ground - 335);
   if (BALANCE.RUN.length - camera < 1920) ctx.fillText('Finish', BALANCE.RUN.length - camera + 50, ground - 470);
   for (const o of run.obstacles) drawObject(o.big ? 'rintangan_pagar_besar' : 'rintangan_pagar_kecil', o.x - camera, ground, o.width, o.height);
-  for (const b of run.birds) drawObject('bird', b.x - camera, ground - b.y, b.width, b.height);
+  for (const { bird, sprite } of birdSprites) sprite.style.transform = 'translate(' + (bird.x - camera) + 'px,' + (ground - bird.y - bird.height) + 'px)';
   for (const h of run.hearts) if (!h.taken) drawObject('cinta_item', h.x - camera - 29, ground - h.y + 29, 58, 58);
   const pose = run.y !== 0 ? 'jump' : 'run'; if (pose !== oldPose) { player.src = manifest[gender + '_' + pose]; oldPose = pose; }
   player.style.transform = 'translate(' + (playerScreen - 54) + 'px,' + (ground - 150 - run.y) + 'px)';

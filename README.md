@@ -24,7 +24,7 @@ Hasil statis berada di `dist/`. `base: './'` membuat path aset aman untuk subfol
 
 - Pilih Phi atau Piwww dan durasi 1, 6, atau 12 bulan.
 - Dialog: tap area cerita atau Space. Tekan pertama menampilkan kalimat lengkap; tekan berikutnya melanjutkan. Tombol selalu terlihat: **Percepat** saat mengetik, **Lanjutkan** setelah selesai. Centang **Otomatis** untuk melanjutkan dialog setelah jeda baca. Gunakan arrow untuk memilih tombol menu dan Enter untuk konfirmasi.
-- Runner bergerak otomatis. Space untuk melompat (tahan untuk lompat tinggi, lepas lebih awal untuk lompat rendah); A/← untuk mundur dan D/→ untuk maju lebih cepat. Mobile menampilkan tombol kiri, kanan, dan lompat.
+- Runner bergerak otomatis. Space untuk melompat (tahan untuk lompat tinggi, lepas lebih awal untuk lompat rendah); mobile menampilkan tombol lompat.
 - Pagar kecil memperlambat selama 0,5 detik. Lari bulanan memiliki lubang: jatuh mengakhiri ronde dan memicu cerita sakit. Hati yang terkumpul tetap disimpan tanpa bonus finish; lari dikunci satu bulan berikutnya, lalu dibuka kembali. Tutorial prolog tanpa lubang.
 - Dialog berbunyi seperti suku kata pendek mengikuti huruf, dengan nada berbeda untuk Phi/Piwww/narator. Suara mengikuti toggle SFX, berhenti ketika teks dilewati, pindah scene, membuka pengaturan, atau tab tidak aktif. Ini efek suara sintetis, bukan pembacaan kalimat/TTS.
 - Pengaturan menjeda runner, typewriter, dan loading. Switch dan slider volume BGM/SFX tersimpan terpisah di setting_menu. Audio diaktifkan setelah interaksi pengguna.
@@ -230,3 +230,12 @@ Pemeriksaan revisi: `node --check` untuk seluruh JavaScript dan `git diff --chec
 - Teks Start dan Finish diubah menjadi putih. Favicon memakai `favicon.svg` dan disalin ke `public/` untuk runtime.
 
 Pemeriksaan revisi: `node --check` untuk JavaScript dan `git diff --check`. Build Vite tidak dijalankan karena `npm`/Vite tidak tersedia di lingkungan kerja.
+
+## Revisi 1.8
+
+- Musik `minigame_run.mp3` diulang dari awal ketika scene runner dimulai, baik pada `minigame_run` storyline maupun `minigame_running` prolog.
+- Bird GIF ditampilkan sebagai elemen animasi native di lintasan agar frame GIF terus bergerak saat posisi rintangan bergeser dari kanan ke kiri.
+- Kontrol kanan/kiri A, D, dan tombol panah dihapus dari runner. Space dan tombol mobile hanya menjalankan aksi lompat; aset tombol kiri/kanan dihapus dari folder sumber dan runtime.
+- Scene `minigame_selector` menampilkan kartu Makan Bersama, Lari Bersama, dan Meracik Minuman dengan ikon sate, bendera, dan matcha sesuai frame Figma 57:995.
+- Latar dipilih dari status kegiatan: `cafe0_gbk1.png` untuk Makan (Akan Datang)+Lari, `cafe1_gbk1.png` untuk Makan+Lari, `cafe0_cs0_gbk1.png` untuk Makan (Akan Datang)+Lari+Meracik (Akan Datang), dan `cafe0_cs1_gbk1.png` jika Meracik tersedia. Kombinasi saat ini memakai `cafe0_cs0_gbk1.png`.
+- Variasi cafe dan ikon meracik ditambahkan ke folder sumber serta `public/assets/`. `stasiun_night.png` yang diperbarui juga disalin ke aset runtime.

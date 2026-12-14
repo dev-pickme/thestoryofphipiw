@@ -6,8 +6,6 @@
 .run-control:hover,.run-control:active{filter:brightness(1.08);box-shadow:none}
 .run-control:active{scale:.96}
 .run-control-icon{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.run-control.left-arrow{left:176px;bottom:60px;width:200px;height:200px}
-.run-control.right-arrow{left:436px;bottom:60px;width:200px;height:200px}
 .run-control.jump-key{right:60px;bottom:60px;width:350px;height:350px}
 @media(pointer:coarse){
  .run-touch-controls{display:block}
