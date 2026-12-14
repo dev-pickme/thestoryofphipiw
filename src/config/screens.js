@@ -40,6 +40,10 @@ export const SCREENS = {
   "minigame_run": [
     "https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=28-4628"
   ],
+  "loading_run": [
+    "https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=42-527",
+    "https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=42-561"
+  ],
   "prologue_gbk_after_minigame": [
     "https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=28-5674",
     "https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=28-5652",

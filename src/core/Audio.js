@@ -1,20 +1,25 @@
 import { GameState } from './GameState.js';
 import { SCENE_MUSIC } from './Music.js';
-export const SFX_GAIN = 2.5;
+export const SFX_GAIN = 3.5;
 // Scene tracks are cached so transitions preserve playback position.
 class AudioManager {
-  tracks = new Map(); context = null; dialogueVoices = new Set(); nextSyllableAt = 0; sfxBus = null; activeMusic = null; unlocked = false;
+  tracks = new Map(); musicSources = new WeakMap(); context = null; dialogueVoices = new Set(); nextSyllableAt = 0; sfxBus = null; musicBus = null; activeMusic = null; unlocked = false;
   forScene(scene) {
     const name = SCENE_MUSIC[scene];
     if (!name || name === this.activeMusic) return;
     this.tracks.get('bgm')?.pause();
-    if (!this.tracks.has(name)) { const track = new Audio(import.meta.env.BASE_URL + 'bgm/' + name + '.mp3'); track.loop = true; track.preload = 'auto'; this.tracks.set(name, track); }
+    if (!this.tracks.has(name)) { const track = new Audio(import.meta.env.BASE_URL + 'bgm/' + name + '.mp3'); track.loop = true; track.preload = 'auto'; this.tracks.set(name, track); this.routeMusic(track); }
     this.activeMusic = name; this.tracks.set('bgm', this.tracks.get(name)); this.sync();
   }
-  register(name, url) { const track = new Audio(url); track.loop = name === 'bgm'; this.tracks.set(name, track); }
-  unlock() { this.unlocked = true; try { this.context ??= new AudioContext(); if (!this.sfxBus) { this.sfxBus = this.context.createGain(); this.sfxBus.connect(this.context.destination); } this.context.resume().catch(() => {}); this.sync(); } catch {} }
-  sync() { const s = GameState.settings, track = this.tracks.get('bgm'); if (this.sfxBus) this.sfxBus.gain.setValueAtTime(s.sfx ? (s.sfxVolume ?? .65) * SFX_GAIN : 0, this.context.currentTime); if (!s.sfx || s.sfxVolume === 0) this.stopDialogue(); if (track) { track.volume = s.bgmVolume ?? .75; if (s.bgm && this.unlocked) track.play().catch(() => {}); else track.pause(); } }
-  sfx(kind = 'click') { if (!GameState.settings.sfx || GameState.settings.sfxVolume === 0 || !this.sfxBus) return; const t = this.context.currentTime, osc = this.context.createOscillator(), gain = this.context.createGain(); osc.type = 'sine'; osc.frequency.value = kind === 'heart' ? 880 : 440; gain.gain.setValueAtTime(.035, t); gain.gain.exponentialRampToValueAtTime(.001, t + .07); osc.connect(gain); gain.connect(this.sfxBus); osc.onended = () => { osc.disconnect(); gain.disconnect(); }; osc.start(t); osc.stop(t + .08); }
+  register(name, url) { const track = new Audio(url); track.loop = name === 'bgm'; this.tracks.set(name, track); this.routeMusic(track); }
+  routeMusic(track) {
+    if (!this.context || this.musicSources.has(track)) return;
+    try { const source = this.context.createMediaElementSource(track); source.connect(this.musicBus); this.musicSources.set(track, source); track.volume = 1; }
+    catch { /* Keep native playback if the browser cannot route media through Web Audio. */ }
+  }
+  unlock() { this.unlocked = true; try { this.context ??= new AudioContext(); if (!this.sfxBus) { this.sfxBus = this.context.createGain(); this.sfxBus.connect(this.context.destination); } if (!this.musicBus) { this.musicBus = this.context.createGain(); this.musicBus.connect(this.context.destination); } for (const track of this.tracks.values()) this.routeMusic(track); this.context.resume().catch(() => {}); this.sync(); } catch {} }
+  sync() { const s = GameState.settings, track = this.tracks.get('bgm'); if (this.sfxBus) this.sfxBus.gain.setValueAtTime(s.sfx ? (s.sfxVolume ?? .65) * SFX_GAIN : 0, this.context.currentTime); if (this.musicBus) this.musicBus.gain.setValueAtTime(s.bgm ? (s.bgmVolume ?? .75) : 0, this.context.currentTime); if (!s.sfx || s.sfxVolume === 0) this.stopDialogue(); if (track) { if (!this.musicSources.has(track)) track.volume = s.bgmVolume ?? .75; if (s.bgm && this.unlocked) track.play().catch(() => {}); else track.pause(); } }
+  sfx(kind = 'click') { if (!GameState.settings.sfx || GameState.settings.sfxVolume === 0 || !this.sfxBus) return; const t = this.context.currentTime, osc = this.context.createOscillator(), gain = this.context.createGain(); osc.type = 'sine'; osc.frequency.value = kind === 'heart' ? 880 : kind === 'hover' ? 620 : 440; gain.gain.setValueAtTime(kind === 'hover' ? .018 : .035, t); gain.gain.exponentialRampToValueAtTime(.001, t + .07); osc.connect(gain); gain.connect(this.sfxBus); osc.onended = () => { osc.disconnect(); gain.disconnect(); }; osc.start(t); osc.stop(t + .08); }
   // Short vowel-like syllables follow the typewriter, without network or voice files.
   talk(character, speaker = 'narrator') {
     const ctx = this.context;

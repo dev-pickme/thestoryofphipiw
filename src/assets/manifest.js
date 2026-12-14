@@ -6,16 +6,16 @@ export const manifest = {
   maleHalf: root + 'design/imgMaleHalfDefault.png', femaleHalf: root + 'design/imgFemaleHalfDefault.png',
   loveIcon: root + 'design/imgLoveIcon.png', moneyIcon: root + 'design/imgMoneyIcon.png', monthIcon: root + 'design/imgMonthIcon.png',
   choice: root + 'design/imgCaffeeGbkChoice.png', narratorIcon: root + 'design/imgImage1.png',
-  main: asset('level/main.png'), menuBackground: asset('level/main/main_background.png'), menuCloud: asset('level/main/cloud.png'),
+  main: asset('level/main.png'), menuBackground: asset('level/main/main_background.png'), menuCloud: asset('level/main/cloud.png'), cloudPrologue: asset('level/prologue_storyline/cloud_prologue.png'),
   ...Object.fromEntries(['prologue_first', 'room_split', 'gbk', 'stasiun', 'stasiun_night', 'caffee'].map(k => [k, asset('level/prologue_storyline/' + k + '.png')])),
   ...Object.fromEntries(['sky_run', 'cloud_run', 'gbk_run'].map(k => [k, asset('level/minigame/run/' + k + '.png')])),
   ...Object.fromEntries(['cinta_item', 'finish', 'platform_base', 'rintangan_pagar_kecil', 'rintangan_pagar_besar', 'start'].map(k => [k, asset('level/minigame/run/platform/' + k + '.png')])),
   ...Object.fromEntries(['nongkrong', 'nonton', 'pulang'].map(k => [k, asset('character/together/' + k + '.png')]))
 };
 for (const gender of ['male', 'female']) {
-  for (const pose of ['default', 'default_mute', 'gaming', 'gaming_mute', 'phone', 'phone_mute', 'run', 'jump', 'working']) {
+  for (const pose of ['default', 'default_mute', 'gaming', 'gaming_mute', 'phone', 'phone_mute', 'idle', 'run', 'jump', 'working']) {
     const file = pose === 'working' ? 'work' : pose;
-    manifest[gender + '_' + pose] = asset('character/' + gender + '/' + gender + '_' + file + (['run', 'jump', 'working'].includes(pose) ? '.gif' : '.png'));
+    manifest[gender + '_' + pose] = asset('character/' + gender + '/' + gender + '_' + file + (['idle', 'run', 'jump', 'working'].includes(pose) ? '.gif' : '.png'));
   }
 }
 export const images = {};

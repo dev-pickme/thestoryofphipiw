@@ -8,7 +8,7 @@ export default scene((m, root) => {
  panel.append(el('h1', '', 'KEGIATAN SABTU'), el('p', '', 'pilih salah satu kegiatan di akhir pekan untuk dilakukan bersama'));
  const eat = Button('', null, 'activity-card', true); eat.append(el('strong', '', 'Makan Bersama'), el('small', '', '(Coming Soon)'), el('p', '', 'Klik makanan disaat yang tepat'));
  const recovering = !canRun();
- const run = Button('', () => { if (canRun()) m.go('minigame_run'); }, 'activity-card', recovering); run.append(el('strong', '', 'Lari Bersama'), el('p', '', recovering ? 'Sedang sakit — istirahat bulan ini. Bisa lari lagi bulan ' + (GameState.flags.injuredUntilMonth + 1) + '.' : 'Kumpulkan cinta dan hindari rintangan')); row.append(eat, run);
+ const run = Button('', () => { if (canRun()) { GameState.flags.runPrologue = false; m.go('loading_run'); } }, 'activity-card', recovering); run.append(el('strong', '', 'Lari Bersama'), el('p', '', recovering ? 'Sedang sakit — istirahat bulan ini. Bisa lari lagi bulan ' + (GameState.flags.injuredUntilMonth + 1) + '.' : 'Kumpulkan cinta dan hindari rintangan')); row.append(eat, run);
  panel.append(row, Button('Engga dulu deh', () => m.go(advanceMonth()), 'skip-button')); root.append(panel); return withHUD(root);
 });
 
