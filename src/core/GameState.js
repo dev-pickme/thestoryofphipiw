@@ -2,7 +2,7 @@ import { EventBus } from './EventBus.js';
 import { BALANCE, salary, runReward } from '../config/balance.js';
 import { defaultSettings, normalizeSettings } from './Settings.js';
 export const bus = new EventBus();
-export const initialState = () => ({ character: 'male', totalMonths: 3, currentMonth: 1, love: 0, money: 0, deadline: { month: 3, week: 4 }, loveEarnedThisRound: 0, settings: defaultSettings(), flags: {}, scene: 'prologue_start', dialogIndex: 0, seed: Math.floor(Math.random() * 2147483646) + 1 });
+export const initialState = () => ({ character: 'male', totalMonths: 1, currentMonth: 1, love: 0, money: 0, deadline: { month: 1, week: 4 }, loveEarnedThisRound: 0, settings: defaultSettings(), flags: {}, scene: 'prologue_start', dialogIndex: 0, seed: Math.floor(Math.random() * 2147483646) + 1 });
 export const GameState = initialState();
 export function update(patch) { Object.assign(GameState, patch); if (patch.settings) GameState.settings = normalizeSettings(patch.settings); bus.emit('change', GameState); }
 export function reset(character = GameState.character, totalMonths = GameState.totalMonths) { const settings = GameState.settings; update({ ...initialState(), character, totalMonths, settings, deadline: { month: totalMonths, week: 4 } }); }
@@ -37,7 +37,7 @@ export function chooseAction(action, state = GameState) {
   if (!rule || state.money < rule.cost) return false;
   state.money -= rule.cost; state.love += rule.love; state.flags[key] = action; return true;
 }
-export function advanceMonth(state = GameState) { state.currentMonth++; state.deadline = { month: Math.max(0, state.totalMonths - state.currentMonth + 1), week: 4 }; return state.currentMonth > state.totalMonths ? 'ending' : 'loading_work'; }
+export function advanceMonth(state = GameState) { state.currentMonth++; state.deadline = { month: Math.max(0, state.totalMonths - state.currentMonth + 1), week: 4 }; return state.currentMonth > state.totalMonths ? 'coming_soon' : 'loading_work'; }
 export function canRun(state = GameState) { return state.currentMonth > (state.flags.injuredUntilMonth || 0); }
 export function recordFall(hearts, state = GameState) {
   const key = 'run:' + state.currentMonth;

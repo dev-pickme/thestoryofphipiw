@@ -22,7 +22,7 @@ Hasil statis berada di `dist/`. `base: './'` membuat path aset aman untuk subfol
 
 ## Bermain
 
-- Pilih Phi atau Piwww dan durasi 1, 6, atau 12 bulan.
+- Pilih Phi atau Piwww. Untuk pre-release, hanya durasi 1 bulan yang aktif; opsi 6 dan 12 bulan ditampilkan nonaktif.
 - Dialog: tap area cerita atau Space. Tekan pertama menampilkan kalimat lengkap; tekan berikutnya melanjutkan. Tombol selalu terlihat: **Percepat** saat mengetik, **Lanjutkan** setelah selesai. Centang **Otomatis** untuk melanjutkan dialog setelah jeda baca. Gunakan arrow untuk memilih tombol menu dan Enter untuk konfirmasi.
 - Runner bergerak otomatis. Space untuk melompat (tahan untuk lompat tinggi, lepas lebih awal untuk lompat rendah); mobile menampilkan tombol lompat.
 - Pagar kecil memperlambat selama 0,5 detik. Lari bulanan memiliki lubang: jatuh mengakhiri ronde dan memicu cerita sakit. Hati yang terkumpul tetap disimpan tanpa bonus finish; lari dikunci satu bulan berikutnya, lalu dibuka kembali. Tutorial prolog tanpa lubang.
@@ -78,15 +78,15 @@ Aset Figma awalnya gagal di host `www.figma.com`; endpoint `figma.com` berhasil.
 
 Satu `GameState` dengan event bus. Key save `phipiw.save.v1`; setting `phipiw.settings.v1`. Scene dan index dialog disimpan, dengan validasi untuk save rusak. Scene transisi fade memiliki `enter()` dan `exit()`; listener, RAF, interval dan timer dibersihkan ketika keluar.
 
-Nominal gaji ditawarkan tanpa mengubah saldo; klik Ambil Gaji membayar sekali dan menganimasikan nominal tersebut ke HUD selama 1,2 detik. Reload saat animasi tetap aman. Pembayaran gaji memakai flag `salary:bulan`; hasil lari memakai `run:prologue` / `run:bulan`; pembelian memakai `action:bulan`. Operasi idempoten: reload gajian, hasil lari, atau loading kegiatan tidak menggandakan uang/cinta. Ending menghapus save permainan, mempertahankan setting.
+Nominal gaji ditawarkan tanpa mengubah saldo; klik Ambil Gaji membayar sekali dan menganimasikan nominal tersebut ke HUD selama 1,2 detik. Reload saat animasi tetap aman. Pembayaran gaji memakai flag `salary:bulan`; hasil lari memakai `run:prologue` / `run:bulan`; pembelian memakai `action:bulan`. Operasi idempoten: reload gajian, hasil lari, atau loading kegiatan tidak menggandakan uang/cinta. Penyelesaian durasi demo menghapus save permainan, mempertahankan setting, lalu membuka scene Coming Soon tanpa memberi ending.
 
 Satu iterasi loop = satu bulan, sesuai diagram brief. Label Senin–Jumat dan kegiatan Sabtu bersifat naratif, bukan simulasi empat minggu terpisah. `deadline.month` menyimpan bulan yang tersisa; `week:4` menyatakan empat minggu pada bulan tersebut. HUD memperlihatkan bulan berjalan dan total.
 
-## Rumus balance dan ending
+## Rumus balance
 
 Gaji acak per kelipatan Rp1.000: Rp10.000–Rp15.000 untuk 1 bulan dan Rp10.000–Rp30.000 untuk durasi 6/12 bulan. Nongkrong berbiaya Rp10.000 memberi 1 cinta; nonton berbiaya Rp50.000 memberi 7 cinta. Satu kegiatan dipilih per bulan. Runner memberi maksimal 25 cinta per lari (20 hati dan bonus menang 5), atau 35 cinta mulai bulan ketujuh (30 hati dan bonus menang 5); streak menang bulanan menggandakan hadiah mulai kemenangan ketiga. Prolog juga dapat memberi maksimal 25 cinta.
 
-Target tampilan hati memperhitungkan batas pemasukan, jumlah lari, streak, dan kegiatan yang mampu dibayar. Angka ini memastikan hasil terbaik durasi pendek berhenti di bawah ambang ending berikutnya:
+Target tampilan hati memperhitungkan batas pemasukan, jumlah lari, streak, dan kegiatan yang mampu dibayar:
 
 | Durasi | Maksimum simulasi hati | Target HUD | Persentase maksimum | Ending tertinggi |
 |---|---:|---:|---:|---|
@@ -94,7 +94,7 @@ Target tampilan hati memperhitungkan batas pemasukan, jumlah lari, streak, dan k
 | 6 bulan | 299 | 352 | 84,9% | Gebetan |
 | 12 bulan | 743 | 743 | 100% | Happy Ending |
 
-Hitungan satu bulan memakai maksimal Rp15.000 untuk satu Nongkrong. Enam bulan memakai total pemasukan maksimal Rp180.000, cukup untuk tiga Nonton dan tiga Nongkrong (24 cinta). Dua belas bulan memakai maksimal Rp360.000, cukup untuk enam Nonton dan enam Nongkrong (48 cinta); lari mendapat 30 hati mulai bulan ketujuh dan bonus streak mulai kemenangan ketiga. Sisa pembatas hati juga diterapkan pada penentuan ending, sehingga save lama atau nilai di luar batas tetap tidak dapat melewati ending tertinggi durasinya. Ending 3 bulan tetap dipertahankan untuk save lama.
+Dalam pre-release, hanya simulasi satu bulan tersedia. Durasi 6 dan 12 bulan dinonaktifkan, dan game tidak menghitung maupun menyimpan ending. Baris 6/12 bulan di atas adalah referensi balance untuk pengembangan penuh mendatang.
 
 Batas rasio tetap: Happy ≥85%, Gebetan ≥50%, Sebatas Teman ≥30%, dan Cuma Kenal di bawah 30%.
 
@@ -122,31 +122,31 @@ node tests/revision12.js
 
 Jalankan server dev pada `http://127.0.0.1:5173` sebelum E2E. E2E default memakai Edge terpasang. Untuk Chrome: set environment variable `BROWSER_CHANNEL=chrome`. Screenshot dan laporan di `test-results/`.
 
-Unit test memeriksa seluruh nilai gaji, batas ending per durasi (1 bulan maksimal Sebatas Teman, 6 bulan Gebetan, 12 bulan Happy), transaksi idempoten, save rusak, seed berulang, 100 lintasan yang dapat diselesaikan sempurna, dan collision.
+Unit test historis memeriksa nilai gaji, balance ending per durasi, transaksi idempoten, save rusak, seed berulang, dan collision. Di build pre-release, ending tidak diberikan.
 
-E2E menjalankan alur UI 6 bulan dan mengunjungi scene melalui UI dan fixture save, menguji kontrol runner, pause, reload gajian/pembelian, opsi disabled, ending menghapus save, riwayat ending terpisah dari save permainan, dan portrait/landscape.
+Skrip E2E historis mencakup alur dan fixture beberapa durasi. Pre-release saat ini hanya menerima save satu bulan; setelah bulan terakhir, save dibersihkan dan scene Coming Soon ditampilkan.
 
 ## Desain dan penyesuaian yang disengaja
 
 Token dari Figma: frame 1920×1080; ink #302e29, cream #f2e8cf, yellow #ffad00, blue #8dd9e8; border 3px; tombol padding 12px; dialog 1700×320 pada x110 / bottom70; sprite dan potret menggunakan ukuran node. Metadata seluruh node yang disebut brief telah dibaca via Figma MCP.
 
 **Kesamaan 1:1 untuk setiap layar belum diklaim.** Selain nilai dinamis dan dialog improvisasi, ada perbedaan yang diperlukan/masih terbuka:
-- Durasi Figma 1/6/12 tetap pada posisi asli. Pilihan 3 bulan telah dihapus dari UI; save lama 3 bulan masih dapat dilanjutkan dan simulasi QA 3 bulan tetap tersedia.
+- Durasi Figma 1/6/12 tetap pada posisi asli. Dalam pre-release, hanya 1 bulan yang aktif; 6 dan 12 bulan dinonaktifkan.
 - Runner memakai lintasan prosedural dan bergerak otomatis; revisi 1.7 menambah kontrol mundur/maju, lubang, pagar besar, dan burung pada mode storyline. HUD memakai penghitung hati tengah, dua indikator posisi, dan bendera finish dari Figma; layout lintasan prosedural tidak pixel-identical terhadap frame statis.
 - Popup lama dihapus. setting_menu mengikuti node 34:451: panel tengah, Musik/Efek Suara, dua slider, Menu Awal dan Kembali.
-- Layar hasil lari dan ending tidak memiliki node khusus yang diberikan; menggunakan komponen/token yang sama.
+- Layar hasil lari tidak memiliki node khusus yang diberikan; seusai demo, scene Coming Soon mengikuti Figma 60:1296 dan tidak ada layar atau riwayat ending.
 - Gaji contoh Figma +50.000 diganti nilai Rp10.000–Rp30.000 (mode satu bulan maksimal Rp15.000) sesuai Revisi 1.4.
 - Teks narasi/dialog diganti dari placeholder lorem ipsum; data menyediakan {player}, {partner}, {love}, {result}.
-- Happy Ending menceritakan Phi dan Piwww pacaran sampai ke jenjang pernikahan; adegan visual khusus masih placeholder. Hook `bus.on('ending:happy', ...)` tersedia.
+- Konten ending historis tidak digunakan pada build pre-release.
 - BGM dipilih berdasarkan scene, loop, dan mempertahankan posisi playback pada pergantian scene dengan track sama. Browser mulai audio setelah interaksi pertama.
 - Screenshot QA membandingkan tata letak utama; belum ada metrik pixel-diff otomatis seluruh variasi frame.
 
 ## Pertanyaan/asumsi
 
-1. Runner memakai 20 hati (30 mulai bulan ketujuh). Ending dan target HUD mengikuti durasi: satu bulan maksimal Sebatas Teman, enam bulan Gebetan, dan 12 bulan Happy Ending.
+1. Runner memakai 20 hati (30 mulai bulan ketujuh). Balance ending historis tercatat di bawah; build pre-release tidak memberikan ending.
 2. Apakah cinta prolog memang masuk target akhir? Implementasi menghitungnya di kedua sisi rasio.
-3. Durasi rilis hanya 1/6/12 bulan sesuai revisi; durasi 3 bulan hanya untuk kompatibilitas save lama dan simulasi QA.
-4. Jatuh bulan N mengunci lari pada bulan N+1; tersedia kembali bulan N+2. Bulan terakhir langsung menuju ending setelah cerita cedera.
+3. Pre-release hanya membuka durasi 1 bulan; pilihan 6 dan 12 bulan ditampilkan nonaktif.
+4. Jatuh bulan N mengunci lari pada bulan N+1; tersedia kembali bulan N+2. Untuk demo satu bulan, penyelesaian alur mengarah ke Coming Soon.
 5. Dialog Indonesia santai adalah improvisasi. Adegan visual pernikahan masih memakai placeholder.
 
 
@@ -172,7 +172,7 @@ story_room mempunyai dialog berbeda untuk masing-masing 12 bulan, selalu menuju 
 | minigame_run.mp3 | loading_run, minigame_run, dan tutorial minigame_running |
 | story_private.mp3 | story_room, minigame_selector |
 
-Scene lain (loading, gajian, hasil, cedera, ending) meneruskan track sebelumnya. Track yang sama tidak diulang saat pindah scene; track yang dikunjungi kembali pada sesi sama melanjutkan posisi sebelumnya. Muat ulang halaman memulai sesi audio baru. Slider BGM mengatur volume kelima track; hanya satu track bermain pada satu waktu.
+Scene lain (loading, gajian, hasil, cedera, Coming Soon) meneruskan track sebelumnya. Track yang sama tidak diulang saat pindah scene; track yang dikunjungi kembali pada sesi sama melanjutkan posisi sebelumnya. Muat ulang halaman memulai sesi audio baru. Slider BGM mengatur volume kelima track; hanya satu track bermain pada satu waktu.
 
 Tes tambahan: `node tests/revision13.js` dan `npm test` (19 tes, termasuk 1.200 lintasan bulanan yang diselesaikan sempurna).
 
@@ -243,3 +243,9 @@ Pemeriksaan revisi: `node --check` untuk JavaScript dan `git diff --check`. Buil
 - Ending tertinggi dibatasi oleh durasi: 1 bulan Sebatas Teman, 6 bulan Gebetan, 12 bulan Happy Ending. Batas tetap diterapkan meski skor save melewati target.
 - Target hati memasukkan hadiah streak lari, batas gaji, biaya, dan cinta dari kegiatan: target HUD 103/352/743 untuk durasi 1/6/12 bulan. Maksimum ekonomi masing-masing 51/299/743 cinta; satu bulan tidak cukup untuk nonton, sedangkan anggaran 6 dan 12 bulan dihitung dari gaji maksimum serta satu kegiatan per bulan.
 - Pemeriksaan sintaks JavaScript dan `git diff --check`; tes dan build tidak dijalankan.
+
+## Revisi 2.0.0
+
+- Pre-release hanya mengaktifkan durasi bermain 1 bulan; pilihan 6 dan 12 bulan tetap terlihat tetapi dinonaktifkan. Validasi save hanya menerima durasi 1 bulan.
+- Setelah alur demo selesai, save permainan dibersihkan dan pemain diarahkan ke scene Coming Soon berdasarkan Figma 60:1296. Scene ini tidak menghitung atau menyimpan ending dan menyediakan tombol untuk memulai ulang.
+- Panel riwayat ending di Main Menu dan layar ending dihapus untuk build pre-release.
