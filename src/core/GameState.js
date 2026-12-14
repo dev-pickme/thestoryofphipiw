@@ -37,7 +37,7 @@ export function chooseAction(action, state = GameState) {
   if (!rule || state.money < rule.cost) return false;
   state.money -= rule.cost; state.love += rule.love; state.flags[key] = action; return true;
 }
-export function advanceMonth(state = GameState) { state.currentMonth++; state.deadline = { month: Math.max(0, state.totalMonths - state.currentMonth + 1), week: 4 }; return state.currentMonth > state.totalMonths ? 'coming_soon' : 'loading_work'; }
+export function advanceMonth(state = GameState) { state.currentMonth++; state.deadline = { month: Math.max(0, state.totalMonths - state.currentMonth + 1), week: 4 }; return state.currentMonth > state.totalMonths ? 'ending' : 'loading_work'; }
 export function canRun(state = GameState) { return state.currentMonth > (state.flags.injuredUntilMonth || 0); }
 export function recordFall(hearts, state = GameState) {
   const key = 'run:' + state.currentMonth;

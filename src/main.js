@@ -32,11 +32,11 @@ import story_other_action from './scenes/story_other_action.js';
 import nongkrong_loading from './scenes/nongkrong_loading.js';
 import nonton_loading from './scenes/nonton_loading.js';
 import pulang_loading from './scenes/pulang_loading.js';
-import coming_soon from './scenes/coming_soon.js';
+import ending from './scenes/ending.js';
 import story_stasiun from './scenes/story_stasiun.js';
 import story_injury from './scenes/story_injury.js';
 import run_result from './minigames/run/resultScreen.js';
-const scenes = { start, select_character, select_month, main_menu, prologue_start, prologue_room, prologue_gbk_first_meet, prologue_gbk_after_minigame, prologue_caffee, prologue_stasiun, loading_work, loading_run, gajian, story_room, minigame_selector, minigame_running, minigame_run, story_gbk_after_run, story_other_action, nongkrong_loading, nonton_loading, pulang_loading, coming_soon, run_result, story_stasiun, story_injury };
+const scenes = { start, select_character, select_month, main_menu, prologue_start, prologue_room, prologue_gbk_first_meet, prologue_gbk_after_minigame, prologue_caffee, prologue_stasiun, loading_work, loading_run, gajian, story_room, minigame_selector, minigame_running, minigame_run, story_gbk_after_run, story_other_action, nongkrong_loading, nonton_loading, pulang_loading, ending, run_result, story_stasiun, story_injury };
 const stage = document.querySelector('#game'), root = document.querySelector('#scene');
 function resize() { const scale = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'scale(' + scale + ')'; stage.style.setProperty('--copyright-size', Math.max(18, 10 / scale) + 'px'); }
 addEventListener('resize', resize); resize();

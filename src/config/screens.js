@@ -9,9 +9,6 @@ export const SCREENS = {
   "select_month": [
     "https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=28-4862"
   ],
-  "coming_soon": [
-    "https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=60-1296"
-  ],
   "main_menu": [
     "https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=26-574",
     "https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=26-608",
