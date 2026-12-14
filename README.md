@@ -84,30 +84,19 @@ Satu iterasi loop = satu bulan, sesuai diagram brief. Label Senin–Jumat dan ke
 
 ## Rumus balance dan ending
 
-Gaji acak uniform per kelipatan 1.000: Rp10.000–Rp30.000 untuk durasi 6/12 bulan, Rp10.000–Rp15.000 untuk durasi 1 bulan. Nongkrong 10.000/+1/3 detik; nonton 50.000/+7/4 detik; pulang 0/0/2 detik; bekerja 3 detik.
+Gaji acak per kelipatan Rp1.000: Rp10.000–Rp15.000 untuk 1 bulan dan Rp10.000–Rp30.000 untuk durasi 6/12 bulan. Nongkrong berbiaya Rp10.000 memberi 1 cinta; nonton berbiaya Rp50.000 memberi 7 cinta. Satu kegiatan dipilih per bulan. Runner memberi maksimal 25 cinta per lari (20 hati dan bonus menang 5), atau 35 cinta mulai bulan ketujuh (30 hati dan bonus menang 5); streak menang bulanan menggandakan hadiah mulai kemenangan ketiga. Prolog juga dapat memberi maksimal 25 cinta.
 
-Runner awal memiliki **20 hati** (30 mulai bulan ketujuh), +1 per hati, bonus finish menang +5 / kalah +2. Jatuh tidak mendapat bonus finish.
+Target tampilan hati memperhitungkan batas pemasukan, jumlah lari, streak, dan kegiatan yang mampu dibayar. Angka ini memastikan hasil terbaik durasi pendek berhenti di bawah ambang ending berikutnya:
 
-```text
-maxRunLove = hearts × perHeart + winBonus = 20 + 5 = 25
-MAX_LOVE_PER_MONTH = maxRunLove + NONTON.love = 25 + 7 = 32
-maxLovePossible(N) = maxRunLove (prolog) + N × MAX_LOVE_PER_MONTH
-                   = 25 + 32N
-persen = totalLove / maxLovePossible(N)
-```
+| Durasi | Maksimum simulasi hati | Target HUD | Persentase maksimum | Ending tertinggi |
+|---|---:|---:|---:|---|
+| 1 bulan | 51 | 103 | 49,5% | Sebatas Teman |
+| 6 bulan | 299 | 352 | 84,9% | Gebetan |
+| 12 bulan | 743 | 743 | 100% | Happy Ending |
 
-Prolog tetap memberi cinta, jadi dimasukkan dalam denominator juga. Maksimum ini **teoretis**, mengasumsikan nonton setiap bulan tanpa batas anggaran, seperti brief; gaji nyata membuat nilai 100% tidak selalu terjangkau. Keempat ending tetap dapat dicapai. Happy dapat dicapai pada 1/3/6/12 bulan dengan performa lari optimal dan gaji yang memadai; tidak dijamin pada setiap rangkaian gaji.
+Hitungan satu bulan memakai maksimal Rp15.000 untuk satu Nongkrong. Enam bulan memakai total pemasukan maksimal Rp180.000, cukup untuk tiga Nonton dan tiga Nongkrong (24 cinta). Dua belas bulan memakai maksimal Rp360.000, cukup untuk enam Nonton dan enam Nongkrong (48 cinta); lari mendapat 30 hati mulai bulan ketujuh dan bonus streak mulai kemenangan ketiga. Sisa pembatas hati juga diterapkan pada penentuan ending, sehingga save lama atau nilai di luar batas tetap tidak dapat melewati ending tertinggi durasinya. Ending 3 bulan tetap dipertahankan untuk save lama.
 
-Contoh legal 3 bulan (gaji 30.000 per bulan, prolog lari sempurna):
-
-| Ending | Keputusan | Cinta / 121 |
-|---|---|---|
-| Happy | Lari sempurna + nongkrong setiap bulan | 103 / 121 = 85,12% |
-| Gebetan | Lari sempurna 2 bulan, pulang; 1 bulan skip | 75 / 121 = 61,98% |
-| Sebatas Teman | Lari sempurna 1 bulan, pulang; 2 bulan skip | 50 / 121 = 41,32% |
-| Cuma Kenal | Skip semua bulan setelah prolog | 25 / 121 = 20,66% |
-
-Batas inklusif: Happy ≥85%, Gebetan ≥50%, Teman ≥30%, Kenal di bawah 30%.
+Batas rasio tetap: Happy ≥85%, Gebetan ≥50%, Sebatas Teman ≥30%, dan Cuma Kenal di bawah 30%.
 
 ## Runner dan performa
 
@@ -133,9 +122,9 @@ node tests/revision12.js
 
 Jalankan server dev pada `http://127.0.0.1:5173` sebelum E2E. E2E default memakai Edge terpasang. Untuk Chrome: set environment variable `BROWSER_CHANNEL=chrome`. Screenshot dan laporan di `test-results/`.
 
-Unit test memeriksa seluruh nilai gaji, batas ending, transaksi idempoten, save rusak, seed berulang, 100 lintasan yang dapat diselesaikan sempurna, collision tanpa game over, keempat ending dari transaksi 3 bulan legal, dan ketercapaian Happy di semua durasi.
+Unit test memeriksa seluruh nilai gaji, batas ending per durasi (1 bulan maksimal Sebatas Teman, 6 bulan Gebetan, 12 bulan Happy), transaksi idempoten, save rusak, seed berulang, 100 lintasan yang dapat diselesaikan sempurna, dan collision.
 
-E2E menjalankan alur UI 6 bulan dan mengunjungi scene melalui UI dan fixture save, menguji kontrol runner, pause, reload gajian/pembelian, opsi disabled, ending menghapus save, dan portrait/landscape. Simulasi keempat ending menggunakan logika ekonomi dan fisika yang sama dengan game; bukan empat perjalanan manual penuh.
+E2E menjalankan alur UI 6 bulan dan mengunjungi scene melalui UI dan fixture save, menguji kontrol runner, pause, reload gajian/pembelian, opsi disabled, ending menghapus save, riwayat ending terpisah dari save permainan, dan portrait/landscape.
 
 ## Desain dan penyesuaian yang disengaja
 
@@ -154,7 +143,7 @@ Token dari Figma: frame 1920×1080; ink #302e29, cream #f2e8cf, yellow #ffad00, 
 
 ## Pertanyaan/asumsi
 
-1. Disepakati sementara 20 hati per runner (Figma contoh 10), agar ekonomi gaji/nonton tetap memungkinkan Happy di semua durasi tanpa mengubah biaya.
+1. Runner memakai 20 hati (30 mulai bulan ketujuh). Ending dan target HUD mengikuti durasi: satu bulan maksimal Sebatas Teman, enam bulan Gebetan, dan 12 bulan Happy Ending.
 2. Apakah cinta prolog memang masuk target akhir? Implementasi menghitungnya di kedua sisi rasio.
 3. Durasi rilis hanya 1/6/12 bulan sesuai revisi; durasi 3 bulan hanya untuk kompatibilitas save lama dan simulasi QA.
 4. Jatuh bulan N mengunci lari pada bulan N+1; tersedia kembali bulan N+2. Bulan terakhir langsung menuju ending setelah cerita cedera.
@@ -246,3 +235,11 @@ Pemeriksaan revisi: `node --check` untuk JavaScript dan `git diff --check`. Buil
 - Aset portrait, ikon HUD, fullscreen, settings, dan narrator dipindahkan dari `public/design/` ke `public/assets/` dengan nama runtime yang lebih jelas. Race flag memakai `public/assets/level/minigame/run/platform/race_flag.png`.
 - Referensi manifest diperbarui ke lokasi baru dan folder `public/design/` dihapus setelah tidak ada aset runtime yang menggunakannya. Folder sementara `public/asset/` kemudian digabung ke `public/assets/`.
 - Folder `local/` yang berisi aset terorganisir dipertahankan sebagai arsip sumber lokal; aplikasi mengambil aset dari folder `public/`.
+
+## Revisi 1.10
+
+- Main Menu menampilkan panel “Ending yang kamu dapatkan” setelah setidaknya satu cerita selesai. Panel mencantumkan ending yang sudah diraih dan memakai titik untuk ending yang belum didapat; tanpa riwayat, panel tidak ditampilkan.
+- Riwayat ending disimpan terpisah dari save permainan, sehingga tetap ada setelah save cerita dibersihkan atau permainan baru dimulai.
+- Ending tertinggi dibatasi oleh durasi: 1 bulan Sebatas Teman, 6 bulan Gebetan, 12 bulan Happy Ending. Batas tetap diterapkan meski skor save melewati target.
+- Target hati memasukkan hadiah streak lari, batas gaji, biaya, dan cinta dari kegiatan: target HUD 103/352/743 untuk durasi 1/6/12 bulan. Maksimum ekonomi masing-masing 51/299/743 cinta; satu bulan tidak cukup untuk nonton, sedangkan anggaran 6 dan 12 bulan dihitung dari gaji maksimum serta satu kegiatan per bulan.
+- Pemeriksaan sintaks JavaScript dan `git diff --check`; tes dan build tidak dijalankan.

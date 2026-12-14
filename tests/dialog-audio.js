@@ -50,7 +50,7 @@ try {
  // Reach the actual ending screen from a valid final-month loading checkpoint.
  await page.evaluate(async () => {
   const { initialState, update } = await import('/src/core/GameState.js');
-  const s = initialState(); Object.assign(s, { totalMonths: 1, currentMonth: 1, love: 57, scene: 'pulang_loading' }); s.flags['action:1'] = 'PULANG';
+  const s = initialState(); Object.assign(s, { totalMonths: 12, currentMonth: 12, love: 640, scene: 'pulang_loading' }); s.flags['action:12'] = 'PULANG';
   update(s); localStorage.setItem('phipiw.save.v1', JSON.stringify(s));
  });
  await page.reload(); await click('Lanjutkan'); await scene('ending');

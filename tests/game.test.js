@@ -49,9 +49,12 @@ test('reload/re-entry cannot duplicate salary, run rewards, or purchases', () =>
  s.money = 50000; assert.equal(chooseAction('NONTON', s), true); chooseAction('NONTON', s); assert.equal(s.money, 0); assert.equal(s.love, 32);
  assert.equal(chooseAction('NONGKRONG', s), false);
 });
-test('threshold boundaries use same denominator for every duration', () => {
- for (const n of [1, 3, 6, 12]) { const max = maxLovePossible(n); for (const [r, key] of [[0, 'kenal'], [.299, 'kenal'], [.3, 'teman'], [.499, 'teman'], [.5, 'gebetan'], [.849, 'gebetan'], [.85, 'happy'], [1, 'happy']]) assert.equal(endingFor(max * r, n), key); }
- assert.equal(runReward(0, false), 2); assert.equal(maxLovePossible(3), 121);
+test('ending thresholds and top ending reflect each duration', () => {
+ for (const n of [3, 12]) { const max = maxLovePossible(n); for (const [r, key] of [[0, 'kenal'], [.299, 'kenal'], [.3, 'teman'], [.499, 'teman'], [.5, 'gebetan'], [.849, 'gebetan'], [.85, 'happy'], [1, 'happy']]) assert.equal(endingFor(max * r, n), key); }
+ assert.equal(endingFor(maxLovePossible(1), 1), 'teman'); assert.equal(endingFor(maxLovePossible(1) * .5, 1), 'teman');
+ assert.equal(endingFor(maxLovePossible(6), 6), 'gebetan'); assert.equal(endingFor(maxLovePossible(6) * .85, 6), 'gebetan');
+ assert.equal(endingFor(maxLovePossible(12) * .85, 12), 'happy');
+ assert.equal(runReward(0, false), 2); assert.equal(maxLovePossible(1), 103); assert.equal(maxLovePossible(3), 134); assert.equal(maxLovePossible(6), 352); assert.equal(maxLovePossible(12), 743);
 });
 test('seeded pools are reproducible and obstacles allow full jumps', () => {
  assert.deepEqual(makeLevel(42), makeLevel(42)); assert.notDeepEqual(makeLevel(42), makeLevel(43));
@@ -80,11 +83,11 @@ test('all four endings are reachable through affordable three-month transactions
   assert.equal(endingFor(s.love, s.totalMonths), key); assert.ok(s.money >= 0);
  }
 });
-test('Happy Ending remains reachable at each duration under optimal salaries', () => {
- for (const months of [1, 3, 6, 12]) {
+test('best ending is capped by duration under optimal salaries', () => {
+ for (const [months, expected] of [[1, 'teman'], [3, 'happy'], [6, 'gebetan'], [12, 'happy']]) {
   const s = initialState(); s.totalMonths = months; awardRun(20, true, true, s);
   for (let i = 0; i < months; i++) { grantSalary(s, () => .999); awardRun(20, true, false, s); chooseAction(s.money >= 50000 ? 'NONTON' : (s.money >= 10000 ? 'NONGKRONG' : 'PULANG'), s); advanceMonth(s); }
-  assert.equal(endingFor(s.love, months), 'happy', String(months));
+  assert.equal(endingFor(s.love, months), expected, String(months));
  }
 });
 test('corrupt and completed saves are rejected', () => {
