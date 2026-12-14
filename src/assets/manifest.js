@@ -2,10 +2,10 @@ const root = import.meta.env.BASE_URL;
 const asset = path => root + 'assets/' + path;
 export const manifest = {
   raceFlag: asset('level/minigame/run/platform/race_flag.png'),
-  fullscreenIcon: root + 'asset/level/fullscreen_icon.svg', settingIcon: root + 'asset/level/setting_icon.svg',
-  maleHalf: root + 'asset/character/male/male_half_default.png', femaleHalf: root + 'asset/character/female/female_half_default.png',
-  loveIcon: root + 'asset/level/love_icon.png', moneyIcon: root + 'asset/level/money_icon.png', monthIcon: root + 'asset/level/month_icon.png',
-  narratorIcon: root + 'asset/level/narrator_icon.png',
+  fullscreenIcon: asset('level/fullscreen_icon.svg'), settingIcon: asset('level/setting_icon.svg'),
+  maleHalf: asset('character/male/male_half_default.png'), femaleHalf: asset('character/female/female_half_default.png'),
+  loveIcon: asset('level/love_icon.png'), moneyIcon: asset('level/money_icon.png'), monthIcon: asset('level/month_icon.png'),
+  narratorIcon: asset('level/narrator_icon.png'),
   main: asset('level/main.png'), menuBackground: asset('level/main/main_background.png'), menuCloud: asset('level/main/cloud.png'), cloudPrologue: asset('level/prologue_storyline/cloud_prologue.png'),
   bird: asset('level/minigame/run/bird.gif'), jumpKey: asset('gameplay/jump_key.png'),
   ...Object.fromEntries(['prologue_first', 'room_split', 'gbk', 'stasiun', 'stasiun_night', 'caffee', 'cafe', 'cafe0_gbk1', 'cafe1_gbk1', 'cafe0_cs0_gbk1', 'cafe0_cs1_gbk1'].map(k => [k, asset('level/prologue_storyline/' + k + '.png')])),

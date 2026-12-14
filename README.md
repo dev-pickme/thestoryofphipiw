@@ -47,13 +47,12 @@ src/
   minigames/run/           engine, simulation, collision, obstacles, opponent, result
   styles/                 token Figma dan styling
 local/                    aset sumber yang dikelompokkan lokal; tidak dipakai runtime
-public/asset/             ikon UI, ikon HUD, dan potret karakter
-public/assets/            latar, karakter, kontrol, dan aset minigame untuk runtime
+public/assets/            latar, karakter, ikon UI/HUD, kontrol, dan aset minigame
 public/fonts/             Jersey 10/20 + lisensi OFL
 tests/                    unit/simulasi dan QA browser
 ```
 
-Folder `local/` mengelompokkan aset sumber yang dipindahkan agar rapi; aplikasi tidak membaca folder itu. Aset runtime berada di `public/asset/` dan `public/assets/`. Tidak ada URL aset Figma temporer saat runtime.
+Folder `local/` mengelompokkan aset sumber yang dipindahkan agar rapi; aplikasi tidak membaca folder itu. Semua aset runtime berada di `public/assets/`. Tidak ada URL aset Figma temporer saat runtime.
 
 ## Sumber dan audit aset
 
@@ -69,7 +68,7 @@ Penyesuaian terhadap nama pada brief:
 | `female_working.gif` | Repo sebenarnya `female_work.gif`, dipetakan oleh key `female_working` |
 | `femele_work.gif` | Tidak ada; gunakan `female_work.gif` |
 | `caffee_gbk_choice.png` | Selector memakai variasi latar cafe di `public/assets/level/prologue_storyline/` |
-| Potret setengah badan, ikon HUD, narrator, fullscreen, settings | Berada di `public/asset/`; file sumber Figma lama sudah dihapus setelah pemindahan |
+| Potret setengah badan, ikon HUD, narrator, fullscreen, settings | Berada di `public/assets/`; file sumber Figma lama sudah dihapus setelah pemindahan |
 | Font | Jersey 10 dan Jersey 20 dari Google Fonts, disimpan lokal |
 | Audio | Lima MP3 dari folder bgm/ disalin ke public/bgm/; SFX dan suara dialog disintesis Web Audio |
 
@@ -244,6 +243,6 @@ Pemeriksaan revisi: `node --check` untuk JavaScript dan `git diff --check`. Buil
 ## Revisi 1.9
 
 - Copyright di kiri bawah kini menampilkan `versi 1.9 © Ghuffrony Rezaldhy MS 2026` sejak loading pertama.
-- Aset portrait, ikon HUD, fullscreen, settings, dan narrator dipindahkan dari `public/design/` ke `public/asset/` dengan nama runtime yang lebih jelas. Race flag memakai `public/assets/level/minigame/run/platform/race_flag.png`.
-- Referensi manifest diperbarui ke lokasi baru dan folder `public/design/` dihapus setelah tidak ada aset runtime yang menggunakannya.
+- Aset portrait, ikon HUD, fullscreen, settings, dan narrator dipindahkan dari `public/design/` ke `public/assets/` dengan nama runtime yang lebih jelas. Race flag memakai `public/assets/level/minigame/run/platform/race_flag.png`.
+- Referensi manifest diperbarui ke lokasi baru dan folder `public/design/` dihapus setelah tidak ada aset runtime yang menggunakannya. Folder sementara `public/asset/` kemudian digabung ke `public/assets/`.
 - Folder `local/` yang berisi aset terorganisir dipertahankan sebagai arsip sumber lokal; aplikasi mengambil aset dari folder `public/`.
