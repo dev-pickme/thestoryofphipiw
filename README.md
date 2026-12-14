@@ -46,13 +46,14 @@ src/
   ui/                     Button, Card, Menu, Switch, HUD, DialogBox, Loading
   minigames/run/           engine, simulation, collision, obstacles, opponent, result
   styles/                 token Figma dan styling
-public/assets/            salinan aset repo untuk bundling statis
-public/design/            aset tambahan Figma
+local/                    aset sumber yang dikelompokkan lokal; tidak dipakai runtime
+public/asset/             ikon UI, ikon HUD, dan potret karakter
+public/assets/            latar, karakter, kontrol, dan aset minigame untuk runtime
 public/fonts/             Jersey 10/20 + lisensi OFL
 tests/                    unit/simulasi dan QA browser
 ```
 
-Pada checkout, folder `level/` dan `character/` di root adalah isi asli repo sumber; salinan yang dipakai runtime berada di `public/assets/`. ZIP source hanya menyertakan salinan runtime agar tidak menduplikasi gambar. Tidak ada URL aset Figma temporer saat runtime.
+Folder `local/` mengelompokkan aset sumber yang dipindahkan agar rapi; aplikasi tidak membaca folder itu. Aset runtime berada di `public/asset/` dan `public/assets/`. Tidak ada URL aset Figma temporer saat runtime.
 
 ## Sumber dan audit aset
 
@@ -67,8 +68,8 @@ Penyesuaian terhadap nama pada brief:
 | `male_working.gif` | Repo sebenarnya `male_work.gif`, dipetakan oleh key `male_working` |
 | `female_working.gif` | Repo sebenarnya `female_work.gif`, dipetakan oleh key `female_working` |
 | `femele_work.gif` | Tidak ada; gunakan `female_work.gif` |
-| `caffee_gbk_choice.png` | Tidak ada di repo; diunduh dari node Figma 26:1811 sebagai `public/design/imgCaffeeGbkChoice.png` |
-| Potret setengah badan, ikon HUD, narrator, fullscreen, settings | Tidak ada di repo; diunduh dari Figma, tanpa menggambar ulang |
+| `caffee_gbk_choice.png` | Selector memakai variasi latar cafe di `public/assets/level/prologue_storyline/` |
+| Potret setengah badan, ikon HUD, narrator, fullscreen, settings | Berada di `public/asset/`; file sumber Figma lama sudah dihapus setelah pemindahan |
 | Font | Jersey 10 dan Jersey 20 dari Google Fonts, disimpan lokal |
 | Audio | Lima MP3 dari folder bgm/ disalin ke public/bgm/; SFX dan suara dialog disintesis Web Audio |
 
@@ -239,3 +240,10 @@ Pemeriksaan revisi: `node --check` untuk JavaScript dan `git diff --check`. Buil
 - Scene `minigame_selector` menampilkan kartu Makan Bersama, Lari Bersama, dan Meracik Minuman dengan ikon sate, bendera, dan matcha sesuai frame Figma 57:995.
 - Latar dipilih dari status kegiatan: `cafe0_gbk1.png` untuk Makan (Akan Datang)+Lari, `cafe1_gbk1.png` untuk Makan+Lari, `cafe0_cs0_gbk1.png` untuk Makan (Akan Datang)+Lari+Meracik (Akan Datang), dan `cafe0_cs1_gbk1.png` jika Meracik tersedia. Kombinasi saat ini memakai `cafe0_cs0_gbk1.png`.
 - Variasi cafe dan ikon meracik ditambahkan ke folder sumber serta `public/assets/`. `stasiun_night.png` yang diperbarui juga disalin ke aset runtime.
+
+## Revisi 1.9
+
+- Copyright di kiri bawah kini menampilkan `versi 1.9 © Ghuffrony Rezaldhy MS 2026` sejak loading pertama.
+- Aset portrait, ikon HUD, fullscreen, settings, dan narrator dipindahkan dari `public/design/` ke `public/asset/` dengan nama runtime yang lebih jelas. Race flag memakai `public/assets/level/minigame/run/platform/race_flag.png`.
+- Referensi manifest diperbarui ke lokasi baru dan folder `public/design/` dihapus setelah tidak ada aset runtime yang menggunakannya.
+- Folder `local/` yang berisi aset terorganisir dipertahankan sebagai arsip sumber lokal; aplikasi mengambil aset dari folder `public/`.
