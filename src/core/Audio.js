@@ -5,6 +5,10 @@ export const SFX_GAIN = 10;
 class AudioManager {
   tracks = new Map(); musicSources = new WeakMap(); context = null; dialogueVoices = new Set(); nextSyllableAt = 0; sfxBus = null; musicBus = null; activeMusic = null; unlocked = false;
   forScene(scene, { restart = false } = {}) {
+    if (scene === 'gajian' || scene.startsWith('loading_') || scene.endsWith('_loading')) {
+      for (const track of new Set(this.tracks.values())) { track.pause(); try { track.currentTime = 0; } catch {} }
+      this.tracks.delete('bgm'); this.activeMusic = null; this.stopDialogue(); return;
+    }
     const name = SCENE_MUSIC[scene];
     if (!name) return;
     if (name === this.activeMusic && !restart) return;

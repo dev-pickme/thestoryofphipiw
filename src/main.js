@@ -3,6 +3,11 @@ import './styles/refinements.css';
 import './styles/revision12.css';
 import './styles/revision17.css';
 import './styles/revision18.css';
+// Keep gestures and keyboard shortcuts from zooming the game surface.
+document.addEventListener('wheel', event => { if (event.ctrlKey || event.metaKey) event.preventDefault(); }, { passive: false });
+document.addEventListener('keydown', event => { if ((event.ctrlKey || event.metaKey) && ['+', '=', '-', '0'].includes(event.key)) event.preventDefault(); });
+document.addEventListener('gesturestart', event => event.preventDefault(), { passive: false });
+document.addEventListener('gesturechange', event => event.preventDefault(), { passive: false });
 import { el } from './ui/dom.js';
 import { preload } from './assets/manifest.js';
 import { GameState, update, bus } from './core/GameState.js';

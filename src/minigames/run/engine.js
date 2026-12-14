@@ -14,17 +14,10 @@ export function startRunner(root, manager, onFinish, options = {}) {
  for (const [fill, icon, name] of [[oFill, oIcon, 'Lawan'], [pFill, pIcon, 'Kamu']]) { const bar = el('div', 'race-track'); bar.setAttribute('aria-label', name); bar.append(fill, icon); tracks.append(bar); }
  const counter = el('div', 'run-counter'), countText = el('span', '', '0/' + run.hearts.length), instructions = el('p', 'run-instructions', '');
  instructions.dataset.figmaNode = '34:1196'; instructions.textContent = 'Space / Tap untuk Lompat';
- const touchControls = el('div', 'run-touch-controls');
- const jumpButton = el('button', 'run-control jump-key'), jumpIcon = img(manifest.jumpKey, 'run-control-icon');
- jumpButton.type = 'button'; jumpButton.setAttribute('aria-label', 'Lompat'); jumpButton.append(jumpIcon);
- jumpButton.addEventListener('pointerdown', event => { event.preventDefault(); event.stopPropagation(); jumpButton.setPointerCapture(event.pointerId); down(); });
- const releaseJumpButton = event => { event.preventDefault(); releaseJump(run); };
- jumpButton.addEventListener('pointerup', releaseJumpButton); jumpButton.addEventListener('pointercancel', releaseJumpButton); jumpButton.addEventListener('lostpointercapture', releaseJumpButton);
- touchControls.append(jumpButton);
  const birdSprites = run.birds.map(bird => { const sprite = img(manifest.bird, 'run-bird'); sprite.setAttribute('aria-hidden', 'true'); return { bird, sprite }; });
  const countdown = el('div', 'run-countdown', '3'); countdown.setAttribute('role', 'status'); countdown.setAttribute('aria-label', 'Bersiap: 3'); root.append(countdown); let countdownLeft = 3, lastCount = 3;
  counter.append(el('span', '', 'Kumpulkan'), img(manifest.loveIcon), countText);
- root.append(canvas, ...birdSprites.map(entry => entry.sprite), opponent, player, tracks, img(manifest.raceFlag, 'race-flag'), counter, instructions, touchControls);
+ root.append(canvas, ...birdSprites.map(entry => entry.sprite), opponent, player, tracks, img(manifest.raceFlag, 'race-flag'), counter, instructions);
  const controller = new AbortController(), signal = controller.signal;
  const down = () => { if (countdownLeft <= 0 && !manager.paused && !manager.transitioning) { audio.unlock(); if (jump(run)) audio.sfx(); } };
  canvas.addEventListener('pointerdown', e => { e.preventDefault(); canvas.setPointerCapture(e.pointerId); down(); }, { signal });

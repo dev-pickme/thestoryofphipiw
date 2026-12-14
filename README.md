@@ -61,7 +61,7 @@ Satu hati lari bernilai 1 cinta. Finish menang memberi bonus 5; finish kalah mem
 
 ## Runner dan performa
 
-Runner bergerak maju otomatis. Space atau tombol sentuh **Lompat** memulai lompatan; menahan menghasilkan lompatan lebih tinggi dan melepas lebih awal memendekkannya. Kontrol kiri/kanan sudah dihapus. Countdown 3–2–1 mengunci input sampai mulai. Tutorial tidak memiliki lubang; lari cerita memakai tingkat kesulitan ekstrem sejak bulan pertama, dengan lubang, pagar kecil/besar, dan burung. Menabrak rintangan memperlambat pemain selama 0,5 detik; jatuh mengakhiri ronde dan memicu cerita cedera.
+Runner bergerak maju otomatis. Space atau tap pada lintasan memulai lompatan; menahan menghasilkan lompatan lebih tinggi dan melepas lebih awal memendekkannya. Tombol lompat mobile serta kontrol kiri/kanan sudah dihapus. Countdown 3–2–1 mengunci input sampai mulai. Tutorial tidak memiliki lubang; lari cerita memakai tingkat kesulitan ekstrem sejak bulan pertama, dengan lubang, pagar kecil/besar, dan burung. Menabrak rintangan memperlambat pemain selama 0,5 detik; jatuh mengakhiri ronde dan memicu cerita cedera.
 
 Level dibangkitkan dari seed tersimpan dan bulan dengan generator deterministik. Objek hati, pagar, lubang, dan burung dibuat sebelum ronde. Simulasi memakai langkah tetap 1/120 detik di dalam `requestAnimationFrame`, dengan delta frame dibatasi 50 ms. Canvas menggambar parallax dan lintasan; GIF pemain, lawan, dan burung memakai elemen gambar DOM agar tetap animasi. Tab tersembunyi, pengaturan, dan orientasi portrait menjeda simulasi. Sasaran render 60 FPS belum dibuktikan lewat benchmark perangkat mobile fisik.
 
@@ -97,3 +97,13 @@ Pemilih durasi mengaktifkan 1/6/12 bulan. Pemilih kegiatan Sabtu menampilkan **M
 - Pilihan 6 dan 12 bulan dibuka kembali bersama 1 bulan, termasuk validasi save untuk ketiga durasi.
 - Setelah bulan terakhir, pemain melihat ending berdasarkan cinta dan durasi. Riwayat ending kembali tampil di menu utama, tersimpan terpisah dari save, dan mempertahankan ending yang sudah pernah dicapai sesuai fitur Revisi 1.10.
 - Layar Coming Soon dihapus. Perubahan dibuat di lokal, lalu di-commit dan di-push ke branch `dev` GitHub.
+
+## Revisi 2.2
+
+- Pembaruan diterapkan di lokal dan dikirim melalui commit ke branch `dev` GitHub. Label game menjadi versi 2.2; versi paket menjadi 2.2.0.
+- Semua scene `loading_*`, `*_loading`, serta `gajian` menghentikan musik dan mengembalikan posisi trek ke awal. Pengaturan atau interaksi pengguna tidak memulai ulang musik selama scene tersebut. Musik kembali berjalan ketika memasuki scene dengan pemetaan lagu. Boot loading juga dimulai tanpa musik.
+- Tombol Jump mobile dihapus. Pemain tetap melompat dengan tap pada lintasan, atau Space pada desktop.
+- Zoom melalui gesture, Ctrl/Cmd+wheel, dan shortcut zoom dibatasi; viewport meminta skala tetap. Browser atau pengaturan aksesibilitas tertentu tetap dapat mengabaikan pembatasan halaman, sehingga zoom dari menu browser tidak dijamin dapat diblokir.
+- Latar kegiatan Sabtu `cafe0_cs0_gbk1.png` sekarang ikut preload awal. Sebelumnya semua key `cafe*` dilewati, sehingga gambar sekitar 1,8 MB baru dimuat ketika scene dibuka. Varian cafe yang belum dipakai tetap tidak dipreload untuk membatasi unduhan awal.
+- Lag mobile belum diukur pada perangkat fisik. Kandidat beban pada `minigame_running`: canvas 1920×1080 digambar ulang tiap frame, tiga lapisan parallax PNG sekitar 8 MB total terkompresi, GIF karakter/burung, pembaruan DOM, dan simulasi 120 langkah per detik. Ukuran unduhan tidak sama dengan biaya render atau memori setelah decode. Langkah optimasi berikutnya yang perlu diprofilkan adalah resolusi canvas adaptif untuk mobile, aset parallax lebih kecil, dan pengurangan animasi di luar layar. Revisi ini tidak mengubah fisika atau menjanjikan peningkatan FPS.
+- Verifikasi: tes regresi audio `node --test tests/revision22.test.js`, build produksi, dan `git diff --check` lolos. Pengujian gesture/zoom dan FPS pada ponsel fisik belum dilakukan.

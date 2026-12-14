@@ -28,7 +28,8 @@ export async function preload(onProgress) {
   await Promise.all(Array.from({ length: 4 }, async () => {
     while (index < entries.length) {
       const [key, url] = entries[index++], img = new Image();
-      if (key.startsWith('cafe')) { onProgress(++loaded / entries.length); continue; }
+      // Preload the active Saturday background; unused variants load only if selected later.
+      if (key.startsWith('cafe') && key !== 'cafe0_cs0_gbk1') { onProgress(++loaded / entries.length); continue; }
       await new Promise(resolve => { img.onload = resolve; img.onerror = () => { failed.push(key); resolve(); }; img.src = url; });
       if (img.naturalWidth) images[key] = img;
       onProgress(++loaded / entries.length);

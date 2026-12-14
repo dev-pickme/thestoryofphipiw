@@ -15,3 +15,4 @@
 .ending-history{position:absolute;left:1249px;top:117px;z-index:2;width:551px;padding:12px;background:var(--cream);border:var(--border);box-shadow:2px 4px 0 var(--ink);display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left}
 .ending-history h2{font:40px Jersey20;line-height:normal;white-space:nowrap}
 .ending-history-list{margin:0;padding-left:36px;font:24px Jersey20;line-height:normal}
+html,body,#viewport{touch-action:none}
