@@ -180,7 +180,7 @@ story_room mempunyai dialog berbeda untuk masing-masing 12 bulan, selalu menuju 
 | main_menu.mp3 | start, select_character, select_month, main_menu |
 | prologue.mp3 | prologue_start, prologue_room |
 | public.mp3 | prologue_gbk_first_meet, prologue_gbk_after_minigame, prologue_caffee, prologue_stasiun, story_gbk_after_run, story_other_action, story_stasiun |
-| minigame_run.mp3 | minigame_run dan tutorial minigame_running |
+| minigame_run.mp3 | loading_run, minigame_run, dan tutorial minigame_running |
 | story_private.mp3 | story_room, minigame_selector |
 
 Scene lain (loading, gajian, hasil, cedera, ending) meneruskan track sebelumnya. Track yang sama tidak diulang saat pindah scene; track yang dikunjungi kembali pada sesi sama melanjutkan posisi sebelumnya. Muat ulang halaman memulai sesi audio baru. Slider BGM mengatur volume kelima track; hanya satu track bermain pada satu waktu.
@@ -198,3 +198,17 @@ Tes tambahan: `node tests/revision13.js` dan `npm test` (19 tes, termasuk 1.200 
 - Empat menu (start, select_character, select_month, main_menu) memakai level/main/main_background.png dengan tepat enam cloud.png. Awan bergerak kanan-kiri 70px dengan periode 24–32 detik, fase berbeda, tanpa menghalangi klik; reduced-motion menonaktifkan gerak.
 
 Pengujian tambahan: `node tests/revision14.js`; total `npm test` 21 tes, termasuk 100 lintasan mode satu bulan dan 1.200 lintasan bulanan. Alur UI enam bulan, suara dialog, dan kontrol mobile turut diuji.
+
+## Revisi 1.5
+
+- Slider Musik mengatur gain BGM lewat Web Audio agar volume dapat diubah pada browser mobile yang mengabaikan `HTMLAudioElement.volume`.
+- Gain dasar Efek Suara dinaikkan menjadi **350% (3,5×)**. Slider SFX tetap mengatur level relatif dan switch tetap mematikan suara sepenuhnya.
+- Switch pengaturan dirapikan dengan track dan knob animasi, serta tetap mendukung fokus keyboard dan label aksesibel.
+- Tombol memainkan SFX saat hover dengan mouse dan saat klik, disertai feedback visual hover dan tekan.
+- Deskripsi pilihan satu bulan diubah menjadi “Yakin cuma 1 bulan main sama dia?”.
+- Main menu memakai GIF `male_idle.gif` atau `female_idle.gif` sesuai karakter. Kedua GIF ditambahkan ke `public/assets/`.
+- `prologue_start` memakai latar `prologue_first.png` terbaru dan enam `cloud_prologue.png` yang bergerak lembut ke kanan-kiri. Aset tersedia di folder sumber dan runtime.
+- Scene `loading_run` ditambahkan sebelum runner, untuk prolog dan storyline. Phi memakai `male_run.gif`, Piwww memakai `female_run.gif`; frame referensi tercatat di `config/screens.js` pada node 42:527 dan 42:561.
+- Musik `minigame_run.mp3` juga mencakup scene `loading_run` agar musik berlanjut selama persiapan.
+
+Pemeriksaan revisi: `node --check` untuk seluruh JavaScript dan `git diff --check`. Build Vite tidak dijalankan karena `npm`/Vite tidak tersedia pada lingkungan kerja.
