@@ -15,7 +15,7 @@ export function DialogBox(root, manager) {
  history.addEventListener('click', e => e.stopPropagation());
  let historyLine;
  let full = '', count = 0, after = () => {}, timer, idle = 0;
- function reveal() { count = full.length; text.textContent = full; if (historyLine) historyLine.textContent = full; history.scrollTop = history.scrollHeight; next.textContent = 'Lanjutkan'; idle = 0; }
+ function reveal() { count = full.length; text.textContent = full; if (historyLine) historyLine.textContent = full; next.textContent = 'Lanjutkan'; idle = 0; }
  function advance() { if (manager.paused || manager.transitioning) return; audio.unlock(); audio.stopDialogue(); if (count < full.length) reveal(); else { idle = 0; after(); } }
  function key(e) {
   if (e.repeat || manager.paused || manager.transitioning || e.target.closest('#global, #modal, input')) return;
@@ -26,13 +26,15 @@ export function DialogBox(root, manager) {
  root.addEventListener('click', tap); document.addEventListener('keydown', key); document.addEventListener('visibilitychange', visibility);
  return {
   show(speaker, line, onNext, iconKey) {
+   const wasAtBottom = history.scrollHeight - history.scrollTop - history.clientHeight < 24;
    const entry = el('article'); entry.append(el('small', '', speaker)); historyLine = el('p'); entry.append(historyLine); history.append(entry); log.classList.add('has-history');
+   if (wasAtBottom) history.scrollTop = history.scrollHeight;
    clearInterval(timer); audio.stopDialogue(); const voice = iconKey === 'maleHalf' ? 'male' : iconKey === 'femaleHalf' ? 'female' : 'narrator';
    name.className = 'speaker ' + voice; label.textContent = speaker; icon.src = manifest[iconKey] || manifest.narratorIcon; full = line; count = 0; idle = 0; text.textContent = ''; text.setAttribute('aria-label', full); after = onNext; next.textContent = 'Percepat';
    timer = setInterval(() => {
     if (manager.paused || manager.transitioning || document.hidden || innerWidth < innerHeight) return;
     if (count < full.length) {
-     text.textContent = full.slice(0, ++count); historyLine.textContent = text.textContent; history.scrollTop = history.scrollHeight; audio.talk(full[count - 1], voice);
+     text.textContent = full.slice(0, ++count); historyLine.textContent = text.textContent; audio.talk(full[count - 1], voice);
      if (count === full.length) next.textContent = 'Lanjutkan';
     } else if (auto.checked) {
      idle += 24;

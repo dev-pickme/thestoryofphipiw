@@ -1,4 +1,4 @@
-export const defaultSettings = () => ({ bgm: true, sfx: true, dialogue: true, dialogueVolume: .60, fullscreen: false, bgmVolume: .60, sfxVolume: .65, autoDialog: false });
+export const defaultSettings = () => ({ bgm: true, sfx: true, dialogue: true, dialogueVolume: .50, fullscreen: false, bgmVolume: .50, sfxVolume: .50, autoDialog: false });
 export function normalizeSettings(value = {}) {
  const s = defaultSettings();
  for (const key of ['bgm', 'sfx', 'dialogue', 'autoDialog']) if (typeof value?.[key] === 'boolean') s[key] = value[key];

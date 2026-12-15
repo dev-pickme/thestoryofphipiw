@@ -118,3 +118,13 @@ Pemilih durasi mengaktifkan 1/6/12 bulan. Pemilih kegiatan Sabtu menampilkan **M
 - Tiga energi per lari; tabrakan mengurangi satu energi. Maksimal tiga retry berbiaya 5.000, 10.000, 15.000, dengan countdown baru. Uang tidak cukup menonaktifkan retry. Menyelesaikan lari mempertahankan hati percobaan terakhir; retry memulai pengumpulan baru. Batas retry tersimpan saat refresh.
 - Log percakapan per scene dapat dibuka/tutup, digulir, dan diperbarui saat teks tampil.
 - HUD uang dan cinta beranimasi saat bertambah; uang mendapat efek suara.
+
+## Revisi 2.4
+
+- Versi game 2.4 dan paket 2.4.0; pembaruan lokal dikirim ke branch `dev`.
+- Folder `local/` dan seluruh isinya dihapus dari branch.
+- Volume Musik, Efek Suara, dan Dialog mulai dari 50%. Base gain musik MP3 turun 60%; gain dialog menjadi 10× dibanding revisi 2.3.
+- Log dialog tidak mengikuti teks saat pemain menggulir ke riwayat lama; dialog baru hanya menggeser log jika viewport sebelumnya berada di bagian terbawah.
+- Jarak lintasan storyline bertambah dengan tata letak yang menjaga pendekatan dan area pendaratan rintangan.
+- Tata letak web mobile mendukung viewport portrait yang dapat digulir dan landscape, dengan area dialog dan tombol yang lebih sesuai sentuhan.
+- Build dan tes revisi 2.4 dijalankan sebelum push.

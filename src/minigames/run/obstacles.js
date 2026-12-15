@@ -4,9 +4,9 @@ export function makeLevel(seed, { gaps = true, month = 1, totalMonths = 6, extre
  const difficulty = gaps ? Math.max(1, Math.min(12, extreme ? 12 : totalMonths === 1 ? 12 : month)) : 1;
  const random = seeded(seed + difficulty * 7919), obstacles = [], hearts = [], holes = [];
  const count = BALANCE.RUN.hearts + (gaps && month > 6 ? 10 : 0);
- const sections = gaps ? 12 + Math.round(difficulty / 2) : 10, spacing = 14000 / sections;
+ const sections = gaps ? 12 + Math.round(difficulty / 2) : 10, spacing = 20000 / sections;
  for (let i = 0; i < sections; i++) {
-  const base = 300 + i * spacing, hazardX = base + spacing * .65 + random() * 30;
+  const base = 300 + i * spacing, hazardX = base + spacing * .72 + random() * 30;
   const n = Math.floor((i + 1) * count / sections) - Math.floor(i * count / sections);
   for (let j = 0; j < n; j++) hearts.push({ x: base + (j + 1) * spacing * .45 / (n + 1) + random() * 30, y: 55 + random() * 70, taken: false });
   // Clear approach and landing zones; all hearts remain reachable on solid ground.

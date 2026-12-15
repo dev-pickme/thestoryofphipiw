@@ -44,7 +44,7 @@ import story_injury from './scenes/story_injury.js';
 import run_result from './minigames/run/resultScreen.js';
 const scenes = { start, select_character, select_month, main_menu, prologue_start, prologue_room, prologue_gbk_first_meet, prologue_gbk_after_minigame, prologue_caffee, prologue_stasiun, loading_work, loading_run, gajian, story_room, minigame_selector, minigame_running, minigame_run, story_gbk_after_run, story_other_action, nongkrong_loading, nonton_loading, pulang_loading, ending, run_result, story_stasiun, story_injury };
 const stage = document.querySelector('#game'), root = document.querySelector('#scene');
-function resize() { const scale = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'scale(' + scale + ')'; stage.style.setProperty('--copyright-size', Math.max(18, 10 / scale) + 'px'); }
+function resize() { const portrait = matchMedia('(orientation: portrait)').matches, scale = portrait ? innerWidth / 1920 : Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'scale(' + scale + ')'; stage.style.setProperty('--copyright-size', Math.max(18, 10 / scale) + 'px'); document.body.classList.toggle('mobile-portrait', portrait); }
 addEventListener('resize', resize); resize();
 readSettings();
 const title = el('h1', 'loading-title', 'The Story of PhiPiw'), status = el('p', 'loading-subtitle', 'Menyiapkan cerita...'), bar = el('div', 'loading-bar'), fill = el('div', 'loading-fill');
