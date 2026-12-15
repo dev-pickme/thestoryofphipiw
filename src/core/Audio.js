@@ -30,7 +30,7 @@ class AudioManager {
   // Short vowel-like syllables follow the typewriter, without network or voice files.
   talk(character, speaker = 'narrator') {
     const ctx = this.context;
-    if (GameState.settings.dialogue === false || GameState.settings.dialogueVolume === 0 || !ctx || !this.sfxBus || ctx.state !== 'running' || !/[\p{L}\p{N}]/u.test(character)) return;
+    if (!ctx || ctx.state !== 'running' || GameState.settings.dialogue === false || GameState.settings.dialogueVolume === 0 || !/[\p{L}\p{N}]/u.test(character)) return;
     const t = ctx.currentTime;
     if (t < this.nextSyllableAt) return;
     this.nextSyllableAt = t + .06;
@@ -42,7 +42,7 @@ class AudioManager {
     osc.frequency.exponentialRampToValueAtTime(pitch * .88, t + .075);
     vowel.type = 'bandpass'; vowel.frequency.value = [800, 550, 300, 500, 350][code % 5]; vowel.Q.value = 2.4;
     gain.gain.setValueAtTime(.0001, t);
-    gain.gain.exponentialRampToValueAtTime(.045 * (GameState.settings.dialogueVolume ?? .60), t + .008);
+    gain.gain.exponentialRampToValueAtTime(.14 * (GameState.settings.dialogueVolume ?? .60), t + .008);
     gain.gain.exponentialRampToValueAtTime(.0001, t + .075);
     osc.connect(vowel); vowel.connect(gain); gain.connect(ctx.destination);
     const voice = { osc, vowel, gain }; this.dialogueVoices.add(voice);
