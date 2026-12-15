@@ -10,8 +10,12 @@ export function DialogBox(root, manager) {
  auto.type = 'checkbox'; auto.checked = GameState.settings.autoDialog; autoLabel.append(auto, el('span', '', 'Otomatis')); controls.append(autoLabel, next);
  auto.addEventListener('change', () => { GameState.settings.autoDialog = auto.checked; idle = 0; saveSettings(); audio.unlock(); });
  name.append(icon, label); box.append(name, text, controls); root.append(box);
+ const history = el('section', 'dialog-history'); history.hidden = true; history.setAttribute('aria-label', 'Riwayat dialog'); history.tabIndex = 0;
+ const log = Button('☰', () => { history.hidden = !history.hidden; log.setAttribute('aria-expanded', String(!history.hidden)); history.scrollTop = history.scrollHeight; }, 'log-dialog'); log.setAttribute('aria-label', 'Log dialog'); log.setAttribute('aria-expanded', 'false'); root.append(history, log);
+ history.addEventListener('click', e => e.stopPropagation());
+ let historyLine;
  let full = '', count = 0, after = () => {}, timer, idle = 0;
- function reveal() { count = full.length; text.textContent = full; next.textContent = 'Lanjutkan'; idle = 0; }
+ function reveal() { count = full.length; text.textContent = full; if (historyLine) historyLine.textContent = full; history.scrollTop = history.scrollHeight; next.textContent = 'Lanjutkan'; idle = 0; }
  function advance() { if (manager.paused || manager.transitioning) return; audio.unlock(); audio.stopDialogue(); if (count < full.length) reveal(); else { idle = 0; after(); } }
  function key(e) {
   if (e.repeat || manager.paused || manager.transitioning || e.target.closest('#global, #modal, input')) return;
@@ -22,12 +26,13 @@ export function DialogBox(root, manager) {
  root.addEventListener('click', tap); document.addEventListener('keydown', key); document.addEventListener('visibilitychange', visibility);
  return {
   show(speaker, line, onNext, iconKey) {
+   const entry = el('article'); entry.append(el('small', '', speaker)); historyLine = el('p'); entry.append(historyLine); history.append(entry); log.classList.add('has-history');
    clearInterval(timer); audio.stopDialogue(); const voice = iconKey === 'maleHalf' ? 'male' : iconKey === 'femaleHalf' ? 'female' : 'narrator';
    name.className = 'speaker ' + voice; label.textContent = speaker; icon.src = manifest[iconKey] || manifest.narratorIcon; full = line; count = 0; idle = 0; text.textContent = ''; text.setAttribute('aria-label', full); after = onNext; next.textContent = 'Percepat';
    timer = setInterval(() => {
     if (manager.paused || manager.transitioning || document.hidden || innerWidth < innerHeight) return;
     if (count < full.length) {
-     text.textContent = full.slice(0, ++count); audio.talk(full[count - 1], voice);
+     text.textContent = full.slice(0, ++count); historyLine.textContent = text.textContent; history.scrollTop = history.scrollHeight; audio.talk(full[count - 1], voice);
      if (count === full.length) next.textContent = 'Lanjutkan';
     } else if (auto.checked) {
      idle += 24;
@@ -35,6 +40,6 @@ export function DialogBox(root, manager) {
     }
    }, 24);
   },
-  destroy() { clearInterval(timer); audio.stopDialogue(); root.removeEventListener('click', tap); document.removeEventListener('keydown', key); document.removeEventListener('visibilitychange', visibility); }
+  destroy() { history.remove(); log.remove(); clearInterval(timer); audio.stopDialogue(); root.removeEventListener('click', tap); document.removeEventListener('keydown', key); document.removeEventListener('visibilitychange', visibility); }
  };
 }

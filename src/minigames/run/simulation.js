@@ -2,7 +2,7 @@ import { BALANCE } from '../../config/balance.js';
 import { makeLevel } from './obstacles.js';
 import { overlap } from './collision.js';
 import { opponentSpeed } from './opponent.js';
-export function createRun(seed, options) { return { seed, ...makeLevel(seed, options), x: 0, y: 0, vy: 0, opponentX: 210, opponentY: 0, opponentStun: 0, time: 0, stun: 0, heartsCollected: 0, done: false, falling: false, fallen: false, playerFinish: null, opponentFinish: null }; }
+export function createRun(seed, options) { return { seed, ...makeLevel(seed, options), x: 0, y: 0, vy: 0, opponentX: 210, opponentY: 0, opponentStun: 0, time: 0, stun: 0, energy: 3, exhausted: false, heartsCollected: 0, done: false, falling: false, fallen: false, playerFinish: null, opponentFinish: null }; }
 export function jump(run) { if (run.y === 0 && !run.falling && !run.done) { run.vy = BALANCE.RUN.jump; run.y = .01; return true; } return false; }
 export function releaseJump(run) { if (run.vy > BALANCE.RUN.shortJump) run.vy = BALANCE.RUN.shortJump; }
 export function step(run, dt) {
@@ -22,11 +22,11 @@ export function step(run, dt) {
  }
  if (run.falling) { if (run.y < -260) { run.fallen = true; run.done = true; } return; }
  for (const o of run.obstacles) {
-  if (!o.hit && overlap(run.x - 24, run.y, 48, 112, o.x, 0, o.width, o.height)) { o.hit = true; run.stun = BALANCE.RUN.stunSec; }
+  if (!o.hit && overlap(run.x - 24, run.y, 48, 112, o.x, 0, o.width, o.height)) { o.hit = true; run.stun = BALANCE.RUN.stunSec; run.energy = Math.max(0, run.energy - 1); if (!run.energy) { run.exhausted = true; run.done = true; return; } }
   if (!o.opponentHit && overlap(run.opponentX - 24, run.opponentY, 48, 112, o.x, 0, o.width, o.height)) { o.opponentHit = true; run.opponentStun = BALANCE.RUN.stunSec; }
  }
  for (const b of run.birds) {
-  if (!b.hit && overlap(run.x - 24, run.y, 48, 112, b.x + 28, b.y, b.width - 56, b.height - 26)) { b.hit = true; run.stun = BALANCE.RUN.stunSec; }
+  if (!b.hit && overlap(run.x - 24, run.y, 48, 112, b.x + 28, b.y, b.width - 56, b.height - 26)) { b.hit = true; run.stun = BALANCE.RUN.stunSec; run.energy = Math.max(0, run.energy - 1); if (!run.energy) { run.exhausted = true; run.done = true; return; } }
   if (!b.opponentHit && overlap(run.opponentX - 24, run.opponentY, 48, 112, b.x + 28, b.y, b.width - 56, b.height - 26)) { b.opponentHit = true; run.opponentStun = BALANCE.RUN.stunSec; }
  }
  for (const h of run.hearts) {
@@ -47,5 +47,5 @@ function opponentLeapHeight(run) {
  }
  return height;
 }
-export function won(run) { return run.done && !run.fallen && (run.opponentFinish === null || run.playerFinish <= run.opponentFinish); }
+export function won(run) { return run.done && !run.exhausted && !run.fallen && (run.opponentFinish === null || run.playerFinish <= run.opponentFinish); }
 

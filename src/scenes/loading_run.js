@@ -1,11 +1,11 @@
 import { scene, withHUD } from './helpers.js';
-import { Loading } from '../ui/Loading.js';
+import { RunLoading } from '../ui/RunLoading.js';
 import { GameState } from '../core/GameState.js';
 
 export default scene((manager, root) => {
  const prologue = GameState.flags.runPrologue === true;
  const gender = GameState.character;
- return withHUD(root, Loading(root, {
+ return withHUD(root, RunLoading(root, {
   title: 'Bersiap untuk berlari',
   subtitle: 'Menyiapkan lintasan...',
   asset: gender + '_run',

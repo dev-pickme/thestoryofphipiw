@@ -33,7 +33,7 @@ test('fall on final month still reaches ending without an extra month', () => {
  const s = initialState(); s.currentMonth = 3; recordFall(2, s); assert.equal(advanceMonth(s), 'ending');
 });
 test('older volume settings migrate and slider values clamp to valid range', () => {
- assert.deepEqual(normalizeSettings({ bgm: false, sfx: true }), { bgm: false, sfx: true, bgmVolume: .60, sfxVolume: .65, fullscreen: false, autoDialog: false });
+ assert.deepEqual(normalizeSettings({ bgm: false, sfx: true }), { bgm: false, sfx: true, dialogue: true, dialogueVolume: .60, bgmVolume: .60, sfxVolume: .65, fullscreen: false, autoDialog: false });
  assert.equal(normalizeSettings({ sfxVolume: 5 }).sfxVolume, 1);
  assert.equal(normalizeSettings({ bgmVolume: -2 }).bgmVolume, 0);
 });

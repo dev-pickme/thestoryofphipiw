@@ -107,3 +107,14 @@ Pemilih durasi mengaktifkan 1/6/12 bulan. Pemilih kegiatan Sabtu menampilkan **M
 - Latar kegiatan Sabtu `cafe0_cs0_gbk1.png` sekarang ikut preload awal. Sebelumnya semua key `cafe*` dilewati, sehingga gambar sekitar 1,8 MB baru dimuat ketika scene dibuka. Varian cafe yang belum dipakai tetap tidak dipreload untuk membatasi unduhan awal.
 - Lag mobile belum diukur pada perangkat fisik. Kandidat beban pada `minigame_running`: canvas 1920×1080 digambar ulang tiap frame, tiga lapisan parallax PNG sekitar 8 MB total terkompresi, GIF karakter/burung, pembaruan DOM, dan simulasi 120 langkah per detik. Ukuran unduhan tidak sama dengan biaya render atau memori setelah decode. Langkah optimasi berikutnya yang perlu diprofilkan adalah resolusi canvas adaptif untuk mobile, aset parallax lebih kecil, dan pengurangan animasi di luar layar. Revisi ini tidak mengubah fisika atau menjanjikan peningkatan FPS.
 - Verifikasi: tes regresi audio `node --test tests/revision22.test.js`, build produksi, dan `git diff --check` lolos. Pengujian gesture/zoom dan FPS pada ponsel fisik belum dilakukan.
+
+## Revisi 2.3
+
+- Versi game 2.3 / paket 2.3.0, pembaruan lokal dan branch dev.
+- Seleksi teks/layer dan drag gambar dinonaktifkan di permukaan game.
+- Loading lari menunggu aset gambar, font, dan musik; tombol Mulai Lari muncul setelah siap, dengan GIF karakter terpilih.
+- Pengaturan volume Dialog terpisah dari musik dan efek suara.
+- Gerak horizontal awan diperjelas.
+- Tiga energi per lari; tabrakan mengurangi satu energi. Maksimal tiga retry berbiaya 5.000, 10.000, 15.000, dengan countdown baru. Uang tidak cukup menonaktifkan retry. Menyelesaikan lari mempertahankan hati percobaan terakhir; retry memulai pengumpulan baru. Batas retry tersimpan saat refresh.
+- Log percakapan per scene dapat dibuka/tutup, digulir, dan diperbarui saat teks tampil.
+- HUD uang dan cinta beranimasi saat bertambah; uang mendapat efek suara.

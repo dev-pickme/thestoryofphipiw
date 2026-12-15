@@ -7,9 +7,10 @@ export const manifest = {
   loveIcon: asset('level/love_icon.png'), moneyIcon: asset('level/money_icon.png'), monthIcon: asset('level/month_icon.png'),
   narratorIcon: asset('level/narrator_icon.png'),
   main: asset('level/main.png'), menuBackground: asset('level/main/main_background.png'), menuCloud: asset('level/main/cloud.png'), cloudPrologue: asset('level/prologue_storyline/cloud_prologue.png'),
-  bird: asset('level/minigame/run/bird.gif'), jumpKey: asset('gameplay/jump_key.png'),
+  energy_full: asset('level/minigame/run/platform/energy_full.png'), energy_empty: asset('level/minigame/run/platform/energy_empty.png'),
+  bird: asset('level/minigame/run/bird.gif'),
   ...Object.fromEntries(['prologue_first', 'room_split', 'gbk', 'stasiun', 'stasiun_night', 'caffee', 'cafe', 'cafe0_gbk1', 'cafe1_gbk1', 'cafe0_cs0_gbk1', 'cafe0_cs1_gbk1'].map(k => [k, asset('level/prologue_storyline/' + k + '.png')])),
-  ...Object.fromEntries(['flags', 'matcha', 'sate'].map(k => [k, asset('gameplay/meracik/' + k + '.png')])),
+  ...Object.fromEntries(['flags', 'matcha', 'sate'].map(k => [k, asset('gameplay/' + k + '.png')])),
   ...Object.fromEntries(['sky_run', 'cloud_run', 'gbk_run'].map(k => [k, asset('level/minigame/run/' + k + '.png')])),
   ...Object.fromEntries(['cinta_item', 'finish', 'platform_base', 'rintangan_pagar_kecil', 'rintangan_pagar_besar', 'start'].map(k => [k, asset('level/minigame/run/platform/' + k + '.png')])),
   ...Object.fromEntries(['nongkrong', 'nonton', 'pulang'].map(k => [k, asset('character/together/' + k + '.png')]))

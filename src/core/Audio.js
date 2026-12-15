@@ -25,12 +25,12 @@ class AudioManager {
     catch { /* Keep native playback if the browser cannot route media through Web Audio. */ }
   }
   unlock() { this.unlocked = true; try { this.context ??= new AudioContext(); if (!this.sfxBus) { this.sfxBus = this.context.createGain(); this.sfxBus.connect(this.context.destination); } if (!this.musicBus) { this.musicBus = this.context.createGain(); this.musicBus.connect(this.context.destination); } for (const track of this.tracks.values()) this.routeMusic(track); this.context.resume().catch(() => {}); this.sync(); } catch {} }
-  sync() { const s = GameState.settings, track = this.tracks.get('bgm'); if (this.sfxBus) this.sfxBus.gain.setValueAtTime(s.sfx ? (s.sfxVolume ?? .65) * SFX_GAIN : 0, this.context.currentTime); if (this.musicBus) this.musicBus.gain.setValueAtTime(s.bgm ? (s.bgmVolume ?? .60) : 0, this.context.currentTime); if (!s.sfx || s.sfxVolume === 0) this.stopDialogue(); if (track) { if (!this.musicSources.has(track)) track.volume = s.bgmVolume ?? .60; if (s.bgm && this.unlocked) track.play().catch(() => {}); else track.pause(); } }
-  sfx(kind = 'click') { if (!GameState.settings.sfx || GameState.settings.sfxVolume === 0 || !this.sfxBus) return; const t = this.context.currentTime, osc = this.context.createOscillator(), gain = this.context.createGain(); osc.type = 'sine'; osc.frequency.value = kind === 'heart' ? 880 : kind === 'hover' ? 620 : 440; gain.gain.setValueAtTime(kind === 'hover' ? .018 : .035, t); gain.gain.exponentialRampToValueAtTime(.001, t + .07); osc.connect(gain); gain.connect(this.sfxBus); osc.onended = () => { osc.disconnect(); gain.disconnect(); }; osc.start(t); osc.stop(t + .08); }
+  sync() { const s = GameState.settings, track = this.tracks.get('bgm'); if (this.sfxBus) this.sfxBus.gain.setValueAtTime(s.sfx ? (s.sfxVolume ?? .65) * SFX_GAIN : 0, this.context.currentTime); if (this.musicBus) this.musicBus.gain.setValueAtTime(s.bgm ? (s.bgmVolume ?? .60) : 0, this.context.currentTime); if (s.dialogue === false || s.dialogueVolume === 0) this.stopDialogue(); if (track) { if (!this.musicSources.has(track)) track.volume = s.bgmVolume ?? .60; if (s.bgm && this.unlocked) track.play().catch(() => {}); else track.pause(); } }
+  sfx(kind = 'click') { if (!GameState.settings.sfx || GameState.settings.sfxVolume === 0 || !this.sfxBus) return; const t = this.context.currentTime, osc = this.context.createOscillator(), gain = this.context.createGain(); osc.type = 'sine'; osc.frequency.value = kind === 'money' ? 1320 : kind === 'heart' ? 880 : kind === 'hover' ? 620 : 440; gain.gain.setValueAtTime(kind === 'hover' ? .018 : .035, t); gain.gain.exponentialRampToValueAtTime(.001, t + .07); osc.connect(gain); gain.connect(this.sfxBus); osc.onended = () => { osc.disconnect(); gain.disconnect(); }; osc.start(t); osc.stop(t + .08); }
   // Short vowel-like syllables follow the typewriter, without network or voice files.
   talk(character, speaker = 'narrator') {
     const ctx = this.context;
-    if (!GameState.settings.sfx || GameState.settings.sfxVolume === 0 || !ctx || !this.sfxBus || ctx.state !== 'running' || !/[\p{L}\p{N}]/u.test(character)) return;
+    if (GameState.settings.dialogue === false || GameState.settings.dialogueVolume === 0 || !ctx || !this.sfxBus || ctx.state !== 'running' || !/[\p{L}\p{N}]/u.test(character)) return;
     const t = ctx.currentTime;
     if (t < this.nextSyllableAt) return;
     this.nextSyllableAt = t + .06;
@@ -42,9 +42,9 @@ class AudioManager {
     osc.frequency.exponentialRampToValueAtTime(pitch * .88, t + .075);
     vowel.type = 'bandpass'; vowel.frequency.value = [800, 550, 300, 500, 350][code % 5]; vowel.Q.value = 2.4;
     gain.gain.setValueAtTime(.0001, t);
-    gain.gain.exponentialRampToValueAtTime(.045, t + .008);
+    gain.gain.exponentialRampToValueAtTime(.045 * (GameState.settings.dialogueVolume ?? .60), t + .008);
     gain.gain.exponentialRampToValueAtTime(.0001, t + .075);
-    osc.connect(vowel); vowel.connect(gain); gain.connect(this.sfxBus);
+    osc.connect(vowel); vowel.connect(gain); gain.connect(ctx.destination);
     const voice = { osc, vowel, gain }; this.dialogueVoices.add(voice);
     osc.onended = () => { osc.disconnect(); vowel.disconnect(); gain.disconnect(); this.dialogueVoices.delete(voice); };
     osc.start(t); osc.stop(t + .08);

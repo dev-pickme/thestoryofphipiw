@@ -1,11 +1,38 @@
 import { BALANCE } from '../../config/balance.js';
-import { GameState } from '../../core/GameState.js';
+import { GameState, update } from '../../core/GameState.js';
 import { manifest, images } from '../../assets/manifest.js';
 import { el, img } from '../../ui/dom.js';
 import { audio } from '../../core/Audio.js';
 import { createRun, step, jump, releaseJump, won } from './simulation.js';
+import { Button } from '../../ui/Button.js';
+import { save } from '../../core/Save.js';
 export function startRunner(root, manager, onFinish, options = {}) {
  const run = createRun((GameState.seed + (GameState.flags.runPrologue ? 0 : GameState.currentMonth)) >>> 0, { gaps: !GameState.flags.runPrologue, month: GameState.currentMonth, totalMonths: GameState.totalMonths, ...options });
+ const retryKey = 'retries:' + (GameState.flags.runPrologue ? 'prologue' : GameState.currentMonth);
+ const energy = el('div', 'run-energy');
+ const cells = Array.from({length:3}, () => img(manifest.energy_full));
+ energy.append(...cells); root.append(energy);
+ let retryCleanup;
+ function exhausted() {
+  GameState.flags['exhausted:' + (GameState.flags.runPrologue ? 'prologue' : GameState.currentMonth)] = true;
+  save();
+  const overlay = el('div', 'energy-overlay'), panel = el('section', 'energy-panel');
+  panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Energi habis');
+  const retries = GameState.flags[retryKey] || 0, cost = (retries + 1) * 5000;
+  panel.append(el('h1', '', 'Energi Habis'), el('p', '', 'Istirahat dulu, yuk! Hati terkumpul: ' + run.heartsCollected));
+  if (retries < 3) {
+   const retry = Button('Lari Ulang −' + cost.toLocaleString('id-ID'), () => {
+    if (GameState.money < cost) return;
+    GameState.flags[retryKey] = retries + 1; update({money: GameState.money - cost}); save();
+    controller.abort(); root.replaceChildren(); retryCleanup = startRunner(root, manager, onFinish, options);
+   });
+   retry.disabled = GameState.money < cost;
+   panel.append(retry);
+   if (retry.disabled) panel.append(el('p', '', 'Uang belum cukup untuk lari ulang.'));
+  }
+  panel.append(Button(retries >= 3 ? 'Lanjutkan permainan' : 'Selesaikan Lari', () => { overlay.remove(); onFinish(run.heartsCollected, false, false); }));
+  overlay.append(panel); root.append(overlay); panel.querySelector('button:not(:disabled)').focus();
+ }
  const canvas = el('canvas', 'run-canvas'); canvas.width = 1920; canvas.height = 1080; canvas.setAttribute('aria-label', 'Lintasan lari. Space atau ketuk untuk melompat.');
  const ctx = canvas.getContext('2d', { alpha: false }); ctx.imageSmoothingEnabled = false;
  const gender = GameState.character, other = gender === 'male' ? 'female' : 'male';
@@ -19,7 +46,7 @@ export function startRunner(root, manager, onFinish, options = {}) {
  counter.append(el('span', '', 'Kumpulkan'), img(manifest.loveIcon), countText);
  root.append(canvas, ...birdSprites.map(entry => entry.sprite), opponent, player, tracks, img(manifest.raceFlag, 'race-flag'), counter, instructions);
  const controller = new AbortController(), signal = controller.signal;
- const down = () => { if (countdownLeft <= 0 && !manager.paused && !manager.transitioning) { audio.unlock(); if (jump(run)) audio.sfx(); } };
+ const down = () => { if (!run.done && countdownLeft <= 0 && !manager.paused && !manager.transitioning) { audio.unlock(); if (jump(run)) audio.sfx(); } };
  canvas.addEventListener('pointerdown', e => { e.preventDefault(); canvas.setPointerCapture(e.pointerId); down(); }, { signal });
  canvas.addEventListener('pointerup', () => releaseJump(run), { signal });
  canvas.addEventListener('pointercancel', () => releaseJump(run), { signal });
@@ -74,9 +101,12 @@ export function startRunner(root, manager, onFinish, options = {}) {
   const pp = run.x / BALANCE.RUN.length, op = run.opponentX / BALANCE.RUN.length;
   pFill.style.width = pp * 100 + '%'; oFill.style.width = op * 100 + '%'; pIcon.style.left = pp * 1668 + 'px'; oIcon.style.left = op * 1668 + 'px';
   if (oldHearts !== run.heartsCollected) { if (oldHearts >= 0) audio.sfx('heart'); oldHearts = run.heartsCollected; countText.textContent = oldHearts + '/' + run.hearts.length; }
+  cells.forEach((cell, i) => { cell.src = manifest[i < run.energy ? 'energy_full' : 'energy_empty']; });
+  energy.setAttribute('aria-label', 'Energi ' + run.energy + ' dari 3');
+  if (run.exhausted) { stopped = true; exhausted(); return; }
   if (run.done) { stopped = true; onFinish(run.heartsCollected, won(run), run.fallen); } else raf = requestAnimationFrame(frame);
  }
  raf = requestAnimationFrame(frame);
- return () => { stopped = true; cancelAnimationFrame(raf); controller.abort(); };
+ return () => { stopped = true; cancelAnimationFrame(raf); controller.abort(); retryCleanup?.(); };
 }
 

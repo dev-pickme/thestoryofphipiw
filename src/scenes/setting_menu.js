@@ -21,11 +21,11 @@ export function installGlobal(manager) {
   panel.dataset.figmaNode = '34:451'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'Pengaturan');
   const header = el('header', 'settings-header'); header.append(el('h1', '', 'Pengaturan'), el('div', 'settings-rule'));
   const controls = el('div', 'settings-controls');
-  for (const [key, label] of [['bgm', 'Musik'], ['sfx', 'Efek Suara']]) {
+  for (const [key, label] of [['bgm', 'Musik'], ['sfx', 'Efek Suara'], ['dialogue', 'Dialog']]) {
    controls.append(Switch(label, GameState.settings[key], checked => { GameState.settings[key] = checked; wrap.hidden = !checked; apply(); }));
    const range = el('input', 'volume-slider'), wrap = el('div', 'volume-row'), level = el('span', 'volume-value');
    range.type = 'range'; range.min = '0'; range.max = '100'; range.step = '1'; range.value = Math.round(GameState.settings[key + 'Volume'] * 100);
-   range.setAttribute('aria-label', 'Volume ' + (key === 'bgm' ? 'BGM' : 'SFX'));
+   range.setAttribute('aria-label', 'Volume ' + (key === 'bgm' ? 'BGM' : key === 'sfx' ? 'SFX' : 'Dialog'));
    const render = () => { range.style.setProperty('--volume', range.value + '%'); range.setAttribute('aria-valuetext', range.value + '%'); level.textContent = range.value + ' %'; };
    render(); range.addEventListener('input', () => { GameState.settings[key + 'Volume'] = Number(range.value) / 100; render(); apply(); });
    range.addEventListener('change', () => { if (key === 'sfx') audio.sfx(); });
