@@ -265,3 +265,25 @@
   color: #302e29;
   white-space: nowrap;
 }
+
+/* story_cafe_other_action (Figma 95:924) */
+.cafe-action-row {
+  flex-wrap: nowrap;
+}
+
+.cafe-action-card {
+  flex: 1 0 0;
+  min-width: 0;
+  min-height: auto;
+  background: #8dd9e8;
+}
+
+.cafe-action-card:disabled {
+  background: var(--disabled);
+}
+
+.cafe-action-card .activity-top {
+  width: 100%;
+  gap: 12px;
+  flex-wrap: nowrap;
+}

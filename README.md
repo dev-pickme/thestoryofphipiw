@@ -144,3 +144,9 @@ Pemilih durasi mengaktifkan 1/6/12 bulan. Pemilih kegiatan Sabtu menampilkan **M
 - Memperbaiki tata letak deskripsi kegiatan pada `meracik_choice` dengan `white-space: normal` dan wrapping teks agar detail kegiatan tidak keluar dari frame kartu, serta merapikan wording deskripsi pilihan minuman.
 - Mengganti gambar kopi pada layar `buy_fore_finish` (*Selamat Menikmati*) menjadi `public/assets/gameplay/meracik/fore_result.png`.
 - Melonggarkan jarak antar rintangan (burung, lubang, dan pagar) pada storyline `minigame_running` di `src/minigames/run/obstacles.js` agar tidak terlalu rapat.
+
+## Revisi 2.5.b
+
+- Versi game diperbarui menjadi `2.5.b` dan paket menjadi `2.5.2`, diperbarui di lokal lalu di-push ke branch `dev` GitHub.
+- Alur setelah dialog `storyline_buy_fore` di kafe kini diarahkan ke `story_cafe_other_action` (acuan Figma `95:924`) berlatar `caffee.png` untuk memilih kegiatan tambahan (**Nongkrong**, **Nonton**, atau **Pulang**).
+- Setelah memilih kegiatan tambahan, alur melanjutkan flow storyline standar (`nongkrong_loading`/`nonton_loading` → `story_stasiun` → `loading_work`/`ending`, atau `pulang_loading` → `loading_work`/`ending`).
