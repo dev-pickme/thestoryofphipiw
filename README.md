@@ -154,4 +154,4 @@ Pemilih durasi mengaktifkan 1/6/12 bulan. Pemilih kegiatan Sabtu menampilkan **M
 ## Revisi 2.5.c
 
 - Versi game diperbarui menjadi `2.5.c` dan paket menjadi `2.5.3`, diperbarui di lokal lalu di-push ke branch `dev` GitHub.
-- Mengubah wording pada scene `meracik_choice`: **Matcha** menjadi **Racik Matcha**, **Kopi** menjadi **Seduh Kopi** dengan detail *Grinding kopimu biar makin kalcer*, dan **FORE** menjadi **Beli Minuman**.
+- Mengubah wording pada scene `meracik_choice` sesuai Figma `86:2917`: **Racik Matcha** (*Buat matcha dengan resep terbaikmu*), **Racik Kopi** (*Grinding kopimu biar makin kalcer*), dan **Beli Minuman** (*Beli aja deh, ga mau ribet*).
