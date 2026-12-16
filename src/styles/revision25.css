@@ -287,3 +287,39 @@
   gap: 12px;
   flex-wrap: nowrap;
 }
+
+/* Switch style (Figma 99:1075) */
+.switch-row .switch-input {
+  width: 50px;
+  height: 32px;
+}
+
+.switch-row .switch-track {
+  width: 50px;
+  height: 32px;
+  padding: 2px 3px;
+  border: 2px solid #302e29;
+  border-radius: 0;
+  background: #302e29;
+  display: flex;
+  align-items: center;
+}
+
+.switch-row .switch-track:after {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 0;
+  background: #ffffff;
+  transform: translateX(0);
+}
+
+.switch-row .switch-input:checked + .switch-track {
+  border: 3px solid #302e29;
+  background: #e7ffe6;
+}
+
+.switch-row .switch-input:checked + .switch-track:after {
+  background: #2c692b;
+  transform: translateX(16px);
+}
