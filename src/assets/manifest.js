@@ -11,6 +11,8 @@ export const manifest = {
   bird: asset('level/minigame/run/bird.gif'),
   ...Object.fromEntries(['prologue_first', 'room_split', 'gbk', 'stasiun', 'stasiun_night', 'caffee', 'cafe', 'cafe0_gbk1', 'cafe1_gbk1', 'cafe0_cs0_gbk1', 'cafe0_cs1_gbk1'].map(k => [k, asset('level/prologue_storyline/' + k + '.png')])),
   ...Object.fromEntries(['flags', 'matcha', 'sate'].map(k => [k, asset('gameplay/' + k + '.png')])),
+  ...Object.fromEntries(['fore_true', 'fore_false', 'kopi_true', 'kopi_false', 'matcha_true', 'matcha_false'].map(k => [k, asset('gameplay/meracik/' + k + '.png')])),
+  ...Object.fromEntries(['cs_light', 'cs_dark', 'cs_darker'].map(k => [k, asset('level/minigame/meracik/' + k + '.png')])),
   ...Object.fromEntries(['sky_run', 'cloud_run', 'gbk_run'].map(k => [k, asset('level/minigame/run/' + k + '.png')])),
   ...Object.fromEntries(['cinta_item', 'finish', 'platform_base', 'rintangan_pagar_kecil', 'rintangan_pagar_besar', 'start'].map(k => [k, asset('level/minigame/run/platform/' + k + '.png')])),
   ...Object.fromEntries(['nongkrong', 'nonton', 'pulang'].map(k => [k, asset('character/together/' + k + '.png')]))
@@ -30,7 +32,7 @@ export async function preload(onProgress) {
     while (index < entries.length) {
       const [key, url] = entries[index++], img = new Image();
       // Preload the active Saturday background; unused variants load only if selected later.
-      if (key.startsWith('cafe') && key !== 'cafe0_cs0_gbk1') { onProgress(++loaded / entries.length); continue; }
+      if (key.startsWith('cafe') && key !== 'cafe0_cs1_gbk1') { onProgress(++loaded / entries.length); continue; }
       await new Promise(resolve => { img.onload = resolve; img.onerror = () => { failed.push(key); resolve(); }; img.src = url; });
       if (img.naturalWidth) images[key] = img;
       onProgress(++loaded / entries.length);

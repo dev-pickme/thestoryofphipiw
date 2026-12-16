@@ -1,0 +1,74 @@
+[
+  [
+    { "speaker": "narrator", "text": "Kalian duduk di sudut kafe Fore sambil menikmati es kopi susu gula aren yang baru saja dipesan.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "player", "text": "Kadang cara paling gampang biar akhir pekan tenang ya langsung pesan yang pasti enak begini.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "partner", "text": "Setuju banget. Yang penting kita tetap punya waktu ngobrol berdua tanpa buru-buru.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "player", "text": "Bulan pertama sudah terasa cepat ya. Minggu depan kita harus kerja lagi sebelum ketemu lagi.", "sprite": "default", "bg": "caffee" }
+  ],
+  [
+    { "speaker": "narrator", "text": "Aroma kopi Fore menyambut kalian saat memilih meja dekat jendela kaca yang menghadap jalan.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "partner", "text": "Rasanya manisnya pas banget buat nutup minggu kedua yang penuh kerjaan.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "player", "text": "Iya, tadi sempat mikir mau racik sendiri, tapi lihat kamu sudah capek jadi mending beli aja.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "partner", "text": "Makasih ya sudah mikirin aku. Kopinya jadi terasa dua kali lebih enak.", "sprite": "default", "bg": "caffee" }
+  ],
+  [
+    { "speaker": "narrator", "text": "Sambil mengaduk es di gelas Fore, obrolan kalian mengalir tentang rencana kecil untuk beberapa minggu ke depan.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "player", "text": "Kalau lagi minum kopi bareng gini, semua capek dari Senin sampai Jumat rasanya langsung luntur.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "partner", "text": "Soalnya ditemani orang yang tepat juga kali. Jangan lupa bulan depan tetap semangat kerjanya.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "player", "text": "Siap, biar nanti bisa traktir kamu lagi tanpa mikir panjang.", "sprite": "default", "bg": "caffee" }
+  ],
+  [
+    { "speaker": "narrator", "text": "Di bulan keempat ini, suasana kafe terasa lebih hangat dengan gelas Fore di atas meja kayu.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "partner", "text": "Aku perhatiin kamu makin hafal menu favoritku di sini ya.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "player", "text": "Harus dong, masa sudah jalan empat bulan masih salah tebak pesanan.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "partner", "text": "Lucu deh. Ayo habiskan dulu sebelum es batunya mencair semua.", "sprite": "default", "bg": "caffee" }
+  ],
+  [
+    { "speaker": "narrator", "text": "Kalian kembali mampir untuk membeli Fore, kali ini sambil menertawakan kejadian lucu selama bekerja.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "player", "text": "Minggu ini bener-bener butuh asupan kafein. Untung ada kamu yang mau diajak ngopi bareng.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "partner", "text": "Aku juga selalu nungguin Sabtu datang kok. Rasanya tempat ini sudah jadi spot favorit kita.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "player", "text": "Nanti kalau ada waktu lebih santai, kita coba racik minuman sendiri juga yuk.", "sprite": "default", "bg": "caffee" }
+  ],
+  [
+    { "speaker": "narrator", "text": "Setengah tahun berlalu begitu cepat. Dua gelas Fore menemani sore kalian di kafe yang tenang.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "partner", "text": "Enggak kerasa ya sudah masuk bulan keenam kita sering ketemu tiap akhir pekan.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "player", "text": "Iya, dan setiap kali duduk bareng kamu begini rasanya selalu bikin betah.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "partner", "text": "Semoga bulan-bulan berikutnya kita masih terus bisa ngopi santai seperti ini.", "sprite": "default", "bg": "caffee" }
+  ],
+  [
+    { "speaker": "narrator", "text": "Di bulan ketujuh, kalian menikmati kopi Fore sambil melihat lalu lalang orang dari balik kaca kafe.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "player", "text": "Kadang hal sederhana kayak beli kopi bareng gini justru yang paling bikin kangen.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "partner", "text": "Benar, enggak perlu acara mewah asal ada waktu buat saling cerita.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "player", "text": "Kalau gitu kita nikmati sore ini pelan-pelan sebelum balik ke rutinitas lagi.", "sprite": "default", "bg": "caffee" }
+  ],
+  [
+    { "speaker": "narrator", "text": "Cahaya sore menembus jendela kafe saat kalian mengangkat gelas Fore dan bersulang kecil.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "partner", "text": "Bulan kedelapan ini kerjaan lagi padat banget, tapi kopi ini bikin mood langsung naik.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "player", "text": "Kalau lagi padat gitu jangan lupa istirahat ya. Aku siap kapan aja nemenin ngopi.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "partner", "text": "Denger itu aja udah bikin tenang. Makasih selalu ada ya.", "sprite": "default", "bg": "caffee" }
+  ],
+  [
+    { "speaker": "narrator", "text": "Sudah bulan kesembilan, dan memesan Fore bersama terasa seperti tradisi kecil yang selalu dinanti.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "player", "text": "Menurut kamu dari semua Sabtu kita, momen mana yang paling berkesan?", "sprite": "default", "bg": "caffee" },
+    { "speaker": "partner", "text": "Semuanya berkesan, apalagi pas kita duduk santai ngobrol tanpa lihat jam seperti sekarang.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "player", "text": "Kalau begitu jamnya kita simpan aja dulu di tas sampai kopi ini habis.", "sprite": "default", "bg": "caffee" }
+  ],
+  [
+    { "speaker": "narrator", "text": "Di bulan kesepuluh, kalian kembali menikmati rasa kopi Fore yang sudah akrab di lidah.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "partner", "text": "Kayaknya kita sudah cocok banget ya, bahkan selera kopi aja hampir enggak pernah beda.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "player", "text": "Bukan cuma soal kopi, dari cara kita ngobrol juga rasanya makin nyambung terus.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "partner", "text": "Hehe, jadi makin semangat nyambut minggu-minggu berikutnya.", "sprite": "default", "bg": "caffee" }
+  ],
+  [
+    { "speaker": "narrator", "text": "Memasuki bulan kesebelas, dua gelas Fore kembali hadir di meja menemani obrolan hangat kalian.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "player", "text": "Sebentar lagi satu tahun penuh lho. Aku bersyukur banget bisa lewatin banyak hal bareng kamu.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "partner", "text": "Aku juga. Dari lari pagi sampai ngopi santai begini, semuanya terasa berarti.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "player", "text": "Ayo selesaikan bulan ini dengan baik biar akhir tahun nanti makin berkesan.", "sprite": "default", "bg": "caffee" }
+  ],
+  [
+    { "speaker": "narrator", "text": "Di bulan kedua belas, kalian merayakan perjalanan panjang selama setahun dengan segelas Fore di tangan.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "partner", "text": "Akhirnya sampai juga di bulan terakhir. Rasanya baru kemarin kita pertama kali ketemu.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "player", "text": "Tapi lihat sekarang, kita sudah punya begitu banyak cerita dari setiap akhir pekan.", "sprite": "default", "bg": "caffee" },
+    { "speaker": "partner", "text": "Terima kasih sudah menemani sampai sejauh ini. Ayo nikmati kopi terakhir bulan ini bersama.", "sprite": "default", "bg": "caffee" }
+  ]
+]

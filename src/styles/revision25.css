@@ -1,0 +1,262 @@
+/* Revisi 2.5: mobile setting_menu sizing, active Meracik Minuman card, and Figma 1:1 meracik_choice, buy_fore_finish, and insufficient-money notice. */
+.settings-rule,
+.volume-row { width: 100%; }
+
+@media (pointer: coarse) {
+  .settings-menu {
+    width: min(860px, calc(100% - 64px));
+    max-height: calc(100% - 48px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 24px;
+    gap: 20px;
+  }
+  .settings-header h1 { font-size: 48px; }
+  .settings-controls { gap: 12px; }
+  .settings-controls .switch-row { font-size: 32px; }
+  .volume-row { padding: 6px 0; }
+  .settings-actions { gap: 16px; }
+  .settings-actions .button { min-height: 54px; padding: 10px 20px; font-size: 24px; }
+}
+
+.activity-card.activity-mix { background: #8dd9e8; }
+
+/* meracik_choice (Figma 86:2917) & buy_fore_finish (Figma 86:2980) */
+.meracik-overlay {
+  position: absolute;
+  inset: 0;
+  background: #1b1e3080;
+  pointer-events: none;
+}
+
+.meracik-panel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 1200px;
+  background: #f2e8cf;
+  border: 3px solid #302e29;
+  box-shadow: 2px 4px 0 #302e29;
+  padding: 52px 32px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  align-items: center;
+}
+
+.meracik-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  color: #302e29;
+}
+
+.meracik-header h1 {
+  font-size: 64px;
+  line-height: normal;
+  font-weight: 400;
+}
+
+.meracik-header p {
+  font-size: 24px;
+  line-height: normal;
+}
+
+.meracik-row {
+  display: flex;
+  gap: 24px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.meracik-card {
+  flex: 1 0 0;
+  min-width: 0;
+  background: #8e8e8e;
+  border: 3px solid #302e29;
+  box-shadow: 2px 4px 0 #302e29;
+  padding: 12px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  text-align: left;
+  color: #302e29;
+}
+
+.meracik-card.is-active {
+  background: #8dd9e8;
+  cursor: pointer;
+}
+
+.meracik-card:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.meracik-card-icon {
+  width: 74px;
+  height: 74px;
+  flex-shrink: 0;
+  object-fit: cover;
+}
+
+.meracik-card-body {
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.meracik-card-header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.meracik-card-header strong {
+  font-size: 40px;
+  line-height: normal;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.meracik-rewards {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.meracik-badge {
+  background: #ffffff;
+  border: 1px solid #302e29;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 0 4px;
+  font-size: 24px;
+  line-height: normal;
+  white-space: nowrap;
+  color: #302e29;
+}
+
+.meracik-badge img {
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+}
+
+.meracik-card-desc {
+  font-size: 24px;
+  line-height: normal;
+  color: #302e29;
+  width: 100%;
+}
+
+.meracik-back-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.meracik-back-button {
+  background: #e88d8d;
+  border: 3px solid #302e29;
+  box-shadow: 2px 4px 0 #302e29;
+  padding: 12px;
+  font-size: 24px;
+  line-height: normal;
+  color: #302e29;
+  white-space: nowrap;
+}
+
+/* Insufficient money notification (Figma 88:1060) */
+.meracik-notif {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 342px);
+  transform: translate(-50%, -50%);
+  background: #ffad00;
+  border: 3px solid #302e29;
+  box-shadow: 2px 4px 0 #302e29;
+  padding: 12px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  text-align: center;
+  color: #302e29;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.meracik-notif-title {
+  font-size: 36px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.meracik-notif-subtitle {
+  font-size: 24px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+/* buy_fore_finish (Figma 86:2980) */
+.fore-finish-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.fore-finish-coffee {
+  width: 300px;
+  height: 300px;
+  object-fit: cover;
+}
+
+.fore-finish-rewards {
+  display: flex;
+  gap: 5.839px;
+  align-items: center;
+}
+
+.fore-finish-badge {
+  background: #ffffff;
+  border: 1.46px solid #302e29;
+  display: flex;
+  gap: 5.839px;
+  align-items: center;
+  padding: 0 5.839px;
+  font-size: 35.036px;
+  line-height: normal;
+  white-space: nowrap;
+  color: #302e29;
+}
+
+.fore-finish-badge img {
+  width: 35.036px;
+  height: 35.036px;
+  object-fit: cover;
+}
+
+.fore-finish-button {
+  background: #ffad00;
+  border: 3px solid #302e29;
+  box-shadow: 3px 4px 0 #302e29;
+  padding: 12px;
+  font-size: 32px;
+  line-height: normal;
+  color: #302e29;
+  white-space: nowrap;
+}

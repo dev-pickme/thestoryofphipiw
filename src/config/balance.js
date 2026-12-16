@@ -3,6 +3,7 @@ export const BALANCE = {
   NONGKRONG: { cost: 10000, love: 1, loadingSec: 3 },
   NONTON: { cost: 50000, love: 7, loadingSec: 4 },
   PULANG: { cost: 0, love: 0, loadingSec: 2 },
+  FORE: { cost: 10000, love: 25 },
   WORK_LOADING_SEC: 3,
   ENDING_THRESHOLD: { happy: 0.85, gebetan: 0.50, teman: 0.30 },
   RUN_LOVE: { perHeart: 1, winBonus: 5, loseBonus: 2 },

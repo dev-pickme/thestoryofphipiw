@@ -4,6 +4,7 @@ import './styles/revision12.css';
 import './styles/revision17.css';
 import './styles/revision18.css';
 import './styles/revision23.css';
+import './styles/revision25.css';
 // Keep gestures and keyboard shortcuts from zooming the game surface.
 document.addEventListener('wheel', event => { if (event.ctrlKey || event.metaKey) event.preventDefault(); }, { passive: false });
 document.addEventListener('keydown', event => { if ((event.ctrlKey || event.metaKey) && ['+', '=', '-', '0'].includes(event.key)) event.preventDefault(); });
@@ -30,6 +31,9 @@ import loading_work from './scenes/loading_work.js';
 import gajian from './scenes/gajian.js';
 import story_room from './scenes/story_room.js';
 import minigame_selector from './scenes/minigame_selector.js';
+import meracik_choice from './scenes/meracik_choice.js';
+import buy_fore_finish from './scenes/buy_fore_finish.js';
+import storyline_buy_fore from './scenes/storyline_buy_fore.js';
 import minigame_running from './scenes/minigame_running.js';
 import minigame_run from './scenes/minigame_run.js';
 import loading_run from './scenes/loading_run.js';
@@ -42,7 +46,7 @@ import ending from './scenes/ending.js';
 import story_stasiun from './scenes/story_stasiun.js';
 import story_injury from './scenes/story_injury.js';
 import run_result from './minigames/run/resultScreen.js';
-const scenes = { start, select_character, select_month, main_menu, prologue_start, prologue_room, prologue_gbk_first_meet, prologue_gbk_after_minigame, prologue_caffee, prologue_stasiun, loading_work, loading_run, gajian, story_room, minigame_selector, minigame_running, minigame_run, story_gbk_after_run, story_other_action, nongkrong_loading, nonton_loading, pulang_loading, ending, run_result, story_stasiun, story_injury };
+const scenes = { start, select_character, select_month, main_menu, prologue_start, prologue_room, prologue_gbk_first_meet, prologue_gbk_after_minigame, prologue_caffee, prologue_stasiun, loading_work, loading_run, gajian, story_room, minigame_selector, meracik_choice, buy_fore_finish, storyline_buy_fore, minigame_running, minigame_run, story_gbk_after_run, story_other_action, nongkrong_loading, nonton_loading, pulang_loading, ending, run_result, story_stasiun, story_injury };
 const stage = document.querySelector('#game'), root = document.querySelector('#scene');
 function resize() { const portrait = matchMedia('(orientation: portrait)').matches, scale = portrait ? innerWidth / 1920 : Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'scale(' + scale + ')'; stage.style.setProperty('--copyright-size', Math.max(18, 10 / scale) + 'px'); document.body.classList.toggle('mobile-portrait', portrait); }
 addEventListener('resize', resize); resize();

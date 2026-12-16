@@ -128,3 +128,12 @@ Pemilih durasi mengaktifkan 1/6/12 bulan. Pemilih kegiatan Sabtu menampilkan **M
 - Jarak lintasan storyline bertambah dengan tata letak yang menjaga pendekatan dan area pendaratan rintangan.
 - Tata letak web mobile mendukung viewport portrait yang dapat digulir dan landscape, dengan area dialog dan tombol yang lebih sesuai sentuhan.
 - Build dan tes revisi 2.4 dijalankan sebelum push.
+
+## Revisi 2.5
+
+- Versi game diperbarui menjadi 2.5 dan paket menjadi 2.5.0, dikirim ke branch `dev` GitHub.
+- Ukuran `setting_menu` pada web mobile (`pointer: coarse`) diperkecil dan diberi batas tinggi dengan scroll internal agar seluruh konten pengaturan tampil tanpa terpotong.
+- Latar `minigame_selector` diubah menjadi `cafe0_cs1_gbk1` dan tombol **Meracik Minuman** diaktifkan untuk menuju langsung ke halaman `meracik_choice`.
+- Halaman `meracik_choice` dibangun sesuai acuan Figma (`86:2917`) menggunakan latar `public/assets/level/minigame/meracik/cs_light.png` dan ikon elemen `public/assets/gameplay/meracik/` (`matcha_false.png`, `kopi_false.png`, `fore_true.png`), dengan opsi **FORE** (-10K uang, +25 cinta) aktif serta **Matcha** dan **Kopi** masih nonaktif.
+- Jika uang kurang dari Rp10.000 saat memilih **FORE**, notifikasi *"Yaaaah uang kamu ga cukup"* tampil sesuai acuan Figma (`88:994`).
+- Halaman `buy_fore_finish` dibangun sesuai acuan Figma (`86:2980`) dan mengarahkan ke `storyline_buy_fore` sesuai acuan Figma (`86:3007`) dengan 12 variasi dialog bulanan sebelum melanjutkan ke `loading_work` (atau `ending` pada bulan terakhir).

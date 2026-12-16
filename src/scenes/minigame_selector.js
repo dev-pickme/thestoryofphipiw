@@ -7,7 +7,7 @@ import { manifest } from '../assets/manifest.js';
 const activities = [
  { id: 'eat', title: 'Makan Bersama', comingSoon: true, icon: 'sate', description: 'Klik makanan disaat yang tepat' },
  { id: 'run', title: 'Lari Bersama', comingSoon: false, icon: 'flags', description: 'Kumpulkan cinta dan hindari rintangan' },
- { id: 'mix', title: 'Meracik Minuman', comingSoon: true, icon: 'matcha', description: 'Bikin minuman kesukaan kamu' }
+ { id: 'mix', title: 'Meracik Minuman', comingSoon: false, icon: 'matcha', description: 'Bikin minuman kesukaan kamu' }
 ];
 function selectorBackground() {
  const eat = activities.find(item => item.id === 'eat');
@@ -33,7 +33,8 @@ export default scene((m, root) => {
  const runAction = () => { if (canRun()) { GameState.flags.runPrologue = false; m.go('loading_run'); } };
  const run = activityCard(activities[1], runAction, recovering);
  if (recovering) run.querySelector('.activity-description').textContent = 'Sedang sakit — istirahat bulan ini. Bisa lari lagi bulan ' + (GameState.flags.injuredUntilMonth + 1) + '.';
- row.append(activityCard(activities[0]), run, activityCard(activities[2]));
+ const mixAction = () => { m.go('meracik_choice'); };
+ row.append(activityCard(activities[0]), run, activityCard(activities[2], mixAction, false));
  panel.append(row, Button('Engga dulu deh', () => m.go(advanceMonth()), 'skip-button')); root.append(panel); return withHUD(root);
 });
 
