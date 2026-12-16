@@ -86,6 +86,8 @@
   align-items: flex-start;
   text-align: left;
   color: #302e29;
+  white-space: normal;
+  min-height: 152px;
 }
 
 .meracik-card.is-active {
@@ -156,9 +158,12 @@
 
 .meracik-card-desc {
   font-size: 24px;
-  line-height: normal;
+  line-height: 1.15;
   color: #302e29;
   width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .meracik-back-wrap {

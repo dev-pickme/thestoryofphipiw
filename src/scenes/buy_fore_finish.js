@@ -18,7 +18,7 @@ export default scene((m, root) => {
   header.append(el('h1', '', 'Selamat Menikmati'), el('p', '', 'Kamu beli kopi buat dinikmati bareng'));
 
   const media = el('div', 'fore-finish-media');
-  media.append(img(manifest.fore_true, 'fore-finish-coffee'));
+  media.append(img(manifest.fore_result, 'fore-finish-coffee'));
 
   const rewards = el('div', 'fore-finish-rewards');
   rewards.append(rewardBadge('moneyIcon', '-10K'), rewardBadge('loveIcon', '+25'));

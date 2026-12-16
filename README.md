@@ -137,3 +137,10 @@ Pemilih durasi mengaktifkan 1/6/12 bulan. Pemilih kegiatan Sabtu menampilkan **M
 - Halaman `meracik_choice` dibangun sesuai acuan Figma (`86:2917`) menggunakan latar `public/assets/level/minigame/meracik/cs_light.png` dan ikon elemen `public/assets/gameplay/meracik/` (`matcha_false.png`, `kopi_false.png`, `fore_true.png`), dengan opsi **FORE** (-10K uang, +25 cinta) aktif serta **Matcha** dan **Kopi** masih nonaktif.
 - Jika uang kurang dari Rp10.000 saat memilih **FORE**, notifikasi *"Yaaaah uang kamu ga cukup"* tampil sesuai acuan Figma (`88:994`).
 - Halaman `buy_fore_finish` dibangun sesuai acuan Figma (`86:2980`) dan mengarahkan ke `storyline_buy_fore` sesuai acuan Figma (`86:3007`) dengan 12 variasi dialog bulanan sebelum melanjutkan ke `loading_work` (atau `ending` pada bulan terakhir).
+
+## Revisi 2.5.a
+
+- Versi game diperbarui menjadi `2.5.a` dan paket menjadi `2.5.1`, diperbarui di lokal lalu di-push ke branch `dev` GitHub.
+- Memperbaiki tata letak deskripsi kegiatan pada `meracik_choice` dengan `white-space: normal` dan wrapping teks agar detail kegiatan tidak keluar dari frame kartu, serta merapikan wording deskripsi pilihan minuman.
+- Mengganti gambar kopi pada layar `buy_fore_finish` (*Selamat Menikmati*) menjadi `public/assets/gameplay/meracik/fore_result.png`.
+- Melonggarkan jarak antar rintangan (burung, lubang, dan pagar) pada storyline `minigame_running` di `src/minigames/run/obstacles.js` agar tidak terlalu rapat.

@@ -4,7 +4,7 @@ export function makeLevel(seed, { gaps = true, month = 1, totalMonths = 6, extre
  const difficulty = gaps ? Math.max(1, Math.min(12, extreme ? 12 : totalMonths === 1 ? 12 : month)) : 1;
  const random = seeded(seed + difficulty * 7919), obstacles = [], hearts = [], holes = [];
  const count = BALANCE.RUN.hearts + (gaps && month > 6 ? 10 : 0);
- const sections = gaps ? 12 + Math.round(difficulty / 2) : 10, spacing = 20000 / sections;
+ const sections = gaps ? 10 + Math.floor(difficulty / 3) : 10, spacing = 20000 / sections;
  for (let i = 0; i < sections; i++) {
   const base = 300 + i * spacing, hazardX = base + spacing * .72 + random() * 30;
   const n = Math.floor((i + 1) * count / sections) - Math.floor(i * count / sections);
@@ -14,15 +14,15 @@ export function makeLevel(seed, { gaps = true, month = 1, totalMonths = 6, extre
   else { const big = gaps && difficulty >= 8 && random() < .32; obstacles.push({ x: hazardX, width: big ? 74 : 58, height: big ? 158 + random() * 18 : 117, big, hit: false, opponentHit: false, opponentAvoid: random() < .5 }); }
  }
  const birds = [];
- const birdCount = gaps ? 5 + Math.floor(difficulty / 2) : 3;
+ const birdCount = gaps ? 3 + Math.floor(difficulty / 4) : 3;
  for (let i = 0; i < birdCount; i++) {
   const ideal = 500 + (i + 1) * (BALANCE.RUN.length - 1000) / (birdCount + 1);
   for (let attempt = 0; attempt < 36; attempt++) {
    const x = Math.max(350, Math.min(BALANCE.RUN.length - 350, ideal + (random() - .5) * 760));
    const intersects = (left, right, from, to) => left < to && right > from;
-   const blockedByGround = [...obstacles, ...holes].some(h => intersects(x - 75, x + 75, h.x - 165, h.x + h.width + 165));
-   const blockedByHeart = hearts.some(h => Math.abs(h.x - x) < 150);
-   const blockedByBird = birds.some(b => Math.abs(b.x - x) < 420);
+   const blockedByGround = [...obstacles, ...holes].some(h => intersects(x - 75, x + 75, h.x - 360, h.x + h.width + 360));
+   const blockedByHeart = hearts.some(h => Math.abs(h.x - x) < 220);
+   const blockedByBird = birds.some(b => Math.abs(b.x - x) < 900);
    if (!blockedByGround && !blockedByHeart && !blockedByBird) {
     birds.push({ x, y: 75, width: 150, height: 100, hit: false, opponentHit: false, opponentAvoid: random() < .58 }); break;
    }

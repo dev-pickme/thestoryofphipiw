@@ -6,9 +6,9 @@ import { buyFore } from '../core/GameState.js';
 import { save } from '../core/Save.js';
 
 const drinks = [
-  { id: 'matcha', title: 'Matcha', icon: 'matcha_false', money: '+5K', love: '+15', description: 'Buat matcha dengan resep terbaikmu', disabled: true },
-  { id: 'kopi', title: 'Kopi', icon: 'kopi_false', money: '+5K', love: '+15', description: 'Grinding kopimu biar makin kalcer', disabled: true },
-  { id: 'fore', title: 'FORE', icon: 'fore_true', money: '-10K', love: '+25', description: 'Beli aja deh, ga mau ribet', disabled: false }
+  { id: 'matcha', title: 'Matcha', icon: 'matcha_false', money: '+5K', love: '+15', description: 'Racik matcha dengan resep terbaikmu', disabled: true },
+  { id: 'kopi', title: 'Kopi', icon: 'kopi_false', money: '+5K', love: '+15', description: 'Seduh kopi pilihan biar makin kalcer', disabled: true },
+  { id: 'fore', title: 'FORE', icon: 'fore_true', money: '-10K', love: '+25', description: 'Beli aja deh, biar praktis & ga ribet', disabled: false }
 ];
 
 function badge(iconKey, text) {
