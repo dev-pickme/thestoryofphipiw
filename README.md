@@ -160,3 +160,19 @@ Pemilih durasi mengaktifkan 1/6/12 bulan. Pemilih kegiatan Sabtu menampilkan **M
 
 - Versi game diperbarui menjadi `2.5.d` dan paket menjadi `2.5.4`, diperbarui di lokal lalu di-push ke branch `dev` GitHub.
 - Mengubah gaya komponen `Switch` pada `setting_menu` dari gaya kapsul bulat (`26:2812`) menjadi gaya kotak blok sesuai Figma `99:1075` (dan contoh layar `34:451`).
+
+## Revisi 2.6 — Racik Kopi
+
+Versi game dan paket diperbarui menjadi 2.6 / 2.6.0. Kartu Racik Kopi aktif, gratis, dengan total hadiah 25 hati. Hadiah disimpan sekali per fase per bulan; reload mengulang interaksi fase yang belum selesai tanpa menggandakan hadiah.
+
+1. **Persiapan (+5 hati):** geser tutup sachet, tarik beans keluar, lalu seret ke tray.
+2. **Menghaluskan Beans (+5 hati):** seret tray ke grinder, pasang handle, putar searah jarum jam dengan indikator progres dan GIF, lalu tahan bottom grinder untuk melepas body dan handle dari layar.
+3. **Memanaskan Air (+5 hati):** tombol ON merah menyalakan kompor. Indikator 0–100°C; matikan pada minimal 80°C. Jika mencapai 100°C, blooming menunggu 10 detik untuk stabil di 80°C.
+4. **Blooming (+5 hati):** tuangkan bubuk ke driper, gerakkan ketel merata pada sembilan area tampilan atas, tunggu filter 00:05–00:00, lalu klik driper untuk melepasnya.
+5. **Sajikan Kopi (+5 hati):** tarik slider ke atas untuk memiringkan server dan mengisi gelas. Layar hasil menyediakan tombol **Lanjut Ngopi Bareng**, dialog berbeda untuk 12 bulan, lalu kembali ke pilihan aksi kafe.
+
+Pointer mendukung mouse/touch, penanda target, animasi drag dan efek suara. Enter/Space membantu langkah drag, ArrowRight membantu grinding/blooming, dan slider mendukung keyboard. Timer berhenti ketika pengaturan terbuka, tab tersembunyi, atau perangkat portrait.
+
+Aset menggunakan `public/assets/gameplay/meracik/kopi/`. Beans dan gelas sementara dirender dengan teks/CSS karena aset beans, `glass_empty.png`, dan `glass_fill.png` belum tersedia. Referensi Figma belum dapat diakses oleh alat saat implementasi, sehingga kesamaan visual belum terverifikasi.
+
+Referensi desain: [Persiapan 72:3443](https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=72-3443), [grinder 83:1875](https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=83-1875), [putaran 83:1922](https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=83-1922), [pemanasan 72:3604](https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=72-3604) (83:1510, 83:1558), [blooming 72:3578](https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=72-3578) (83:1611, 83:1652, 72:3631, 84:2280, 84:2320, 86:2420), [penyajian 72:3665](https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=72-3665), [hasil 86:2613](https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=86-2613), [ngopi bersama 84:2231](https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=84-2231).

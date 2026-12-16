@@ -4,7 +4,7 @@ export const SAVE_KEY = 'phipiw.save.v1';
 export const SETTINGS_KEY = 'phipiw.settings.v1';
 export const ENDING_HISTORY_KEY = 'phipiw.endings.v1';
 export const ENDING_KEYS = Object.freeze(['happy', 'gebetan', 'teman', 'kenal']);
-const gameplay = /^(prologue_|minigame_running$|minigame_run$|loading_run$|run_result$|loading_work$|gajian$|story_|minigame_selector$|nongkrong_loading$|nonton_loading$|pulang_loading$)/;
+const gameplay = /^(coffee$|meracik_choice$|buy_fore_finish$|storyline_buy_fore$|prologue_|minigame_running$|minigame_run$|loading_run$|run_result$|loading_work$|gajian$|story_|minigame_selector$|nongkrong_loading$|nonton_loading$|pulang_loading$)/;
 export function validSave(s) {
   if (!s?.settings || typeof s.settings.bgm !== 'boolean' || typeof s.settings.sfx !== 'boolean') return false;
   return s && ['male', 'female'].includes(s.character) && [1, 6, 12].includes(s.totalMonths) && Number.isInteger(s.currentMonth) && s.currentMonth >= 1 && s.currentMonth <= s.totalMonths && Number.isFinite(s.love) && s.love >= 0 && Number.isFinite(s.money) && s.money >= 0 && Number.isInteger(s.seed) && s.flags && typeof s.flags === 'object' && !Array.isArray(s.flags) && gameplay.test(s.scene) && Number.isInteger(s.dialogIndex) && s.dialogIndex >= 0;

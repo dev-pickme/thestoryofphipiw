@@ -7,7 +7,7 @@ import { save } from '../core/Save.js';
 
 const drinks = [
   { id: 'matcha', title: 'Racik Matcha', icon: 'matcha_false', money: '+5K', love: '+15', description: 'Buat matcha dengan resep terbaikmu', disabled: true },
-  { id: 'kopi', title: 'Racik Kopi', icon: 'kopi_false', money: '+5K', love: '+15', description: 'Grinding kopimu biar makin kalcer', disabled: true },
+  { id: 'kopi', title: 'Racik Kopi', icon: 'kopi_true', money: 'Gratis', love: '+25', description: 'Grinding kopimu biar makin kalcer', disabled: false },
   { id: 'fore', title: 'Beli Minuman', icon: 'fore_true', money: '-10K', love: '+25', description: 'Beli aja biar praktis & ga ribet', disabled: false }
 ];
 
@@ -47,6 +47,7 @@ export default scene((m, root) => {
   const row = el('div', 'meracik-row');
   for (const drink of drinks) {
     const action = drink.disabled ? null : () => {
+      if (drink.id === 'kopi') { m.go('coffee'); return; }
       if (buyFore()) {
         save();
         m.go('buy_fore_finish');
