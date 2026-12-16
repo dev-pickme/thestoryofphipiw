@@ -150,3 +150,8 @@ Pemilih durasi mengaktifkan 1/6/12 bulan. Pemilih kegiatan Sabtu menampilkan **M
 - Versi game diperbarui menjadi `2.5.b` dan paket menjadi `2.5.2`, diperbarui di lokal lalu di-push ke branch `dev` GitHub.
 - Alur setelah dialog `storyline_buy_fore` di kafe kini diarahkan ke `story_cafe_other_action` (acuan Figma `95:924`) berlatar `caffee.png` untuk memilih kegiatan tambahan (**Nongkrong**, **Nonton**, atau **Pulang**).
 - Setelah memilih kegiatan tambahan, alur melanjutkan flow storyline standar (`nongkrong_loading`/`nonton_loading` → `story_stasiun` → `loading_work`/`ending`, atau `pulang_loading` → `loading_work`/`ending`).
+
+## Revisi 2.5.c
+
+- Versi game diperbarui menjadi `2.5.c` dan paket menjadi `2.5.3`, diperbarui di lokal lalu di-push ke branch `dev` GitHub.
+- Mengubah wording pada scene `meracik_choice`: **Matcha** menjadi **Racik Matcha**, **Kopi** menjadi **Seduh Kopi** dengan detail *Grinding kopimu biar makin kalcer*, dan **FORE** menjadi **Beli Minuman**.
