@@ -42,7 +42,7 @@ class AudioManager {
     osc.frequency.exponentialRampToValueAtTime(pitch * .88, t + .075);
     vowel.type = 'bandpass'; vowel.frequency.value = [800, 550, 300, 500, 350][code % 5]; vowel.Q.value = 2.4;
     gain.gain.setValueAtTime(.0001, t);
-    gain.gain.exponentialRampToValueAtTime(14 * (GameState.settings.dialogueVolume ?? .50), t + .008);
+    gain.gain.exponentialRampToValueAtTime(2.8 * (GameState.settings.dialogueVolume ?? .50), t + .008);
     gain.gain.exponentialRampToValueAtTime(.0001, t + .075);
     osc.connect(vowel); vowel.connect(gain); gain.connect(ctx.destination);
     const voice = { osc, vowel, gain }; this.dialogueVoices.add(voice);
