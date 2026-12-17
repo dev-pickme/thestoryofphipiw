@@ -15,9 +15,9 @@ export default scene((m, root) => {
  root.append(Menu(
   Button(saved ? 'Lanjutkan' : 'Mulai', () => { if (saved) { update(saved); m.go(saved.scene, { resume: true }); } else begin(); }),
   Button('Ulangi Permainan', begin, '', !saved),
-  Button('Minigame Meracik', playCoffeeOnly),
   Button('Ganti Karakter', () => m.go('select_character')),
-  Button('Pengaturan', () => m.openSettings())
+  Button('Pengaturan', () => m.openSettings()),
+  Button('Minigame Meracik', playCoffeeOnly)
  ));
  if (earnedEndings.size) {
   const panel = el('section', 'ending-history'); panel.setAttribute('aria-label', 'Ending yang pernah didapat');
