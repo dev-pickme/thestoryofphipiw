@@ -28,7 +28,63 @@ class AudioManager {
   sync() { const s = GameState.settings, track = this.tracks.get('bgm'); if (this.sfxBus) this.sfxBus.gain.setValueAtTime(s.sfx ? (s.sfxVolume ?? .50) * SFX_GAIN : 0, this.context.currentTime); if (this.musicBus) this.musicBus.gain.setValueAtTime(s.bgm ? (s.bgmVolume ?? .50) * .4 : 0, this.context.currentTime); if (s.dialogue === false || s.dialogueVolume === 0) this.stopDialogue(); if (track) { if (!this.musicSources.has(track)) track.volume = (s.bgmVolume ?? .50) * .4; if (s.bgm && this.unlocked) track.play().catch(() => {}); else track.pause(); } }
   sfx(kind = 'click') {
     if (!GameState.settings.sfx || GameState.settings.sfxVolume === 0 || !this.sfxBus) return;
-    const t = this.context.currentTime, osc = this.context.createOscillator(), gain = this.context.createGain();
+    const t = this.context.currentTime;
+    if (kind === 'pour') {
+      // Filtered white noise burst for realistic water pouring.
+      const len = Math.floor(this.context.sampleRate * 0.16);
+      const buf = this.context.createBuffer(1, len, this.context.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      const src = this.context.createBufferSource();
+      src.buffer = buf;
+      const filter = this.context.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(750 + Math.random() * 350, t);
+      filter.Q.value = 1.6;
+      const gain = this.context.createGain();
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.032, t + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      src.connect(filter); filter.connect(gain); gain.connect(this.sfxBus);
+      src.onended = () => { src.disconnect(); filter.disconnect(); gain.disconnect(); };
+      src.start(t); src.stop(t + 0.165);
+      return;
+    }
+    const osc = this.context.createOscillator(), gain = this.context.createGain();
+    if (kind === 'drip') {
+      osc.type = 'sine';
+      const base = 780 + Math.random() * 240;
+      osc.frequency.setValueAtTime(base, t);
+      osc.frequency.exponentialRampToValueAtTime(base * 1.45, t + 0.055);
+      gain.gain.setValueAtTime(0.028, t);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.065);
+      osc.connect(gain); gain.connect(this.sfxBus);
+      osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+      osc.start(t); osc.stop(t + 0.07);
+      return;
+    }
+    if (kind === 'place') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(320, t);
+      osc.frequency.exponentialRampToValueAtTime(140, t + 0.08);
+      gain.gain.setValueAtTime(0.045, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      osc.connect(gain); gain.connect(this.sfxBus);
+      osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+      osc.start(t); osc.stop(t + 0.095);
+      return;
+    }
+    if (kind === 'gram') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(980, t);
+      osc.frequency.exponentialRampToValueAtTime(1320, t + 0.045);
+      gain.gain.setValueAtTime(0.022, t);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.05);
+      osc.connect(gain); gain.connect(this.sfxBus);
+      osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+      osc.start(t); osc.stop(t + 0.055);
+      return;
+    }
     if (kind === 'bean') {
       osc.type = 'triangle';
       const pitch = 520 + Math.random() * 260;
@@ -71,7 +127,7 @@ class AudioManager {
       return;
     }
     osc.type = 'sine';
-    osc.frequency.value = kind === 'pour' ? 260 : kind === 'grind' ? 160 : kind === 'money' ? 1320 : kind === 'heart' ? 880 : kind === 'hover' ? 620 : 440;
+    osc.frequency.value = kind === 'grind' ? 160 : kind === 'money' ? 1320 : kind === 'heart' ? 880 : kind === 'hover' ? 620 : 440;
     gain.gain.setValueAtTime(kind === 'hover' ? .018 : .035, t);
     gain.gain.exponentialRampToValueAtTime(.001, t + .07);
     osc.connect(gain); gain.connect(this.sfxBus);

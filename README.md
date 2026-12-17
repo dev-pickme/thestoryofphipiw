@@ -208,10 +208,14 @@ Referensi desain: [Persiapan 72:3443](https://www.figma.com/design/FLSICZtml6tA6
 ## Revisi 2.6.d
 
 - Versi game diperbarui menjadi `2.6.d` dan paket menjadi `2.6.4`, diperbarui di lokal lalu di-push ke branch `dev` GitHub.
-- **Fase 1 (Persiapan) lebih imersif**: slider tuang kini hanya mengubah target, sedangkan kemiringan sachet dan thumb mengejar target dengan interpolasi halus sehingga tidak ada loncatan/error saat klik slider (pemetaan posisi pointer disesuaikan dengan lintasan thumb). Jumlah biji yang keluar sebanding dengan tinggi slider (90 biji total), titik keluar biji mengikuti mulut sachet yang miring, dan aliran berhenti saat slider diturunkan sehingga kopi tidak ikut tumpah. Tray terisi berdasarkan biji yang benar-benar mendarat, dengan SFX `bean` saat biji jatuh.
-- **Fase 4 (Blooming)** dibangun 1:1 dengan Figma (`72:3578`, `123:1191`, `72:3631`, `84:2280`, `84:2320`, `123:1297`), `Catch Cup` di posisi awal dan `catle` dipindah ke kanan, muncul `driper` + `server` (`driper_server_empty.png`):
-  1. Seret `Catch Cup` ke driper: cup terbang ke atas driper, miring, dan bubuk kopi jatuh ke filter lalu cup keluar dari scene; gagal drop = kembali ke posisi awal.
-  2. Seret `catle` ke atas driper: catle berotasi ke posisi tuang.
-  3. Tampilan perbesar `driper_standby`: klik, tahan, dan gerakkan pointer/jari hingga seluruh bubuk basah (kanvas jejak air + progres *Tuangkan sampai merata*); catle mengikuti gerakan kanan-kiri lalu animasi keluar.
-  4. Kopi menetes dari driper ke server dengan animasi tetesan dan permukaan kopi naik selama 5 detik (*Tunggu kopi tersaring 00:05*).
-  5. Klik driper untuk melepaskannya dari server dengan animasi keluar (+5 hati), lalu lanjut ke Fase 5.
+- **Audio & interaktivitas `minigame_meracik`**: menambahkan efek suara Web Audio (`pour` berbasis filtered noise, `drip` tetesan kopi, `place` peletakan/pelepasan driper, dan `gram` tiap kenaikan gramasi) serta merapikan pointer capture agar slider/drag tidak menimbulkan error klik.
+- **Fase 1 (Persiapan) 1:1 Figma (`80:1254`, `83:1987`, `111:960`)**:
+  - Slider tuang mengubah target secara halus tanpa loncatan saat diklik; makin tinggi slider makin deras biji keluar dari mulut sachet, dan saat slider diturunkan aliran langsung tertahan agar biji tidak ikut tumpah.
+  - Menambahkan logika & panel gramasi (*Tuangkan sebanyak 13.5 Gram*) di kanan bawah yang menghitung berat secara real-time sesuai jumlah biji yang mendarat di tray (`0` hingga `13.5 Gram`) beserta umpan balik visual dan suara.
+- **Fase 4 (Blooming) 1:1 Figma (`72:3578`, `123:1191`, `72:3631`, `84:2280`, `84:2320`, `123:1297`)**:
+  - `Catch Cup` tetap di posisinya, `catle` dipindah ke kanan, serta `driper_empty` dan `server` muncul di tengah meja (preload aset `driper_empty`, `driper_fill`, `server_fill_full` di `src/assets/manifest.js`).
+  - 1. Seret `Catch Cup` ke atas driper: cup miring menuangkan partikel bubuk ke `driper_empty` hingga terisi (`driper_fill`) lalu cup keluar dari layar.
+  - 2. Seret `catle` ke atas driper untuk bersiap menuang air.
+  - 3. Tampilan `driper_standby` muncul: klik, tahan, dan gerakkan pointer/jari (dengan efek riak air) untuk membasahi seluruh bubuk kopi; `catle` mengikuti gerakan kanan-kiri lalu animasi keluar setelah selesai.
+  - 4. Menunggu 5 detik dengan animasi tetesan kopi dan permukaan `server_fill_full` yang naik secara halus hingga kartu progres berubah hijau.
+  - 5. Klik driper untuk melepaskannya dari atas server dengan animasi keluar (+5 hati) sebelum lanjut ke Fase 5.

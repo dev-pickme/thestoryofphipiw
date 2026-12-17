@@ -22,8 +22,9 @@ export default scene((m, root) => {
 
   let progress = 0, heating = false, timer = 0, raf, last = performance.now(), dragging = null;
   let pourLevel = 0, pourTarget = 0, pourProgress = 0, pourCompleted = false, pourTimer = 0, beanSpawnTimer = 0, beanSoundTimer = 0;
-  let beansEmitted = 0, beansLanded = 0, spawnAcc = 0;
+  let beansEmitted = 0, beansLanded = 0, spawnAcc = 0, lastWholeGram = 0;
   const BEAN_TOTAL = 90;
+  const TARGET_GRAMS = 13.5;
   const timers = new Set();
   const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); if (stage.isConnected) fn(); }, ms); timers.add(id); return id; };
   let grindIdleTimer = 0, grindSoundTimer = 0, holdTime = 0, holdingBottom = false, holdCompleted = false, detachTimer = 0, isRotatingGif = false;
@@ -78,7 +79,7 @@ export default scene((m, root) => {
   // Titik tuang biji mengikuti mulut sachet yang sedang miring (origin 939.6, 428; sisi atas sachet).
   function beanMouth(level, flow) {
     const theta = (-level * 107) * Math.PI / 180;
-    const lx = -32.6 + (0.05 + 0.2 * flow) * 362, ly = -53;
+    const lx = -32.6 + (0.1 + 0.22 * flow) * 362, ly = -53;
     return {
       x: 939.6 + lx * Math.cos(theta) - ly * Math.sin(theta),
       y: 428 + lx * Math.sin(theta) + ly * Math.cos(theta)
@@ -156,6 +157,7 @@ export default scene((m, root) => {
     beansEmitted = 0;
     beansLanded = 0;
     spawnAcc = 0;
+    lastWholeGram = 0;
     activeBeans.length = 0;
     sachet.classList.add('is-pouring');
 
@@ -175,10 +177,17 @@ export default scene((m, root) => {
     const thumb = el('div', 'coffee-pour-thumb');
     track.append(fill, thumb);
     slider.append(track);
-    const pourCue = el('div', 'coffee-direction-cue', 'Geser slider ke atas ↑');
-    pourCue.style.left = '1450px';
-    pourCue.style.top = '720px';
-    stage.append(slider, pourCue);
+    const pourCue = el('div', 'coffee-direction-cue coffee-pour-cue', 'Geser slider ke atas');
+
+    const gramBox = el('div', 'coffee-gram-box');
+    const gramLabel = el('p', 'coffee-gram-label', 'Tuangkan sebanyak 13.5 Gram');
+    const gramReadout = el('div', 'coffee-gram-readout');
+    const gramNum = el('span', 'coffee-gram-num', '0');
+    const gramUnit = el('span', 'coffee-gram-unit', 'Gram');
+    gramReadout.append(gramNum, gramUnit);
+    gramBox.append(gramLabel, gramReadout);
+
+    stage.append(slider, pourCue, gramBox);
 
     // Slider hanya mengubah target; tilt sachet & thumb mengejar target dengan lerp agar mulus.
     function setPour(value) {
@@ -201,7 +210,7 @@ export default scene((m, root) => {
 
     slider.onpointerdown = e => {
       if (!active() || pourCompleted) return;
-      slider.setPointerCapture(e.pointerId);
+      try { slider.setPointerCapture(e.pointerId); } catch {}
       sliding = true;
       updateFromPointer(e);
     };
@@ -217,16 +226,28 @@ export default scene((m, root) => {
     };
 
     stage._setTrayFill = ratio => {
-      trayFill.style.setProperty('--tray-fill', Math.max(0, Math.min(1, ratio)).toFixed(3));
+      const clamped = Math.max(0, Math.min(1, ratio));
+      trayFill.style.setProperty('--tray-fill', clamped.toFixed(3));
+      const grams = clamped * TARGET_GRAMS;
+      const whole = Math.floor(grams);
+      if (whole > lastWholeGram) {
+        lastWholeGram = whole;
+        audio.sfx('gram');
+        gramNum.classList.remove('is-tick');
+        void gramNum.offsetWidth;
+        gramNum.classList.add('is-tick');
+      }
+      gramNum.textContent = grams <= 0 ? '0' : grams >= TARGET_GRAMS ? '13.5' : grams.toFixed(1).replace(/\.0$/, '');
     };
 
     stage._completePrep = () => {
       if (pourCompleted) return;
       pourCompleted = true;
       sliding = false;
-      setPour(0);
+      setPour(0.5);
       pourCue.remove();
       stage._setTrayFill(1);
+      gramBox.classList.add('is-done');
       trayFill.classList.add('is-filled');
       const items = tutorial.querySelectorAll('li');
       items[1]?.classList.add('is-done');
@@ -272,7 +293,7 @@ export default scene((m, root) => {
       let dragState = null;
       node.onpointerdown = e => {
         if (!active()) return;
-        node.setPointerCapture(e.pointerId);
+        try { node.setPointerCapture(e.pointerId); } catch {}
         dragState = { x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
         node.classList.add('is-dragging');
       };
@@ -639,21 +660,22 @@ export default scene((m, root) => {
     ], 'Blooming');
     const items = tutorial.querySelectorAll('li');
 
-    // driper + server (734x734, bawah-tengah) dipisah menjadi dua lapis agar driper bisa dilepas.
+    // driper + server (734x734, bawah-tengah) memakai aset terpisah driper_empty, driper_fill, & server_fill_full.
     const rig = el('div', 'bloom-rig');
     const serverPart = el('div', 'bloom-part bloom-server');
     serverPart.append(img(asset('driper_server_empty')));
-    const coffee = el('div', 'bloom-coffee');
-    serverPart.append(coffee);
-    const driperPart = el('div', 'bloom-part bloom-driper');
-    driperPart.append(img(asset('driper_server_empty')));
-    const powder = el('div', 'bloom-powder' + (sub >= 1 ? ' is-filled' : '') + (sub >= 3 ? ' is-wet' : ''));
-    driperPart.append(powder);
+    const serverFill = img(asset('server_fill_full'), 'bloom-server-fill');
+    serverPart.append(serverFill);
+
+    const driperPart = el('div', 'bloom-driper' + (sub >= 4 ? ' is-ready' : ''));
+    const driperEmpty = img(asset('driper_empty'), 'bloom-driper-empty');
+    const driperFill = img(asset('driper_fill'), 'bloom-driper-fill' + (sub >= 1 ? ' is-filled' : '') + (sub >= 3 ? ' is-wet' : ''));
+    driperPart.append(driperEmpty, driperFill);
     rig.append(serverPart, driperPart);
 
     const layer = el('div', 'bloom-fx-layer');
     stage.append(tutorial, rig, layer);
-    coffee.style.setProperty('--coffee', sub >= 4 ? '1' : '0');
+    serverFill.style.setProperty('--coffee', sub >= 4 ? '1' : '0');
 
     const promptAt = (text, x, y) => {
       const box = el('div', 'coffee-stove-prompt', text);
@@ -688,7 +710,7 @@ export default scene((m, root) => {
       let ds = null;
       node.onpointerdown = e => {
         if (!active() || node.disabled) return;
-        node.setPointerCapture(e.pointerId);
+        try { node.setPointerCapture(e.pointerId); } catch {}
         ds = { x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
         node.classList.remove('is-snapback');
         node.classList.add('is-dragging');
@@ -748,12 +770,12 @@ export default scene((m, root) => {
         cup.style.top = (783 + dy) + 'px';
         cup.style.transition = 'left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1), opacity .5s ease';
         void cup.offsetWidth;
-        audio.sfx('click');
+        audio.sfx('place');
         cup.style.left = '948.5px';
         cup.style.top = '234px';
         later(() => { cup.style.transform = 'rotate(-120deg)'; }, 520);
         later(() => {
-          powder.classList.add('is-filled', 'is-growing');
+          driperFill.classList.add('is-filled', 'is-growing');
           let n = 0;
           const timer = setInterval(() => {
             if (!stage.isConnected || n++ > 34) { clearInterval(timer); return; }
@@ -761,17 +783,17 @@ export default scene((m, root) => {
             if (n % 4 === 0) audio.sfx('bean');
           }, 30);
           timers.add(timer);
-        }, 1100);
+        }, 1050);
         later(() => {
           cup.style.transform = 'rotate(0deg) translate(160px, -140px)';
           cup.style.opacity = '0';
-        }, 2250);
+        }, 2200);
         later(() => {
           items[0]?.classList.add('is-done');
           state.bloom = 1;
           persist();
           renderBloom();
-        }, 2850);
+        }, 2800);
       });
     }
 
@@ -788,7 +810,7 @@ export default scene((m, root) => {
         cattle.style.top = (539 + dy) + 'px';
         void cattle.offsetWidth;
         cattle.classList.add('is-posing');
-        audio.sfx('pour');
+        audio.sfx('place');
         cattle.style.left = '886.5px';
         cattle.style.top = '-145px';
         cattle.style.transform = 'rotate(-60deg)';
@@ -808,7 +830,8 @@ export default scene((m, root) => {
       const canvas = el('canvas', 'bloom-wet');
       canvas.width = 579;
       canvas.height = 579;
-      zoom.append(canvas);
+      const ripple = el('div', 'bloom-ripple');
+      zoom.append(canvas, ripple);
       const ctx = canvas.getContext('2d');
       ctx.beginPath();
       ctx.arc(289.5, 289.5, 178, 0, Math.PI * 2);
@@ -840,10 +863,10 @@ export default scene((m, root) => {
       const setProgress = () => {
         const ratio = covered / cells.length;
         meter.fill.style.setProperty('--progress', Math.min(1, ratio).toFixed(3));
-        if (ratio >= 0.97) finish();
+        if (ratio >= 0.96) finish();
       };
       const setCattleX = lx => {
-        const dx = Math.max(-130, Math.min(130, (lx - 289.5) * 0.5));
+        const dx = Math.max(-130, Math.min(130, (lx - 289.5) * 0.55));
         cattle.style.translate = `${dx}px 0`;
         water.style.translate = `${dx}px 0`;
       };
@@ -856,6 +879,8 @@ export default scene((m, root) => {
         if (finished || !active()) return;
         const p = pointFrom(e);
         setCattleX(p.x);
+        ripple.style.left = p.x + 'px';
+        ripple.style.top = p.y + 'px';
         if (Math.hypot(p.x - 289.5, p.y - 289.5) > 205) { lastPoint = null; return; }
         if (lastPoint) {
           const dist = Math.hypot(p.x - lastPoint.x, p.y - lastPoint.y), steps = Math.max(1, Math.ceil(dist / 14));
@@ -863,21 +888,32 @@ export default scene((m, root) => {
         } else mark(p.x, p.y);
         lastPoint = p;
         const now = performance.now();
-        if (now - soundAt > 170) { soundAt = now; audio.sfx('pour'); }
+        if (now - soundAt > 150) { soundAt = now; audio.sfx('pour'); }
         setProgress();
       };
 
       zoom.onpointerdown = e => {
         if (!active() || finished) return;
-        zoom.setPointerCapture(e.pointerId);
+        try { zoom.setPointerCapture(e.pointerId); } catch {}
         down = true;
         lastPoint = null;
         water.classList.add('is-on');
+        ripple.classList.add('is-on');
         cattle.classList.add('is-tilting');
         brush(e);
       };
-      zoom.onpointermove = e => { if (down) brush(e); };
-      zoom.onpointerup = zoom.onpointercancel = () => { down = false; lastPoint = null; water.classList.remove('is-on'); cattle.classList.remove('is-tilting'); };
+      zoom.onpointermove = e => {
+        if (finished || !active()) return;
+        if (down) brush(e);
+        else setCattleX(pointFrom(e).x);
+      };
+      zoom.onpointerup = zoom.onpointercancel = () => {
+        down = false;
+        lastPoint = null;
+        water.classList.remove('is-on');
+        ripple.classList.remove('is-on');
+        cattle.classList.remove('is-tilting');
+      };
       zoom.onkeydown = e => {
         if (!active() || finished || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
         e.preventDefault();
@@ -893,22 +929,29 @@ export default scene((m, root) => {
         finished = true;
         down = false;
         water.classList.remove('is-on');
+        ripple.classList.remove('is-on');
+        ctx.fillStyle = 'rgba(28, 10, 3, 0.36)';
+        ctx.fillRect(0, 0, 579, 579);
         meter.fill.style.setProperty('--progress', '1');
         meter.fill.classList.add('is-done');
         items[1]?.classList.add('is-done');
         prompt.remove();
-        powder.classList.add('is-wet');
+        driperFill.classList.add('is-wet');
         audio.sfx('heart');
-        zoom.classList.add('is-leaving');
         cattle.classList.remove('is-tilting');
-        later(() => { cattle.classList.add('is-leaving'); cattle.style.top = '-720px'; cattle.style.opacity = '0'; }, 250);
-        later(() => { state.bloom = 3; persist(); renderBloom(); }, 1250);
+        cattle.classList.add('is-leaving');
+        cattle.style.top = '-720px';
+        cattle.style.opacity = '0';
+        later(() => {
+          zoom.classList.add('is-leaving');
+          meter.box.classList.add('is-leaving');
+        }, 380);
+        later(() => { state.bloom = 3; persist(); renderBloom(); }, 1350);
       }
     }
 
     if (sub === 3) {
       const meter = meterBox('Tunggu kopi tersaring 00:05', '50%');
-      powder.classList.add('is-wet');
       let t = 0, dripAcc = 0, soundAcc = 0, finished = false;
       stage._tickBloom = dt => {
         if (finished) return;
@@ -916,33 +959,37 @@ export default scene((m, root) => {
         const ratio = Math.min(1, t / 5);
         meter.fill.style.setProperty('--progress', ratio.toFixed(3));
         meter.text.textContent = 'Tunggu kopi tersaring 00:0' + Math.max(0, Math.ceil(5 - t));
-        coffee.style.setProperty('--coffee', ratio.toFixed(3));
+        serverFill.style.setProperty('--coffee', ratio.toFixed(3));
         dripAcc += dt;
         soundAcc += dt;
-        if (dripAcc >= 0.1) {
+        if (dripAcc >= 0.095) {
           dripAcc = 0;
           const drop = el('span', 'bloom-drop');
           layer.append(drop);
-          const surface = 986 - ratio * 68;
+          const surface = 988 - ratio * 120;
           const anim = drop.animate([
-            { transform: `translate(${FILTER_X - 2}px, 705px)`, opacity: 1 },
-            { transform: `translate(${FILTER_X - 2 + (Math.random() - 0.5) * 8}px, ${surface}px)`, opacity: 0.9 }
-          ], { duration: 300, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+            { transform: `translate(${FILTER_X - 4}px, 702px)`, opacity: 1 },
+            { transform: `translate(${FILTER_X - 4 + (Math.random() - 0.5) * 6}px, ${surface}px)`, opacity: 0.9 }
+          ], { duration: 280, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
           anim.onfinish = () => drop.remove();
         }
-        if (soundAcc >= 0.45) { soundAcc = 0; audio.sfx('pour'); }
+        if (soundAcc >= 0.34) { soundAcc = 0; audio.sfx('drip'); }
         if (t >= 5) {
           finished = true;
           meter.fill.classList.add('is-done');
+          meter.text.textContent = 'Tunggu kopi tersaring 00:05';
           items[2]?.classList.add('is-done');
-          audio.sfx('heart');
+          audio.sfx('ting');
           later(() => { state.bloom = 4; persist(); renderBloom(); }, 650);
         }
       };
     }
 
     if (sub === 4) {
-      powder.classList.add('is-wet');
+      const meter = meterBox('Tunggu kopi tersaring 00:05', '50%');
+      meter.fill.style.setProperty('--progress', '1');
+      meter.fill.classList.add('is-done');
+
       const prompt = promptAt('Klik driper untuk melepaskan dari server', 1565.5, 449);
       const hit = el('button', 'bloom-driper-hit');
       hit.type = 'button';
@@ -954,7 +1001,8 @@ export default scene((m, root) => {
         released = true;
         hit.disabled = true;
         prompt.remove();
-        audio.sfx('click');
+        meter.box.classList.add('is-leaving');
+        audio.sfx('place');
         driperPart.classList.add('is-leaving');
         items[3]?.classList.add('is-done');
         GameState.love += 5;
@@ -963,7 +1011,7 @@ export default scene((m, root) => {
         toast.style.left = '960px';
         stage.append(toast);
         persist();
-        later(() => { state.step = 11; state.bloom = 0; persist(); render(); }, 1000);
+        later(() => { state.step = 11; state.bloom = 0; persist(); render(); }, 1050);
       };
       hit.onclick = release;
     }
@@ -1135,13 +1183,16 @@ export default scene((m, root) => {
       if (state.step === 1) {
         const stream = stage.querySelector('.coffee-pour-stream');
         // Level mengejar target slider secara halus (tidak loncat saat klik slider).
-        pourLevel += (pourTarget - pourLevel) * Math.min(1, dt * 11);
+        const rate = pourTarget < pourLevel ? 15 : 11;
+        pourLevel += (pourTarget - pourLevel) * (1 - Math.exp(-rate * dt));
         if (Math.abs(pourTarget - pourLevel) < 0.0005) pourLevel = pourTarget;
         stage._applyPour?.();
-        // Aliran biji sebanding dengan tinggi slider; turun di bawah ambang = aliran berhenti.
-        const flow = Math.max(0, (pourLevel - 0.28) / 0.72);
+        // Semakin tinggi slider semakin banyak biji keluar; menarik turun segera menahan tumpahan.
+        const lowering = pourTarget <= 0.22 || pourTarget < pourLevel - 0.035;
+        const effectiveLevel = lowering ? 0 : Math.min(pourLevel, pourTarget);
+        const flow = lowering ? 0 : Math.max(0, (effectiveLevel - 0.22) / 0.78);
         if (!pourCompleted && stream && flow > 0 && beansEmitted < BEAN_TOTAL) {
-          spawnAcc += dt * flow * 38;
+          spawnAcc += dt * (4 + flow * 44);
           while (spawnAcc >= 1 && beansEmitted < BEAN_TOTAL) {
             spawnAcc -= 1;
             beansEmitted++;
