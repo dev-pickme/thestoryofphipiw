@@ -239,31 +239,34 @@ export default scene((m, root) => {
     stage.append(tutorial, grinderUnit);
     if (s < 4) stage.append(handleStage);
 
-    function stageDrag(node, target, onSuccess, failText) {
+    function stageDrag(node, target, onSuccess, keepPositionOnSuccess = false) {
       let dragState = null;
       node.onpointerdown = e => {
         if (!active()) return;
         node.setPointerCapture(e.pointerId);
-        dragState = { x: e.clientX, y: e.clientY };
+        dragState = { x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
         node.classList.add('is-dragging');
       };
       node.onpointermove = e => {
         if (!dragState || !active()) return;
         const scale = stage.getBoundingClientRect().width / 1920;
-        const dx = (e.clientX - dragState.x) / scale;
-        const dy = (e.clientY - dragState.y) / scale;
-        node.style.translate = `${dx}px ${dy}px`;
-        if (node._mirror) node._mirror.style.translate = `${dx}px ${dy}px`;
+        dragState.dx = (e.clientX - dragState.x) / scale;
+        dragState.dy = (e.clientY - dragState.y) / scale;
+        node.style.translate = `${dragState.dx}px ${dragState.dy}px`;
+        if (node._mirror) node._mirror.style.translate = `${dragState.dx}px ${dragState.dy}px`;
       };
       node.onpointerup = e => {
         if (!dragState) return;
         const r = target.getBoundingClientRect();
         const hit = active() && e.clientX >= r.left - 40 && e.clientX <= r.right + 40 && e.clientY >= r.top - 40 && e.clientY <= r.bottom + 40;
+        const { dx, dy } = dragState;
         dragState = null;
         node.classList.remove('is-dragging');
-        node.style.translate = '';
-        if (node._mirror) node._mirror.style.translate = '';
-        if (hit) onSuccess();
+        if (!hit || !keepPositionOnSuccess) {
+          node.style.translate = '';
+          if (node._mirror) node._mirror.style.translate = '';
+        }
+        if (hit) onSuccess(dx, dy);
       };
       node.onpointercancel = () => {
         dragState = null;
@@ -272,9 +275,8 @@ export default scene((m, root) => {
         if (node._mirror) node._mirror.style.translate = '';
       };
       node.onkeydown = e => {
-        if (active() && ['Enter', ' '].includes(e.key)) { e.preventDefault(); onSuccess(); }
+        if (active() && ['Enter', ' '].includes(e.key)) { e.preventDefault(); onSuccess(0, 0); }
       };
-      void failText;
     }
 
     if (s === 2) {
@@ -288,22 +290,25 @@ export default scene((m, root) => {
       cue.style.top = '660px';
       stage.append(tray, cue);
       let pouringToGrinder = false;
-      stageDrag(tray, body, () => {
+      stageDrag(tray, body, (dx, dy) => {
         if (pouringToGrinder) return;
         pouringToGrinder = true;
         tray.disabled = true;
         cue.remove();
         audio.sfx('pour');
+        tray.style.left = (520 + dx) + 'px';
+        tray.style.top = (830 + dy) + 'px';
+        tray.style.translate = '';
         trayImg.src = asset('tray_empty');
         tray.classList.add('is-emptied');
-        setTimeout(() => tray.classList.add('is-exiting'), 180);
+        requestAnimationFrame(() => requestAnimationFrame(() => tray.classList.add('is-exiting')));
         setTimeout(() => {
           if (!stage.isConnected) return;
           state.step = 3;
           persist();
           renderGrind();
-        }, 680);
-      });
+        }, 620);
+      }, true);
     }
 
     if (s === 3) {
