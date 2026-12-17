@@ -212,18 +212,12 @@ export default scene((m, root) => {
     renderStepPill(1);
 
     const s = state.step; // 2: drag tray, 3: drag handle, 4: rotate handle, 5: hold bottom 3s
-    const showProgress = s >= 4;
     const tutorial = renderTutorial([
       ['Masukan biji kopi kedalam grinder', s >= 3],
       ['Tutup grinder dengan handle', s >= 4],
       ['Putar grinder untuk menghaluskan kopi', s >= 5],
       ['Putar body grinder untuk membuka hasil gillingan biji kopi', false]
-    ], 'Menghaluskan Beans', showProgress ? 2 : -1);
-
-    if (showProgress && tutorial._progressFill) {
-      tutorial._progressFill.style.setProperty('--progress', s >= 5 ? '1' : String(progress / 100));
-      if (s >= 5) tutorial._progressFill.classList.add('is-done');
-    }
+    ], 'Menghaluskan Beans');
 
     const grinderUnit = el('div', 'coffee-grinder-unit');
     const grinderTop = el('div', 'coffee-grinder-top');
@@ -325,13 +319,21 @@ export default scene((m, root) => {
       grindSoundTimer = 0;
       isRotatingGif = false;
 
+      const meterBox = el('div', 'coffee-grind-meter');
+      const meterLabel = el('span', '', 'Giling biji kopi sampai halus');
+      const meterWrap = el('div', 'coffee-progress-wrap');
+      const meterFill = el('div', 'coffee-progress-fill');
+      meterFill.style.setProperty('--progress', '0');
+      meterWrap.append(meterFill);
+      meterBox.append(meterLabel, meterWrap);
+
       const hitbox = el('button', 'coffee-grind-hitbox');
       hitbox.type = 'button';
       hitbox.setAttribute('aria-label', 'Putar handle searah jarum jam');
       const cue = el('div', 'coffee-direction-cue', 'Putar searah jarum jam ↻');
       cue.style.left = '880px';
       cue.style.top = '230px';
-      stage.append(hitbox, cue);
+      stage.append(hitbox, cue, meterBox);
 
       let prevAngle = null;
       const angleAt = e => {
@@ -350,7 +352,7 @@ export default scene((m, root) => {
 
       const addProgress = amount => {
         progress = Math.min(100, progress + amount);
-        if (tutorial._progressFill) tutorial._progressFill.style.setProperty('--progress', (progress / 100).toFixed(3));
+        meterFill.style.setProperty('--progress', (progress / 100).toFixed(3));
         grindIdleTimer = 0;
         setRotating(true);
         if (grindSoundTimer >= 0.14) {
@@ -359,6 +361,7 @@ export default scene((m, root) => {
         }
         if (progress >= 100) {
           setRotating(false);
+          meterFill.classList.add('is-done');
           GameState.love += 5;
           audio.sfx('heart');
           state.step = 5;

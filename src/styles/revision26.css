@@ -251,17 +251,16 @@
 
 /* Fase 2: Menghaluskan Beans (1:1 Figma) */
 .coffee-progress-wrap {
-  width: 530px;
-  height: 30px;
+  width: 100%;
+  height: 26px;
   background: #eaedf0;
   border: 3px solid #302e29;
-  filter: drop-shadow(2px 4px 0 #302e29);
-  padding: 3px;
+  padding: 2px;
   position: relative;
 }
 
 .coffee-progress-fill {
-  height: 18px;
+  height: 16px;
   width: calc(var(--progress, 0) * 100%);
   background: #ffad00;
   position: relative;
@@ -273,9 +272,27 @@
   position: absolute;
   left: 1px;
   right: 1px;
-  top: 3px;
+  top: 2px;
   height: 4px;
   background: #ffda72;
+}
+
+.coffee-grind-meter {
+  position: absolute;
+  left: 1038px;
+  top: 932px;
+  width: 340px;
+  background: #f2e8cf;
+  border: 3px solid #302e29;
+  box-shadow: 2px 4px 0 #302e29;
+  padding: 10px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 24px;
+  color: #302e29;
+  z-index: 8;
+  pointer-events: none;
 }
 
 .coffee-progress-fill.is-done {
