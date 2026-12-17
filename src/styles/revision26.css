@@ -134,31 +134,23 @@
   position: absolute;
   left: 520px;
   top: 830px;
-  width: 406.665px;
-  height: 129.8px;
-  overflow: hidden;
+  width: 407px;
+  height: 130px;
   pointer-events: none;
   z-index: 5;
 }
 
 .coffee-tray img {
-  position: absolute;
-  left: -19.73%;
-  top: -69.21%;
-  width: 139.47%;
-  height: 218.47%;
-  max-width: none;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .coffee-tray.is-filled {
   top: 777px;
-  height: 182.552px;
+  height: 183px;
   animation: tray-fill-pop 0.35s cubic-bezier(0.22, 1.2, 0.36, 1);
-}
-
-.coffee-tray.is-filled img {
-  top: -22.77%;
-  height: 155.34%;
 }
 
 @keyframes tray-fill-pop {
