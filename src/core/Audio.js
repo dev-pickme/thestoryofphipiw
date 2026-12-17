@@ -26,7 +26,40 @@ class AudioManager {
   }
   unlock() { this.unlocked = true; try { this.context ??= new AudioContext(); if (!this.sfxBus) { this.sfxBus = this.context.createGain(); this.sfxBus.connect(this.context.destination); } if (!this.musicBus) { this.musicBus = this.context.createGain(); this.musicBus.connect(this.context.destination); } for (const track of this.tracks.values()) this.routeMusic(track); this.context.resume().catch(() => {}); this.sync(); } catch {} }
   sync() { const s = GameState.settings, track = this.tracks.get('bgm'); if (this.sfxBus) this.sfxBus.gain.setValueAtTime(s.sfx ? (s.sfxVolume ?? .50) * SFX_GAIN : 0, this.context.currentTime); if (this.musicBus) this.musicBus.gain.setValueAtTime(s.bgm ? (s.bgmVolume ?? .50) * .4 : 0, this.context.currentTime); if (s.dialogue === false || s.dialogueVolume === 0) this.stopDialogue(); if (track) { if (!this.musicSources.has(track)) track.volume = (s.bgmVolume ?? .50) * .4; if (s.bgm && this.unlocked) track.play().catch(() => {}); else track.pause(); } }
-  sfx(kind = 'click') { if (!GameState.settings.sfx || GameState.settings.sfxVolume === 0 || !this.sfxBus) return; const t = this.context.currentTime, osc = this.context.createOscillator(), gain = this.context.createGain(); osc.type = 'sine'; osc.frequency.value = kind === 'pour' ? 260 : kind === 'grind' ? 160 : kind === 'money' ? 1320 : kind === 'heart' ? 880 : kind === 'hover' ? 620 : 440; gain.gain.setValueAtTime(kind === 'hover' ? .018 : .035, t); gain.gain.exponentialRampToValueAtTime(.001, t + .07); osc.connect(gain); gain.connect(this.sfxBus); osc.onended = () => { osc.disconnect(); gain.disconnect(); }; osc.start(t); osc.stop(t + .08); }
+  sfx(kind = 'click') {
+    if (!GameState.settings.sfx || GameState.settings.sfxVolume === 0 || !this.sfxBus) return;
+    const t = this.context.currentTime, osc = this.context.createOscillator(), gain = this.context.createGain();
+    if (kind === 'bean') {
+      osc.type = 'triangle';
+      const pitch = 520 + Math.random() * 260;
+      osc.frequency.setValueAtTime(pitch, t);
+      osc.frequency.exponentialRampToValueAtTime(pitch * 0.45, t + 0.045);
+      gain.gain.setValueAtTime(0.045, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+      osc.connect(gain); gain.connect(this.sfxBus);
+      osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+      osc.start(t); osc.stop(t + 0.055);
+      return;
+    }
+    if (kind === 'rip') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, t);
+      osc.frequency.exponentialRampToValueAtTime(560, t + 0.11);
+      gain.gain.setValueAtTime(0.04, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+      osc.connect(gain); gain.connect(this.sfxBus);
+      osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+      osc.start(t); osc.stop(t + 0.13);
+      return;
+    }
+    osc.type = 'sine';
+    osc.frequency.value = kind === 'pour' ? 260 : kind === 'grind' ? 160 : kind === 'money' ? 1320 : kind === 'heart' ? 880 : kind === 'hover' ? 620 : 440;
+    gain.gain.setValueAtTime(kind === 'hover' ? .018 : .035, t);
+    gain.gain.exponentialRampToValueAtTime(.001, t + .07);
+    osc.connect(gain); gain.connect(this.sfxBus);
+    osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+    osc.start(t); osc.stop(t + .08);
+  }
   // Short vowel-like syllables follow the typewriter, without network or voice files.
   talk(character, speaker = 'narrator') {
     const ctx = this.context;

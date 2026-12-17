@@ -176,3 +176,14 @@ Pointer mendukung mouse/touch, penanda target, animasi drag dan efek suara. Ente
 Aset menggunakan `public/assets/gameplay/meracik/kopi/`. Beans dan gelas sementara dirender dengan teks/CSS karena aset beans, `glass_empty.png`, dan `glass_fill.png` belum tersedia. Referensi Figma belum dapat diakses oleh alat saat implementasi, sehingga kesamaan visual belum terverifikasi.
 
 Referensi desain: [Persiapan 72:3443](https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=72-3443), [grinder 83:1875](https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=83-1875), [putaran 83:1922](https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=83-1922), [pemanasan 72:3604](https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=72-3604) (83:1510, 83:1558), [blooming 72:3578](https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=72-3578) (83:1611, 83:1652, 72:3631, 84:2280, 84:2320, 86:2420), [penyajian 72:3665](https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=72-3665), [hasil 86:2613](https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=86-2613), [ngopi bersama 84:2231](https://www.figma.com/design/FLSICZtml6tA6U7NVehiWX/The-Story-of-PhiPiw?node-id=84-2231).
+
+## Revisi 2.6.a
+
+- Versi game diperbarui menjadi `2.6.a` dan paket menjadi `2.6.1`, diperbarui di lokal lalu di-push ke branch `dev` GitHub.
+- Latar `minigame_meracik` (`coffee.js`) memakai `cs_darker.png` (`public/assets/level/minigame/meracik/cs_darker.png`) dan elemen meja `meja.png` (`public/assets/gameplay/meracik/kopi/meja.png`) sesuai tata letak 1:1 Figma (`72:3443`, `80:1254`, `83:1987`, `111:960`).
+- **Fase 1 (Persiapan)** dibangun ulang 1:1 dengan Figma:
+  - Pill indikator `Langkah 1/5` di tengah atas dan kartu `Persiapan` (`box_tutorial`) di kiri atas dengan daftar tugas yang tercoret otomatis per langkah.
+  - Klik `coffee_sachet_default.png` membuka kemasan menjadi `coffee_sachet_opened.png` dengan animasi pop dan efek suara `rip`.
+  - Slider vertikal di sisi kanan memiringkan sachet kopi secara mulus hingga `-107deg` dan menuangkan partikel `biji_kopi.png` ke dalam `tray_empty.png` disertai efek suara `bean` tiap biji jatuh.
+  - Setelah penuh, tray berubah ke `tray_fill.png` (+5 hati) dengan animasi pop lalu otomatis lanjut ke fase berikutnya (**Menghaluskan Beans**).
+- Menambahkan tombol **Minigame Meracik** di `main_menu` (di bawah **Pengaturan**) untuk memainkan minigame meracik secara langsung menuju `story_coffee` lalu kembali ke `main_menu` tanpa menimpa save storyline.

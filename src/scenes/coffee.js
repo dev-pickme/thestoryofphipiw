@@ -3,100 +3,419 @@ import { el, img } from '../ui/dom.js';
 import { GameState, update } from '../core/GameState.js';
 import { save } from '../core/Save.js';
 import { audio } from '../core/Audio.js';
+
 const asset = name => import.meta.env.BASE_URL + 'assets/gameplay/meracik/kopi/' + name + '.png';
 const phases = ['Persiapan', 'Menghaluskan Beans', 'Memanaskan Air', 'Blooming', 'Sajikan Kopi'];
+
 export default scene((m, root) => {
-  background(root, 'cs_light');
+  background(root, 'cs_darker');
+
+  const stage = el('div', 'coffee-stage');
+  const meja = el('div', 'coffee-meja');
+  meja.append(img(asset('meja')));
+  const stepPill = el('div', 'coffee-step-pill');
+  stage.append(meja, stepPill);
+  root.append(stage);
+
   const key = 'coffee:' + GameState.currentMonth;
   const state = GameState.flags[key] ??= { step: 0, temperature: 0, overheated: false, cooled: false };
-  const panel = el('section', 'coffee-panel'), title = el('h1'), hint = el('p', 'coffee-hint'), table = el('div', 'coffee-table'), status = el('p', 'coffee-status');
-  status.setAttribute('role', 'status');
-  panel.append(title, hint, table, status); root.append(panel);
+
   let progress = 0, heating = false, timer = 0, raf, last = performance.now(), dragging = null;
+  let pourLevel = 0, pourProgress = 0, pourCompleted = false, pourTimer = 0, beanSpawnTimer = 0, beanSoundTimer = 0;
+  const activeBeans = [];
+
   const active = () => !m.paused && !document.hidden && !document.body.classList.contains('mobile-portrait');
   function persist() { update({ flags: GameState.flags }); save(); }
+
   function next(reward = false) {
     if (reward) { GameState.love += 5; audio.sfx('heart'); }
-    state.step++; progress = 0; timer = 0; persist(); render();
-    if (reward) status.textContent = '+5 hati!';
+    state.step++;
+    progress = 0;
+    timer = 0;
+    persist();
+    render();
   }
-  function object(name, x, y, label = name) {
-    const node = el('button', 'coffee-object'); node.type = 'button'; node.setAttribute('aria-label', label);
-    node.style.left = x + '%'; node.style.top = y + '%';
-    node.append(img(asset(name), '', label)); table.append(node); return node;
+
+  function renderStepPill(phase) {
+    stepPill.replaceChildren(el('span', '', 'Langkah'), el('span', '', `${Math.min(5, phase + 1)}/5`));
   }
-  function beans(x, y) { const n = el('button', 'coffee-object coffee-beans', '● ◒ ●'); n.setAttribute('aria-label', 'Biji kopi'); n.style.left = x + '%'; n.style.top = y + '%'; table.append(n); return n; }
-  function drag(node, target, done, axis) {
-    node.onpointerdown = e => { if (!active()) return; node.setPointerCapture(e.pointerId); dragging = { node, x: e.clientX, y: e.clientY }; node.classList.add('is-dragging'); };
-    node.onpointermove = e => { if (dragging?.node !== node || !active()) return; const scale = table.getBoundingClientRect().width / table.offsetWidth; node.style.translate = `${(e.clientX-dragging.x)/scale}px ${(e.clientY-dragging.y)/scale}px`; };
-    node.onpointerup = e => {
-      if (dragging?.node !== node) return;
-      const dx = e.clientX-dragging.x, dy = e.clientY-dragging.y, rect = target?.getBoundingClientRect();
-      const success = active() && (axis ? (axis === 'up' ? -dy : Math.abs(dx)) > 45 : rect && e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom);
-      dragging = null; node.classList.remove('is-dragging'); node.style.translate = ''; if (success) { audio.sfx('pour'); done(); } else status.textContent = 'Coba tarik sampai ke area tujuan.';
+
+  function renderTutorial(items) {
+    const box = el('section', 'coffee-tutorial');
+    box.append(el('h1', '', 'Persiapan'));
+    const list = el('ul');
+    for (const [text, done] of items) {
+      const li = el('li', done ? 'is-done' : '', text);
+      list.append(li);
+    }
+    box.append(list);
+    return box;
+  }
+
+  function spawnBean(stream) {
+    const node = img(asset('biji_kopi'), 'coffee-bean-particle');
+    const startX = 785 + (Math.random() - 0.5) * 32;
+    const startY = 408 + (Math.random() - 0.5) * 16;
+    const endX = 700 + (Math.random() - 0.5) * 60;
+    node.style.left = startX + 'px';
+    node.style.top = startY + 'px';
+    stream.append(node);
+    activeBeans.push({
+      node,
+      x: startX,
+      y: startY,
+      vx: (endX - startX) * 1.45,
+      vy: 140 + Math.random() * 140,
+      rot: Math.random() * 360,
+      vrot: (Math.random() - 0.5) * 320
+    });
+  }
+
+  function renderPrep() {
+    stage.replaceChildren(meja, stepPill);
+    renderStepPill(0);
+
+    const s = state.step;
+    const sachet = el('button', 'coffee-sachet-wrap' + (s === 0 ? ' is-clickable' : ''));
+    sachet.type = 'button';
+    sachet.setAttribute('aria-label', s === 0 ? 'Buka bungkus kopi' : 'Bungkus kopi terbuka');
+    sachet.append(img(asset(s === 0 ? 'coffee_sachet_default' : 'coffee_sachet_opened')));
+
+    const tray = el('div', 'coffee-tray');
+    const trayImg = img(asset('tray_empty'));
+    tray.append(trayImg);
+
+    const tutorial = renderTutorial([
+      ['Buka bungkus kopi', s >= 1],
+      ['Tuangkan biji kopi di Tray', false]
+    ]);
+
+    stage.append(sachet, tutorial, tray);
+
+    if (s === 0) {
+      sachet.onclick = () => {
+        if (!active()) return;
+        audio.sfx('rip');
+        state.step = 1;
+        persist();
+        renderPrep();
+        const opened = stage.querySelector('.coffee-sachet-wrap');
+        opened?.classList.add('is-pop');
+      };
+      return;
+    }
+
+    pourLevel = 0;
+    pourProgress = 0;
+    pourCompleted = false;
+    pourTimer = 0;
+    activeBeans.length = 0;
+
+    const stream = el('div', 'coffee-pour-stream');
+    stage.insertBefore(stream, tray);
+
+    const slider = el('div', 'coffee-pour-slider');
+    slider.setAttribute('role', 'slider');
+    slider.setAttribute('tabindex', '0');
+    slider.setAttribute('aria-label', 'Tuangkan biji kopi');
+    slider.setAttribute('aria-valuemin', '0');
+    slider.setAttribute('aria-valuemax', '100');
+    slider.setAttribute('aria-valuenow', '0');
+
+    const track = el('div', 'coffee-pour-track');
+    const fill = el('div', 'coffee-pour-fill');
+    const thumb = el('div', 'coffee-pour-thumb');
+    track.append(fill, thumb);
+    slider.append(track);
+    stage.append(slider);
+
+    function setPour(value) {
+      pourLevel = Math.max(0, Math.min(1, value));
+      slider.style.setProperty('--pour', pourLevel);
+      slider.setAttribute('aria-valuenow', String(Math.round(pourLevel * 100)));
+      const tilt = -(pourLevel * 107);
+      sachet.style.setProperty('--tilt', tilt.toFixed(1) + 'deg');
+    }
+
+    let sliding = false;
+    function updateFromPointer(e) {
+      const rect = track.getBoundingClientRect();
+      const ratio = 1 - (e.clientY - rect.top) / rect.height;
+      setPour(ratio);
+    }
+
+    slider.onpointerdown = e => {
+      if (!active() || pourCompleted) return;
+      slider.setPointerCapture(e.pointerId);
+      sliding = true;
+      updateFromPointer(e);
     };
-    node.onpointercancel = () => { dragging = null; node.style.translate = ''; node.classList.remove('is-dragging'); };
-    node.onkeydown = e => { if (active() && ['Enter', ' '].includes(e.key)) { e.preventDefault(); done(); } };
+    slider.onpointermove = e => {
+      if (!sliding || !active() || pourCompleted) return;
+      updateFromPointer(e);
+    };
+    slider.onpointerup = slider.onpointercancel = () => { sliding = false; };
+    slider.onkeydown = e => {
+      if (!active() || pourCompleted) return;
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); setPour(pourLevel + 0.12); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); setPour(pourLevel - 0.12); }
+    };
+
+    stage._completePrep = () => {
+      if (pourCompleted) return;
+      pourCompleted = true;
+      sliding = false;
+      tray.classList.add('is-filled');
+      trayImg.src = asset('tray_fill');
+      const items = tutorial.querySelectorAll('li');
+      items[1]?.classList.add('is-done');
+      GameState.love += 5;
+      audio.sfx('heart');
+      persist();
+    };
   }
-  function meter(label, max = 100) { const n = el('progress'); n.max = max; n.value = progress; n.setAttribute('aria-label', label); table.append(n); return n; }
+
   function render() {
-    table.replaceChildren(); dragging = null; status.textContent = '';
-    const s = state.step, phase = s < 3 ? 0 : s < 7 ? 1 : s < 8 ? 2 : s < 12 ? 3 : 4;
-    title.textContent = s < 13 ? `FASE ${phase+1} · ${phases[phase]}` : 'Kopi buatanmu siap!';
-    hint.textContent = ['Geser tutup bungkus kopi ke samping.', 'Tarik biji kopi keluar dari sachet ke atas.', 'Seret biji kopi ke tray kosong.', 'Seret tray biji kopi ke body grinder.', 'Tarik handle ke atas body grinder.', 'Putar handle searah jarum jam sampai penuh.', 'Klik dan tahan bagian bawah grinder untuk membukanya.', 'Tekan ON, panaskan sampai 80°C, lalu matikan.', 'Seret bubuk dari bottom grinder ke filter driper.', 'Gerakkan ketel ke seluruh permukaan kopi untuk blooming.', 'Tunggu kopi terfilter selama 5 detik.', 'Klik driper untuk melepasnya dari server.', 'Geser slider ke atas untuk menuangkan kopi ke gelas.', 'Lima fase selesai · +25 hati'][s];
-    if (s === 0) drag(object('coffee_sachet_default', 40, 35), null, () => next(), 'side');
-    if (s === 1) { object('coffee_sachet_opened', 40, 40); drag(beans(42, 35), null, () => next(), 'up'); }
-    if (s === 2) { const target = object('tray_empty', 65, 45); drag(beans(25, 35), target, () => next(true)); }
-    if (s === 3) { const target = object('body_grinder', 65, 35); drag(object('tray_fill', 20, 40), target, () => next()); }
-    if (s === 4) { const target = object('body_grinder', 60, 45); drag(object('handle_standby', 20, 20), target, () => next()); }
-    if (s === 5) {
-      object('body_grinder', 45, 45); const handle = object('handle_standby', 45, 15), bar = meter('Progres gilingan'); let angle = null;
-      const angleAt = e => { const r = table.getBoundingClientRect(); return Math.atan2(e.clientY-(r.top+r.height*.4), e.clientX-(r.left+r.width*.5)); };
+    if (state.step <= 1) { renderPrep(); return; }
+
+    stage.replaceChildren(meja, stepPill);
+    const s = state.step;
+    const phase = s < 6 ? 1 : s < 7 ? 2 : s < 11 ? 3 : 4;
+    renderStepPill(phase);
+
+    const panel = el('section', 'coffee-panel');
+    const title = el('h1');
+    const hint = el('p', 'coffee-hint');
+    const table = el('div', 'coffee-table');
+    const status = el('p', 'coffee-status');
+    status.setAttribute('role', 'status');
+    panel.append(title, hint, table, status);
+    stage.append(panel);
+
+    dragging = null;
+
+    function object(name, x, y, label = name) {
+      const node = el('button', 'coffee-object');
+      node.type = 'button';
+      node.setAttribute('aria-label', label);
+      node.style.left = x + '%';
+      node.style.top = y + '%';
+      node.append(img(asset(name), '', label));
+      table.append(node);
+      return node;
+    }
+
+    function drag(node, target, done, axis) {
+      node.onpointerdown = e => { if (!active()) return; node.setPointerCapture(e.pointerId); dragging = { node, x: e.clientX, y: e.clientY }; node.classList.add('is-dragging'); };
+      node.onpointermove = e => { if (dragging?.node !== node || !active()) return; const scale = table.getBoundingClientRect().width / table.offsetWidth; node.style.translate = `${(e.clientX - dragging.x) / scale}px ${(e.clientY - dragging.y) / scale}px`; };
+      node.onpointerup = e => {
+        if (dragging?.node !== node) return;
+        const dx = e.clientX - dragging.x, dy = e.clientY - dragging.y, rect = target?.getBoundingClientRect();
+        const success = active() && (axis ? (axis === 'up' ? -dy : Math.abs(dx)) > 45 : rect && e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom);
+        dragging = null; node.classList.remove('is-dragging'); node.style.translate = '';
+        if (success) { audio.sfx('pour'); done(); } else status.textContent = 'Coba tarik sampai ke area tujuan.';
+      };
+      node.onpointercancel = () => { dragging = null; node.style.translate = ''; node.classList.remove('is-dragging'); };
+      node.onkeydown = e => { if (active() && ['Enter', ' '].includes(e.key)) { e.preventDefault(); done(); } };
+    }
+
+    function meter(label, max = 100) {
+      const n = el('progress');
+      n.max = max;
+      n.value = progress;
+      n.setAttribute('aria-label', label);
+      table.append(n);
+      return n;
+    }
+
+    title.textContent = s < 12 ? `FASE ${phase + 1} · ${phases[phase]}` : 'Kopi buatanmu siap!';
+    hint.textContent = [
+      '', '',
+      'Seret tray biji kopi ke body grinder.',
+      'Tarik handle ke atas body grinder.',
+      'Putar handle searah jarum jam sampai penuh.',
+      'Klik dan tahan bagian bawah grinder untuk membukanya.',
+      'Tekan ON, panaskan sampai 80°C, lalu matikan.',
+      'Seret bubuk dari bottom grinder ke filter driper.',
+      'Gerakkan ketel ke seluruh permukaan kopi untuk blooming.',
+      'Tunggu kopi terfilter selama 5 detik.',
+      'Klik driper untuk melepasnya dari server.',
+      'Geser slider ke atas untuk menuangkan kopi ke gelas.',
+      'Lima fase selesai · +25 hati'
+    ][s];
+
+    if (s === 2) { const target = object('body_grinder', 65, 35); drag(object('tray_fill', 20, 40), target, () => next()); }
+    if (s === 3) { const target = object('body_grinder', 60, 45); drag(object('handle_standby', 20, 20), target, () => next()); }
+    if (s === 4) {
+      object('body_grinder', 45, 45);
+      const handle = object('handle_standby', 45, 15), bar = meter('Progres gilingan');
+      let angle = null;
+      const angleAt = e => { const r = table.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height * .4), e.clientX - (r.left + r.width * .5)); };
       handle.onpointerdown = e => { if (!active()) return; handle.setPointerCapture(e.pointerId); angle = angleAt(e); handle.firstChild.src = asset('handle_rotating').replace('.png', '.gif'); };
-      handle.onpointermove = e => { if (angle === null || !active()) return; const a = angleAt(e), delta = Math.atan2(Math.sin(a-angle), Math.cos(a-angle)); angle = a; if (delta > 0 && delta < 1) { progress += delta / (Math.PI*6)*100; bar.value = progress; if (progress >= 100) next(); } };
+      handle.onpointermove = e => { if (angle === null || !active()) return; const a = angleAt(e), delta = Math.atan2(Math.sin(a - angle), Math.cos(a - angle)); angle = a; if (delta > 0 && delta < 1) { progress += delta / (Math.PI * 6) * 100; bar.value = progress; if (Math.random() < 0.2) audio.sfx('grind'); if (progress >= 100) next(); } };
       handle.onpointerup = handle.onpointercancel = () => { angle = null; if (handle.isConnected) handle.firstChild.src = asset('handle_standby'); };
-      handle.onkeydown = e => { if (active() && e.key === 'ArrowRight') { e.preventDefault(); bar.value = progress = Math.min(100, progress+5); audio.sfx('grind'); if (progress === 100) next(); } };
+      handle.onkeydown = e => { if (active() && e.key === 'ArrowRight') { e.preventDefault(); bar.value = progress = Math.min(100, progress + 5); audio.sfx('grind'); if (progress === 100) next(); } };
+    }
+    if (s === 5) {
+      const body = object('body_grinder', 45, 20), handle = object('handle_standby', 45, 0), bottom = object('bottom_grinder', 45, 60);
+      meter('Membuka grinder');
+      const start = () => { if (active()) heating = true; }, stop = () => { heating = false; progress = 0; };
+      bottom.onpointerdown = e => { bottom.setPointerCapture(e.pointerId); start(); };
+      bottom.onpointerup = bottom.onpointercancel = stop;
+      bottom.onkeydown = e => { if ([' ', 'Enter'].includes(e.key)) { e.preventDefault(); start(); } };
+      bottom.onkeyup = stop;
+      body.classList.add('grinder-body');
+      handle.classList.add('grinder-body');
     }
     if (s === 6) {
-      const body = object('body_grinder', 45, 20), handle = object('handle_standby', 45, 0), bottom = object('bottom_grinder', 45, 60); meter('Membuka grinder');
-      const start = () => { if (active()) heating = true; }, stop = () => { heating = false; progress = 0; };
-      bottom.onpointerdown = e => { bottom.setPointerCapture(e.pointerId); start(); }; bottom.onpointerup = bottom.onpointercancel = stop;
-      bottom.onkeydown = e => { if ([' ', 'Enter'].includes(e.key)) { e.preventDefault(); start(); } }; bottom.onkeyup = stop;
-      body.classList.add('grinder-body'); handle.classList.add('grinder-body');
+      object('kompor', 45, 50);
+      object('cattle', 45, 15);
+      const on = el('button', 'coffee-power', heating ? 'OFF' : 'ON');
+      on.classList.toggle('is-on', heating);
+      on.onclick = () => { if (!active()) return; heating = !heating; audio.sfx('click'); if (!heating && state.temperature >= 80) next(true); else render(); };
+      table.append(on);
+      meter('Suhu air');
     }
-    if (s === 7) { object('kompor', 45, 50); object('cattle', 45, 15); const on = el('button', 'coffee-power', heating ? 'OFF' : 'ON'); on.classList.toggle('is-on', heating); on.onclick = () => { if (!active()) return; heating = !heating; audio.sfx('click'); if (!heating && state.temperature >= 80) next(true); else render(); }; table.append(on); meter('Suhu air'); }
-    if (s === 8) { const target = object('driper_server_empty', 65, 40); const bottom = object('bottom_grinder', 20, 40); bottom.append(el('span', 'coffee-grounds', '••••')); drag(bottom, target, () => next()); }
-    if (s === 9) {
-      const driper = object('driper_standby', 42, 25), kettle = object('cattle', 10, 25); driper.classList.add('coffee-top'); meter('Pemerataan air');
-      const covered = new Set(); let pouring = false;
+    if (s === 7) { const target = object('driper_server_empty', 65, 40); const bottom = object('bottom_grinder', 20, 40); bottom.append(el('span', 'coffee-grounds', '••••')); drag(bottom, target, () => next()); }
+    if (s === 8) {
+      const driper = object('driper_standby', 42, 25), kettle = object('cattle', 10, 25);
+      driper.classList.add('coffee-top');
+      meter('Pemerataan air');
+      const covered = new Set();
+      let pouring = false;
       kettle.onpointerdown = e => { if (!active()) return; kettle.setPointerCapture(e.pointerId); pouring = true; };
       kettle.onpointermove = e => {
         if (!pouring || !active() || (state.overheated && !state.cooled)) return;
-        const r = driper.getBoundingClientRect(), t = table.getBoundingClientRect(); kettle.style.left = ((e.clientX-t.left)/t.width*100-8)+'%'; kettle.style.top = ((e.clientY-t.top)/t.height*100-10)+'%'; kettle.classList.add('is-pouring');
-        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { covered.add(Math.min(2, Math.floor((e.clientX-r.left)/r.width*3))+3*Math.min(2, Math.floor((e.clientY-r.top)/r.height*3))); progress = covered.size/9*100; table.querySelector('progress').value = progress; audio.sfx('pour'); if (covered.size === 9) next(); }
+        const r = driper.getBoundingClientRect(), t = table.getBoundingClientRect();
+        kettle.style.left = ((e.clientX - t.left) / t.width * 100 - 8) + '%';
+        kettle.style.top = ((e.clientY - t.top) / t.height * 100 - 10) + '%';
+        kettle.classList.add('is-pouring');
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+          covered.add(Math.min(2, Math.floor((e.clientX - r.left) / r.width * 3)) + 3 * Math.min(2, Math.floor((e.clientY - r.top) / r.height * 3)));
+          progress = covered.size / 9 * 100;
+          table.querySelector('progress').value = progress;
+          audio.sfx('pour');
+          if (covered.size === 9) next();
+        }
       };
       kettle.onpointerup = kettle.onpointercancel = () => { pouring = false; kettle.classList.remove('is-pouring'); };
       kettle.onkeydown = e => { if (active() && e.key === 'ArrowRight' && (!state.overheated || state.cooled)) { e.preventDefault(); table.querySelector('progress').value = progress += 12; if (progress >= 100) next(); } };
     }
-    if (s === 10) { object('driper_fill', 45, 20); object('server_fill_full', 45, 55); }
-    if (s === 11) { object('server_fill_full', 45, 50); const d = object('driper_fill', 45, 10); d.onclick = () => { if (active()) next(true); }; }
-    if (s === 12) {
-      const server = object('server_fill_full', 30, 20), glass = el('div', 'coffee-glass'); glass.setAttribute('aria-label', 'Gelas kosong'); table.append(glass);
-      const slider = el('input', 'coffee-slider'); slider.type = 'range'; slider.min = 0; slider.max = 100; slider.value = 0; slider.setAttribute('aria-label', 'Tuang kopi ke gelas');
-      slider.oninput = () => { if (!active()) return; progress = Math.max(progress, Number(slider.value)); slider.value = progress; glass.style.setProperty('--fill', progress+'%'); server.style.rotate = (progress*.65)+'deg'; if (progress >= 100) next(true); }; table.append(slider);
+    if (s === 9) { object('driper_fill', 45, 20); object('server_fill_full', 45, 55); }
+    if (s === 10) { object('server_fill_full', 45, 50); const d = object('driper_fill', 45, 10); d.onclick = () => { if (active()) next(true); }; }
+    if (s === 11) {
+      const server = object('server_fill_full', 30, 20), glass = el('div', 'coffee-glass');
+      glass.setAttribute('aria-label', 'Gelas kosong');
+      table.append(glass);
+      const slider = el('input', 'coffee-slider');
+      slider.type = 'range'; slider.min = 0; slider.max = 100; slider.value = 0;
+      slider.setAttribute('aria-label', 'Tuang kopi ke gelas');
+      slider.oninput = () => {
+        if (!active()) return;
+        progress = Math.max(progress, Number(slider.value));
+        slider.value = progress;
+        glass.style.setProperty('--fill', progress + '%');
+        server.style.rotate = (progress * .65) + 'deg';
+        if (Math.random() < 0.25) audio.sfx('pour');
+        if (progress >= 100) next(true);
+      };
+      table.append(slider);
     }
-    if (s === 13) { const glass = el('div', 'coffee-glass'); glass.style.setProperty('--fill', '100%'); table.append(glass); const b = el('button', 'button coffee-continue', 'Lanjut Ngopi Bareng'); b.onclick = () => m.go('story_coffee'); table.append(b); }
+    if (s === 12) {
+      const glass = el('div', 'coffee-glass');
+      glass.style.setProperty('--fill', '100%');
+      table.append(glass);
+      const b = el('button', 'button coffee-continue', 'Lanjut Ngopi Bareng');
+      b.onclick = () => m.go('story_coffee');
+      table.append(b);
+    }
   }
+
   function tick(now) {
-    const dt = Math.min((now-last)/1000, .1); last = now;
+    const dt = Math.min((now - last) / 1000, .1);
+    last = now;
     if (active()) {
-      if (state.step === 6 && heating) { progress += dt*70; table.querySelector('progress').value = progress; if (progress >= 100) { heating = false; table.querySelectorAll('.grinder-body').forEach(n => n.classList.add('coffee-exit')); timer += dt; if (timer >= .6) next(true); else heating = true; } }
-      if (state.step === 7) { if (heating) { state.temperature = Math.min(100, state.temperature+dt*8); if (state.temperature === 100) state.overheated = true; } table.querySelector('progress').value = state.temperature; status.textContent = `${Math.floor(state.temperature)}°C · ${heating ? 'Kompor menyala' : 'Kompor mati'}`; }
-      if (state.step === 9 && state.overheated && !state.cooled) { timer += dt; status.textContent = `Air terlalu panas. Stabil di 80°C dalam ${Math.ceil(10-timer)} detik`; if (timer >= 10) { state.cooled = true; state.temperature = 80; status.textContent = '80°C · Siap blooming'; persist(); } }
-      if (state.step === 10) { timer += dt; status.textContent = '00:' + String(Math.max(0, Math.ceil(5-timer))).padStart(2, '0'); if (timer >= 5) next(); }
+      if (state.step === 1) {
+        const stream = stage.querySelector('.coffee-pour-stream');
+        if (!pourCompleted && pourLevel >= 0.32 && stream) {
+          pourProgress += dt * (0.45 + pourLevel * 0.65);
+          beanSpawnTimer += dt;
+          beanSoundTimer += dt;
+          if (beanSpawnTimer >= 0.055) {
+            beanSpawnTimer = 0;
+            spawnBean(stream);
+          }
+          if (beanSoundTimer >= 0.11) {
+            beanSoundTimer = 0;
+            audio.sfx('bean');
+          }
+          if (pourProgress >= 1) stage._completePrep?.();
+        }
+        for (let i = activeBeans.length - 1; i >= 0; i--) {
+          const b = activeBeans[i];
+          b.vy += 980 * dt;
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.rot += b.vrot * dt;
+          b.node.style.left = b.x + 'px';
+          b.node.style.top = b.y + 'px';
+          b.node.style.transform = `rotate(${b.rot.toFixed(0)}deg)`;
+          if (b.y >= 845) {
+            b.node.remove();
+            activeBeans.splice(i, 1);
+          }
+        }
+        if (pourCompleted) {
+          pourTimer += dt;
+          if (pourTimer >= 1.1) {
+            state.step = 2;
+            persist();
+            render();
+          }
+        }
+      }
+      if (state.step === 5 && heating) {
+        const bar = stage.querySelector('progress');
+        progress += dt * 70;
+        if (bar) bar.value = progress;
+        if (progress >= 100) {
+          heating = false;
+          stage.querySelectorAll('.grinder-body').forEach(n => n.classList.add('coffee-exit'));
+          timer += dt;
+          if (timer >= .6) next(true); else heating = true;
+        }
+      }
+      if (state.step === 6) {
+        const bar = stage.querySelector('progress'), st = stage.querySelector('.coffee-status');
+        if (heating) {
+          state.temperature = Math.min(100, state.temperature + dt * 8);
+          if (state.temperature === 100) state.overheated = true;
+        }
+        if (bar) bar.value = state.temperature;
+        if (st) st.textContent = `${Math.floor(state.temperature)}°C · ${heating ? 'Kompor menyala' : 'Kompor mati'}`;
+      }
+      if (state.step === 8 && state.overheated && !state.cooled) {
+        const st = stage.querySelector('.coffee-status');
+        timer += dt;
+        if (st) st.textContent = `Air terlalu panas. Stabil di 80°C dalam ${Math.ceil(10 - timer)} detik`;
+        if (timer >= 10) {
+          state.cooled = true;
+          state.temperature = 80;
+          if (st) st.textContent = '80°C · Siap blooming';
+          persist();
+        }
+      }
+      if (state.step === 9) {
+        const st = stage.querySelector('.coffee-status');
+        timer += dt;
+        if (st) st.textContent = '00:' + String(Math.max(0, Math.ceil(5 - timer))).padStart(2, '0');
+        if (timer >= 5) next();
+      }
     }
     raf = requestAnimationFrame(tick);
   }
-  render(); raf = requestAnimationFrame(tick);
+
+  render();
+  raf = requestAnimationFrame(tick);
   return withHUD(root, () => { cancelAnimationFrame(raf); dragging = null; });
 });
