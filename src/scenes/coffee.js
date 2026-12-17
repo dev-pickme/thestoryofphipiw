@@ -629,6 +629,10 @@ export default scene((m, root) => {
       tutorialItems[1]?.classList.add('is-done');
       promptBox.hidden = true;
       powerBtn.disabled = true;
+      kompor.classList.add('is-leaving');
+      thermo.classList.add('is-leaving');
+      cattle.classList.add('is-moving-to-bloom');
+      later(() => audio.sfx('place'), 760);
 
       const isOver80 = Math.floor(state.temperature) > 80;
       const reward = isOver80 ? 3 : 5;
@@ -1262,7 +1266,7 @@ export default scene((m, root) => {
         }
         if (heatDone) {
           heatFinishTimer += dt;
-          if (heatFinishTimer >= 1.0) {
+          if (heatFinishTimer >= 1.1) {
             state.step = 7;
             persist();
             render();

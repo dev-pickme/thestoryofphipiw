@@ -77,7 +77,7 @@ try {
   await page.locator('.coffee-stove-power').click();
   await page.waitForFunction(() => document.querySelector('.coffee-thermo-badge')?.textContent === '80°', { timeout: 14000 });
   await page.locator('.coffee-stove-power').click();
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(1300);
   assert.equal((await flag()).step, 7);
   assert.equal(await love(), 20);
 

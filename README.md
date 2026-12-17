@@ -224,6 +224,7 @@ Referensi desain: [Persiapan 72:3443](https://www.figma.com/design/FLSICZtml6tA6
 
 - Versi game diperbarui menjadi `2.6.e` di `index.html` dan paket menjadi `2.6.5` di `package.json`, diperbarui di lokal lalu di-push ke branch `dev` GitHub.
 - **Fase 2 (Catch Cup)**: durasi tahan `Catch Cup` dipersingkat dari 3 detik menjadi **2 detik** (*Tahan Catch Cup selama 2 detik*).
+- **Fase 3 (Memanaskan Air)**: animasi `kompor` fade-in saat masuk dan fade-out saat selesai, serta animasi peletakan `catle` berpindah ke sisi kanan (`1209px, 539px`) sebelum masuk Fase 4.
 - **Fase 4 (Blooming)**:
   - Posisi aliran air (`bloom-water`) disesuaikan tepat ke ujung corong `catle` (`949px, 315px`) dengan osilasi lembut agar aliran selalu menempel pada ujung corong saat bergerak kiri-kanan.
   - Setelah driper dilepas, server berisi kopi beranimasi berpindah halus ke posisi tuang Fase 5 (`969px, 410px`).
