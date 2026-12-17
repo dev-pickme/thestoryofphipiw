@@ -249,6 +249,40 @@
   scale: 1.08;
 }
 
+/* Keep transparent item wrappers free of default button backgrounds, borders, and box outlines */
+.coffee-sachet-wrap,
+.coffee-sachet-wrap:disabled,
+.coffee-sachet-wrap:active:not(:disabled),
+.coffee-tray-drag,
+.coffee-tray-drag:disabled,
+.coffee-tray-drag:active:not(:disabled),
+.coffee-bottom-grinder,
+.coffee-bottom-grinder:disabled,
+.coffee-bottom-grinder:active:not(:disabled),
+.coffee-handle-hitbox,
+.coffee-handle-hitbox:disabled,
+.coffee-handle-hitbox:active:not(:disabled),
+.coffee-grind-hitbox,
+.coffee-grind-hitbox:disabled,
+.coffee-grind-hitbox:active:not(:disabled),
+.coffee-object,
+.coffee-object:disabled,
+.coffee-object:active:not(:disabled) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.coffee-sachet-wrap:focus-visible,
+.coffee-tray-drag:focus-visible,
+.coffee-bottom-grinder:focus-visible,
+.coffee-handle-hitbox:focus-visible,
+.coffee-grind-hitbox:focus-visible,
+.coffee-object:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 12px #ffd176);
+}
+
 /* Fase 2: Menghaluskan Beans (1:1 Figma) */
 .coffee-progress-wrap {
   width: 100%;
