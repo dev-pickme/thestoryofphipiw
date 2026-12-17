@@ -223,7 +223,11 @@ Referensi desain: [Persiapan 72:3443](https://www.figma.com/design/FLSICZtml6tA6
 ## Revisi 2.6.e
 
 - Versi game diperbarui menjadi `2.6.e` di `index.html` dan paket menjadi `2.6.5` di `package.json`, diperbarui di lokal lalu di-push ke branch `dev` GitHub.
-- **Fase 4 (Blooming)**: posisi aliran air (`bloom-water`) disesuaikan tepat ke ujung corong `catle` (`949px, 315px`) dengan osilasi lembut agar aliran selalu menempel pada ujung corong saat bergerak kiri-kanan.
+- **Fase 2 (Catch Cup)**: durasi tahan `Catch Cup` dipersingkat dari 3 detik menjadi **2 detik** (*Tahan Catch Cup selama 2 detik*).
+- **Fase 4 (Blooming)**:
+  - Posisi aliran air (`bloom-water`) disesuaikan tepat ke ujung corong `catle` (`949px, 315px`) dengan osilasi lembut agar aliran selalu menempel pada ujung corong saat bergerak kiri-kanan.
+  - Setelah driper dilepas, server berisi kopi beranimasi berpindah halus ke posisi tuang Fase 5 (`969px, 410px`).
 - **Fase 5 (Sajikan Kopi) 1:1 Figma (`72:3665`, `86:2462`, `86:2517`)**:
+  - `glass_empty.png` beranimasi masuk dari sisi kanan layar menuju tengah meja saat memasuki fase.
   - Memakai slider vertikal bersama (`mountPourSlider`) untuk memiringkan `server_fill_full.png` secara halus hingga `-66deg` (`transform-origin: 15% 11%`). Semakin tinggi slider semakin deras aliran kopi melengkung (`SVG` path + sorotan cairan) yang keluar tepat dari ujung corong server menuju mulut cangkir, dan aliran langsung berhenti saat slider diturunkan.
   - Animasi pengisian bertahap dari `glass_empty.png` ke `glass_fill.png` (ditambah preload kedua aset di `src/assets/manifest.js`) beserta efek riak di permukaan kopi cangkir, SFX `pour` / `ting` / `heart`, kartu progres *Isi gelas sampai penuh* yang berubah hijau saat penuh, animasi keluar server & slider, serta tombol **Lanjut Ngopi Bareng** menuju `story_coffee`.

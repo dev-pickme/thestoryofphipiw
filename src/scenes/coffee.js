@@ -482,7 +482,7 @@ export default scene((m, root) => {
       detachTimer = 0;
 
       const meterBox = el('div', 'coffee-grind-meter');
-      const meterLabel = el('span', '', 'Tahan Catch Cup selama 3 detik');
+      const meterLabel = el('span', '', 'Tahan Catch Cup selama 2 detik');
       const meterWrap = el('div', 'coffee-progress-wrap');
       const meterFill = el('div', 'coffee-progress-fill');
       meterFill.style.setProperty('--progress', '0');
@@ -502,10 +502,10 @@ export default scene((m, root) => {
         bottom.classList.remove('is-holding');
         meterFill.style.setProperty('--progress', '0');
         meterFill.classList.remove('is-done');
-        meterLabel.textContent = 'Tahan Catch Cup selama 3 detik';
+        meterLabel.textContent = 'Tahan Catch Cup selama 2 detik';
       };
 
-      bottom.onpointerdown = e => { bottom.setPointerCapture(e.pointerId); startHold(); };
+      bottom.onpointerdown = e => { try { bottom.setPointerCapture(e.pointerId); } catch {} startHold(); };
       bottom.onpointerup = bottom.onpointercancel = stopHold;
       bottom.onkeydown = e => { if ([' ', 'Enter'].includes(e.key)) { e.preventDefault(); startHold(); } };
       bottom.onkeyup = stopHold;
@@ -513,7 +513,7 @@ export default scene((m, root) => {
       stage._updateHold = ratio => {
         meterFill.style.setProperty('--progress', Math.min(1, ratio).toFixed(3));
         if (ratio >= 1) meterFill.classList.add('is-done');
-        meterLabel.textContent = ratio >= 1 ? 'Catch Cup terbuka!' : 'Tahan Catch Cup selama 3 detik';
+        meterLabel.textContent = ratio >= 1 ? 'Catch Cup terbuka!' : 'Tahan Catch Cup selama 2 detik';
       };
 
       stage._completeDetach = () => {
@@ -1026,7 +1026,8 @@ export default scene((m, root) => {
         toast.style.left = '960px';
         stage.append(toast);
         persist();
-        later(() => { state.step = 11; state.bloom = 0; persist(); render(); }, 1050);
+        later(() => { serverPart.classList.add('is-moving'); }, 360);
+        later(() => { state.step = 11; state.bloom = 0; persist(); render(); }, 1140);
       };
       hit.onclick = release;
     }
@@ -1050,7 +1051,7 @@ export default scene((m, root) => {
     ], 'Sajikan Kopi');
     const taskItem = tutorial.querySelector('li');
 
-    const glassWrap = el('div', 'serve-glass-wrap');
+    const glassWrap = el('div', 'serve-glass-wrap' + (finished ? '' : ' is-entering'));
     const glassEmpty = img(asset('glass_empty'), 'serve-glass-empty');
     const glassFill = img(asset('glass_fill'), 'serve-glass-fill');
     glassFill.style.setProperty('--fill', finished ? '1' : '0');
@@ -1239,8 +1240,8 @@ export default scene((m, root) => {
             grindSoundTimer = 0;
             audio.sfx('grind');
           }
-          stage._updateHold?.(holdTime / 3);
-          if (holdTime >= 3) stage._completeDetach?.();
+          stage._updateHold?.(holdTime / 2);
+          if (holdTime >= 2) stage._completeDetach?.();
         }
         if (holdCompleted) {
           detachTimer += dt;

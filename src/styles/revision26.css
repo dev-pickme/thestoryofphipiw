@@ -924,6 +924,16 @@
   clip-path: inset(358px 0 0 0);
 }
 
+.bloom-server.is-moving {
+  clip-path: none;
+  overflow: visible;
+}
+
+.bloom-server.is-moving > img:first-child {
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
 .bloom-server-fill {
   position: absolute;
   left: 152px;
@@ -933,7 +943,13 @@
   max-width: none;
   opacity: clamp(0, calc(var(--coffee, 0) * 16), 1);
   clip-path: inset(calc(308px - var(--coffee, 0) * 134px) 0 0 0);
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s ease, transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bloom-server.is-moving .bloom-server-fill {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  transform: translate(224px, -280px);
 }
 
 .bloom-driper {
@@ -1205,6 +1221,15 @@
   height: 400px;
   pointer-events: none;
   z-index: 4;
+}
+
+.serve-glass-wrap.is-entering {
+  animation: serve-glass-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes serve-glass-in {
+  from { transform: translateX(calc(-50% + 1160px)); opacity: 0; }
+  to { transform: translateX(-50%); opacity: 1; }
 }
 
 .serve-glass-empty,

@@ -67,7 +67,7 @@ try {
 
   await page.locator('.coffee-bottom-grinder').focus();
   await page.keyboard.down('Space');
-  await page.waitForTimeout(3300);
+  await page.waitForTimeout(2300);
   await page.keyboard.up('Space');
   await page.waitForTimeout(1300);
   assert.equal((await flag()).step, 6);
@@ -124,11 +124,12 @@ try {
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/fase4_6.png' });
 
   await page.locator('.bloom-driper-hit').click();
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(1300);
   assert.equal((await flag()).step, 11);
   assert.equal(await love(), 25);
 
-  // Fase 5: Sajikan Kopi (1:1 Figma, smooth server pour stream + glass_empty -> glass_fill)
+  // Fase 5: Sajikan Kopi (1:1 Figma, glass_empty slides in from right, smooth server pour stream)
+  await page.waitForTimeout(700);
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/fase5_1.png' });
   const serveTrack = await page.locator('.coffee-pour-track').boundingBox();
   await page.mouse.click(serveTrack.x + serveTrack.width / 2, serveTrack.y + serveTrack.height * 0.14);
