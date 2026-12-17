@@ -113,6 +113,10 @@ export default scene((m, root) => {
     stage.append(sachet, tutorial, tray, trayFill);
 
     if (s === 0) {
+      const cue = el('div', 'coffee-direction-cue', 'Klik untuk buka bungkus ↓');
+      cue.style.left = '925px';
+      cue.style.top = '285px';
+      stage.append(cue);
       sachet.onclick = () => {
         if (!active()) return;
         audio.sfx('rip');
@@ -147,7 +151,10 @@ export default scene((m, root) => {
     const thumb = el('div', 'coffee-pour-thumb');
     track.append(fill, thumb);
     slider.append(track);
-    stage.append(slider);
+    const pourCue = el('div', 'coffee-direction-cue', 'Geser slider ke atas ↑');
+    pourCue.style.left = '1450px';
+    pourCue.style.top = '720px';
+    stage.append(slider, pourCue);
 
     function setPour(value) {
       pourLevel = Math.max(0, Math.min(1, value));
@@ -189,6 +196,7 @@ export default scene((m, root) => {
       if (pourCompleted) return;
       pourCompleted = true;
       sliding = false;
+      pourCue.remove();
       stage._setTrayFill(1);
       trayFill.classList.add('is-filled');
       const items = tutorial.querySelectorAll('li');
