@@ -16,5 +16,11 @@ export default manager => {
   { speaker:'partner', text:`Tapi hasilnya ${taste}. Aku suka kita bikin ini bareng.`, sprite:'default', bg:'caffee' },
   { speaker:'player', text:`Aku jadi penasaran dengan ${method}. Cara seduh bisa mengubah rasa kopi yang sama.`, sprite:'default', bg:'caffee' },
   { speaker:'partner', text:`Lain kali coba ${next}, yuk! Kita bandingkan rasanya sambil ngopi lagi.`, sprite:'default', bg:'caffee' }
- ], 'story_cafe_other_action')(manager);
+ ], () => {
+  if (GameState.flags.standaloneCoffee) {
+   delete GameState.flags.standaloneCoffee;
+   return 'main_menu';
+  }
+  return 'story_cafe_other_action';
+ })(manager);
 };
