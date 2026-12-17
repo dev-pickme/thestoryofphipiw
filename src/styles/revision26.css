@@ -593,7 +593,7 @@
 /* Fase 3: Memanaskan Air (1:1 Figma 72:3604, 83:1510, 83:1558) */
 .coffee-kompor {
   position: absolute;
-  left: 1072px;
+  left: 717px;
   top: 610px;
   width: 487px;
   height: 379px;
@@ -611,7 +611,7 @@
 
 .coffee-cattle {
   position: absolute;
-  left: 960px;
+  left: 605px;
   top: 354px;
   width: 711px;
   height: 446px;
@@ -648,7 +648,7 @@
 
 .coffee-steam {
   position: absolute;
-  left: 952px;
+  left: 597px;
   top: 335px;
   width: 90px;
   height: 90px;
@@ -682,7 +682,7 @@
 
 .coffee-stove-glow {
   position: absolute;
-  left: 1420px;
+  left: 1062px;
   top: 849px;
   width: 116px;
   height: 116px;
@@ -706,7 +706,7 @@
 
 .coffee-stove-power {
   position: absolute;
-  left: 1442px;
+  left: 1084px;
   top: 874px;
   width: 72px;
   height: 66px;
@@ -717,8 +717,8 @@
 
 .coffee-stove-prompt {
   position: absolute;
-  left: calc(50% + 507.5px);
-  top: calc(50% + 439px);
+  left: calc(50% + 371.5px);
+  top: calc(50% + 260px);
   transform: translate(-50%, -50%);
   background: #ffad00;
   border: 3px solid #302e29;
@@ -729,7 +729,7 @@
   color: #302e29;
   white-space: nowrap;
   z-index: 9;
-  cursor: pointer;
+  pointer-events: none;
 }
 
 .coffee-stove-prompt[hidden] {
@@ -820,7 +820,7 @@
 
 .coffee-heat-toast {
   position: absolute;
-  left: 1315px;
+  left: 960px;
   top: 280px;
   transform: translateX(-50%);
   background: #f2e8cf;

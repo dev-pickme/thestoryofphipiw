@@ -507,15 +507,14 @@ export default scene((m, root) => {
     powerBtn.type = 'button';
     powerBtn.setAttribute('aria-label', 'Tombol daya kompor');
 
-    const promptBtn = el('button', 'coffee-stove-prompt', 'Nyalakan kompor');
-    promptBtn.type = 'button';
+    const promptBox = el('div', 'coffee-stove-prompt', 'Nyalakan kompor');
 
     const thermo = el('div', 'coffee-thermo');
     const thermoFill = el('div', 'coffee-thermo-fill');
     const thermoBadge = el('div', 'coffee-thermo-badge', '0°');
     thermo.append(thermoFill, thermoBadge);
 
-    stage.append(catchCup, tutorial, kompor, cattle, steam, glow, powerBtn, promptBtn, thermo);
+    stage.append(catchCup, tutorial, kompor, cattle, steam, glow, powerBtn, promptBox, thermo);
 
     function updateThermo() {
       const temp = Math.floor(state.temperature);
@@ -541,10 +540,10 @@ export default scene((m, root) => {
         tutorialItems[0]?.classList.add('is-done');
         glow.classList.add('is-on');
         if (state.temperature >= 80) {
-          promptBtn.textContent = 'Matikan kompor';
-          promptBtn.hidden = false;
+          promptBox.textContent = 'Matikan kompor';
+          promptBox.hidden = false;
         } else {
-          promptBtn.hidden = true;
+          promptBox.hidden = true;
         }
         return;
       }
@@ -552,8 +551,8 @@ export default scene((m, root) => {
       if (state.temperature < 80) {
         heating = false;
         glow.classList.remove('is-on');
-        promptBtn.textContent = 'Nyalakan kompor';
-        promptBtn.hidden = false;
+        promptBox.textContent = 'Nyalakan kompor';
+        promptBox.hidden = false;
         return;
       }
 
@@ -564,7 +563,7 @@ export default scene((m, root) => {
       cattle.classList.remove('is-boiling');
       steam.classList.remove('is-active');
       tutorialItems[1]?.classList.add('is-done');
-      promptBtn.hidden = true;
+      promptBox.hidden = true;
       powerBtn.disabled = true;
 
       const isOver80 = Math.floor(state.temperature) > 80;
@@ -578,7 +577,6 @@ export default scene((m, root) => {
     }
 
     powerBtn.onclick = toggleStove;
-    promptBtn.onclick = toggleStove;
 
     stage._updateHeat = updateThermo;
     stage._onReach80 = () => {
@@ -587,8 +585,8 @@ export default scene((m, root) => {
       audio.sfx('ting');
       cattle.classList.add('is-boiling');
       steam.classList.add('is-active');
-      promptBtn.textContent = 'Matikan kompor';
-      promptBtn.hidden = false;
+      promptBox.textContent = 'Matikan kompor';
+      promptBox.hidden = false;
     };
 
     updateThermo();
