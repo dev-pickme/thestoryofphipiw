@@ -279,17 +279,19 @@
 
 .coffee-grind-meter {
   position: absolute;
-  left: 1038px;
-  top: 932px;
-  width: 340px;
+  left: calc(50% + 246px);
+  top: 938px;
+  transform: translateX(-50%);
+  width: 350px;
   background: #f2e8cf;
   border: 3px solid #302e29;
-  box-shadow: 2px 4px 0 #302e29;
-  padding: 10px 16px 12px;
+  filter: drop-shadow(2px 4px 0 #302e29);
+  padding: 12px 24px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
   font-size: 24px;
+  line-height: normal;
   color: #302e29;
   z-index: 8;
   pointer-events: none;

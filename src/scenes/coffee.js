@@ -211,12 +211,12 @@ export default scene((m, root) => {
     stage.replaceChildren(meja, stepPill);
     renderStepPill(1);
 
-    const s = state.step; // 2: drag tray, 3: drag handle, 4: rotate handle, 5: hold bottom 3s
+    const s = state.step; // 2: drag tray, 3: drag handle, 4: rotate handle, 5: hold Catch Cup 3s
     const tutorial = renderTutorial([
       ['Masukan biji kopi kedalam grinder', s >= 3],
       ['Tutup grinder dengan handle', s >= 4],
       ['Putar grinder untuk menghaluskan kopi', s >= 5],
-      ['Putar body grinder untuk membuka hasil gillingan biji kopi', false]
+      ['Putar Catch Cup untuk membuka hasil gillingan biji kopi', false]
     ], 'Menghaluskan Beans');
 
     const grinderUnit = el('div', 'coffee-grinder-unit');
@@ -226,7 +226,7 @@ export default scene((m, root) => {
     const bottom = el('button', 'coffee-bottom-grinder' + (s === 5 ? ' is-holdable' : ''));
     bottom.type = 'button';
     bottom.disabled = s !== 5;
-    bottom.setAttribute('aria-label', 'Bagian bawah grinder');
+    bottom.setAttribute('aria-label', 'Catch Cup');
     bottom.append(img(asset('bottom_grinder')));
 
     const handleStage = el('div', 'coffee-handle-stage' + (s >= 4 ? ' is-attached' : ''));
@@ -399,12 +399,13 @@ export default scene((m, root) => {
       holdCompleted = false;
       detachTimer = 0;
 
-      const meterBox = el('div', 'coffee-hold-meter');
-      const meterLabel = el('span', '', 'Tahan 3 detik');
-      const meterBar = el('div', 'coffee-hold-bar');
-      const meterFill = el('div', 'coffee-hold-fill');
-      meterBar.append(meterFill);
-      meterBox.append(meterLabel, meterBar);
+      const meterBox = el('div', 'coffee-grind-meter');
+      const meterLabel = el('span', '', 'Tahan Catch Cup selama 3 detik');
+      const meterWrap = el('div', 'coffee-progress-wrap');
+      const meterFill = el('div', 'coffee-progress-fill');
+      meterFill.style.setProperty('--progress', '0');
+      meterWrap.append(meterFill);
+      meterBox.append(meterLabel, meterWrap);
       stage.append(meterBox);
 
       const startHold = () => {
@@ -417,8 +418,9 @@ export default scene((m, root) => {
         holdingBottom = false;
         holdTime = 0;
         bottom.classList.remove('is-holding');
-        meterFill.style.setProperty('--hold', '0');
-        meterLabel.textContent = 'Tahan 3 detik';
+        meterFill.style.setProperty('--progress', '0');
+        meterFill.classList.remove('is-done');
+        meterLabel.textContent = 'Tahan Catch Cup selama 3 detik';
       };
 
       bottom.onpointerdown = e => { bottom.setPointerCapture(e.pointerId); startHold(); };
@@ -427,9 +429,9 @@ export default scene((m, root) => {
       bottom.onkeyup = stopHold;
 
       stage._updateHold = ratio => {
-        meterFill.style.setProperty('--hold', Math.min(1, ratio).toFixed(3));
-        const rem = Math.max(0, Math.ceil(3 - ratio * 3));
-        meterLabel.textContent = ratio >= 1 ? 'Terbuka!' : `Tahan ${rem} detik...`;
+        meterFill.style.setProperty('--progress', Math.min(1, ratio).toFixed(3));
+        if (ratio >= 1) meterFill.classList.add('is-done');
+        meterLabel.textContent = ratio >= 1 ? 'Catch Cup terbuka!' : 'Tahan Catch Cup selama 3 detik';
       };
 
       stage._completeDetach = () => {
