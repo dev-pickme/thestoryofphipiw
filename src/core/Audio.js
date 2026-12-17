@@ -52,6 +52,24 @@ class AudioManager {
       osc.start(t); osc.stop(t + 0.13);
       return;
     }
+    if (kind === 'ting') {
+      const osc2 = this.context.createOscillator(), gain2 = this.context.createGain();
+      osc.type = 'sine';
+      osc2.type = 'sine';
+      osc.frequency.setValueAtTime(1760, t);
+      osc2.frequency.setValueAtTime(3520, t);
+      gain.gain.setValueAtTime(0.045, t);
+      gain2.gain.setValueAtTime(0.02, t);
+      gain.gain.exponentialRampToValueAtTime(0.0005, t + 0.95);
+      gain2.gain.exponentialRampToValueAtTime(0.0005, t + 0.95);
+      osc.connect(gain); gain.connect(this.sfxBus);
+      osc2.connect(gain2); gain2.connect(this.sfxBus);
+      osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+      osc2.onended = () => { osc2.disconnect(); gain2.disconnect(); };
+      osc.start(t); osc.stop(t + 0.96);
+      osc2.start(t); osc2.stop(t + 0.96);
+      return;
+    }
     osc.type = 'sine';
     osc.frequency.value = kind === 'pour' ? 260 : kind === 'grind' ? 160 : kind === 'money' ? 1320 : kind === 'heart' ? 880 : kind === 'hover' ? 620 : 440;
     gain.gain.setValueAtTime(kind === 'hover' ? .018 : .035, t);

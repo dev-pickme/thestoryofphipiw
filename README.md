@@ -196,3 +196,11 @@ Referensi desain: [Persiapan 72:3443](https://www.figma.com/design/FLSICZtml6tA6
   - Indikator arah animasi memandu pemain menyeret `tray_fill` ke `body_grinder`, lalu menyeret `handle_standby` ke atas `body_grinder` hingga menyatu.
   - Saat memutar handle searah jarum jam, `handle_standby.png` berganti menjadi `handle_rotating.gif` beserta SFX `grind` dan kembali ke `handle_standby.png` saat berhenti berputar; progress bar di kartu `Menghaluskan Beans` berubah dari kuning (`#ffad00`) menjadi hijau (`#2c692b`) saat penuh.
   - Menahan `Catch Cup` selama 3 detik memisahkan bagian bawah dengan animasi ulir dan progress bar *Tahan Catch Cup selama 3 detik*, meluncurkan `body_grinder` + `handle` keluar layar, dan meletakkan `Catch Cup` berisi kopi halus ke meja kiri sebelum otomatis lanjut ke fase berikutnya.
+
+## Revisi 2.6.c
+
+- Versi game diperbarui menjadi `2.6.c` dan paket menjadi `2.6.3`, diperbarui di lokal lalu di-push ke branch `dev` GitHub.
+- **Fase 3 (Memanaskan Air)** dibangun ulang 1:1 dengan Figma (`72:3604`, `83:1510`, `83:1558`):
+  - `Catch Cup` tetap berada pada posisinya di meja kiri (`427px, 783px`), sementara `kompor.png` dan `cattle.png` masuk dengan animasi halus ke posisi 1:1 Figma beserta tombol `Nyalakan kompor` / `Matikan kompor` dan indikator suhu termometer vertikal di sisi kanan.
+  - Saat suhu mencapai `80°`, kettle bergetar dengan efek uap dan memicu efek suara `'Tiiiingggg'` (`ting`).
+  - Mematikan kompor tepat di `80°` memberikan `+5` hati, sedangkan jika air `> 80°` hadiah pada Fase 3 menjadi `+3` hati sebelum otomatis lanjut ke Fase 4.

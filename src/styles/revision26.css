@@ -265,6 +265,9 @@
 .coffee-grind-hitbox,
 .coffee-grind-hitbox:disabled,
 .coffee-grind-hitbox:active:not(:disabled),
+.coffee-stove-power,
+.coffee-stove-power:disabled,
+.coffee-stove-power:active:not(:disabled),
 .coffee-object,
 .coffee-object:disabled,
 .coffee-object:active:not(:disabled) {
@@ -278,6 +281,7 @@
 .coffee-bottom-grinder:focus-visible,
 .coffee-handle-hitbox:focus-visible,
 .coffee-grind-hitbox:focus-visible,
+.coffee-stove-power:focus-visible,
 .coffee-object:focus-visible {
   outline: none;
   filter: drop-shadow(0 0 12px #ffd176);
@@ -586,6 +590,250 @@
   transition: width 0.05s linear;
 }
 
+/* Fase 3: Memanaskan Air (1:1 Figma 72:3604, 83:1510, 83:1558) */
+.coffee-kompor {
+  position: absolute;
+  left: 1072px;
+  top: 610px;
+  width: 487px;
+  height: 379px;
+  pointer-events: none;
+  z-index: 4;
+  animation: heat-enter-kompor 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.coffee-kompor img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.coffee-cattle {
+  position: absolute;
+  left: 960px;
+  top: 354px;
+  width: 711px;
+  height: 446px;
+  pointer-events: none;
+  z-index: 5;
+  animation: heat-enter-cattle 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.coffee-cattle img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.coffee-cattle.is-boiling {
+  animation: cattle-shake 0.09s ease-in-out infinite alternate;
+}
+
+@keyframes heat-enter-kompor {
+  from { transform: translateY(90px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes heat-enter-cattle {
+  from { transform: translateY(-70px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes cattle-shake {
+  from { transform: translate(-3px, -2px) rotate(-1.2deg); }
+  to { transform: translate(3px, 2px) rotate(1.2deg); }
+}
+
+.coffee-steam {
+  position: absolute;
+  left: 952px;
+  top: 335px;
+  width: 90px;
+  height: 90px;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.coffee-steam.is-active {
+  opacity: 1;
+}
+
+.coffee-steam-puff {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.72);
+  animation: steam-rise 1.4s ease-out infinite;
+}
+
+.coffee-steam-puff:nth-child(2) { left: 16px; animation-delay: 0.45s; width: 18px; height: 18px; }
+.coffee-steam-puff:nth-child(3) { left: 6px; animation-delay: 0.9s; width: 20px; height: 20px; }
+
+@keyframes steam-rise {
+  0% { transform: translate(0, 20px) scale(0.5); opacity: 0; }
+  30% { opacity: 0.8; }
+  100% { transform: translate(-18px, -65px) scale(1.4); opacity: 0; }
+}
+
+.coffee-stove-glow {
+  position: absolute;
+  left: 1420px;
+  top: 849px;
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 68, 56, 0.85) 0%, rgba(255, 59, 48, 0.45) 45%, rgba(255, 59, 48, 0) 72%);
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.coffee-stove-glow.is-on {
+  opacity: 1;
+  animation: glow-pulse 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes glow-pulse {
+  from { transform: scale(0.95); opacity: 0.85; }
+  to { transform: scale(1.06); opacity: 1; }
+}
+
+.coffee-stove-power {
+  position: absolute;
+  left: 1442px;
+  top: 874px;
+  width: 72px;
+  height: 66px;
+  padding: 0;
+  cursor: pointer;
+  z-index: 8;
+}
+
+.coffee-stove-prompt {
+  position: absolute;
+  left: calc(50% + 507.5px);
+  top: calc(50% + 439px);
+  transform: translate(-50%, -50%);
+  background: #ffad00;
+  border: 3px solid #302e29;
+  filter: drop-shadow(2px 4px 0 #302e29);
+  padding: 12px;
+  font-size: 24px;
+  line-height: normal;
+  color: #302e29;
+  white-space: nowrap;
+  z-index: 9;
+  cursor: pointer;
+}
+
+.coffee-stove-prompt[hidden] {
+  display: none;
+}
+
+.coffee-thermo {
+  position: absolute;
+  left: calc(50% + 812px);
+  top: calc(50% + 69px);
+  transform: translate(-50%, -50%);
+  width: 24px;
+  height: 534px;
+  background: #eaedf0;
+  border: 3px solid #302e29;
+  filter: drop-shadow(2px 4px 0 #302e29);
+  padding: 3px;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.coffee-thermo-fill {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  height: calc(var(--temp, 0) * 522px);
+  background: #ffad00;
+  transition: height 0.08s linear, background 0.2s ease;
+}
+
+.coffee-thermo-fill::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  bottom: 2px;
+  width: 4px;
+  background: #ffda72;
+}
+
+.coffee-thermo-fill.is-ready {
+  background: #2c692b;
+}
+
+.coffee-thermo-fill.is-ready::after {
+  background: #579756;
+}
+
+.coffee-thermo-fill.is-hot {
+  background: #d9483b;
+}
+
+.coffee-thermo-fill.is-hot::after {
+  background: #ff7b70;
+}
+
+.coffee-thermo-badge {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--temp, 0) * 484px - 10px);
+  transform: translateX(-50%);
+  width: 50px;
+  height: 50px;
+  border-radius: 100px;
+  background: #579756;
+  border: 2px solid #302e29;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  line-height: normal;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #302e29;
+  transition: bottom 0.08s linear, background 0.2s ease;
+}
+
+.coffee-thermo-badge.is-warming {
+  background: #ffda72;
+  color: #302e29;
+  text-shadow: none;
+}
+
+.coffee-thermo-badge.is-hot {
+  background: #d9483b;
+  color: #ffffff;
+}
+
+.coffee-heat-toast {
+  position: absolute;
+  left: 1315px;
+  top: 280px;
+  transform: translateX(-50%);
+  background: #f2e8cf;
+  border: 3px solid #302e29;
+  box-shadow: 2px 4px 0 #302e29;
+  padding: 10px 20px;
+  font-size: 28px;
+  color: #302e29;
+  white-space: nowrap;
+  z-index: 9;
+  pointer-events: none;
+}
+
 /* Fase 2-5 workspace above the table */
 .coffee-panel {
   position: absolute;
@@ -640,6 +888,6 @@
 @keyframes coffee-exit { to { transform: translateY(-600px) rotate(-25deg); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .coffee-object, .coffee-sachet-wrap, .coffee-pour-thumb { transition: none; }
-  .coffee-exit, .coffee-sachet-wrap.is-pop, .coffee-tray.is-filled { animation: none; }
+  .coffee-object, .coffee-sachet-wrap, .coffee-pour-thumb, .coffee-thermo-fill, .coffee-thermo-badge { transition: none; }
+  .coffee-exit, .coffee-sachet-wrap.is-pop, .coffee-tray.is-filled, .coffee-kompor, .coffee-cattle, .coffee-cattle.is-boiling, .coffee-steam-puff { animation: none; }
 }

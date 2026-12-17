@@ -23,6 +23,7 @@ export default scene((m, root) => {
   let progress = 0, heating = false, timer = 0, raf, last = performance.now(), dragging = null;
   let pourLevel = 0, pourProgress = 0, pourCompleted = false, pourTimer = 0, beanSpawnTimer = 0, beanSoundTimer = 0;
   let grindIdleTimer = 0, grindSoundTimer = 0, holdTime = 0, holdingBottom = false, holdCompleted = false, detachTimer = 0, isRotatingGif = false;
+  let heatDone = false, heatFinishTimer = 0, dingPlayed = false;
   const activeBeans = [];
 
   const active = () => !m.paused && !document.hidden && !document.body.classList.contains('mobile-portrait');
@@ -468,9 +469,135 @@ export default scene((m, root) => {
     }
   }
 
+  function renderHeat() {
+    stage.replaceChildren(meja, stepPill);
+    renderStepPill(2);
+
+    heating = false;
+    heatDone = false;
+    heatFinishTimer = 0;
+    dingPlayed = false;
+    state.temperature = 0;
+    state.overheated = false;
+
+    const catchCup = el('button', 'coffee-bottom-grinder is-detached');
+    catchCup.type = 'button';
+    catchCup.disabled = true;
+    catchCup.setAttribute('aria-label', 'Catch Cup');
+    catchCup.append(img(asset('bottom_grinder')));
+
+    const tutorial = renderTutorial([
+      ['Hidupkan kompor elektrik', false],
+      ['Tunggu air panas hingga 80° dan matikan kompor', false]
+    ], 'Memanaskan Air');
+    const tutorialItems = tutorial.querySelectorAll('li');
+
+    const kompor = el('div', 'coffee-kompor');
+    kompor.append(img(asset('kompor')));
+
+    const cattle = el('div', 'coffee-cattle');
+    cattle.append(img(asset('cattle')));
+
+    const steam = el('div', 'coffee-steam');
+    steam.append(el('span', 'coffee-steam-puff'), el('span', 'coffee-steam-puff'), el('span', 'coffee-steam-puff'));
+
+    const glow = el('div', 'coffee-stove-glow');
+
+    const powerBtn = el('button', 'coffee-stove-power');
+    powerBtn.type = 'button';
+    powerBtn.setAttribute('aria-label', 'Tombol daya kompor');
+
+    const promptBtn = el('button', 'coffee-stove-prompt', 'Nyalakan kompor');
+    promptBtn.type = 'button';
+
+    const thermo = el('div', 'coffee-thermo');
+    const thermoFill = el('div', 'coffee-thermo-fill');
+    const thermoBadge = el('div', 'coffee-thermo-badge', '0°');
+    thermo.append(thermoFill, thermoBadge);
+
+    stage.append(catchCup, tutorial, kompor, cattle, steam, glow, powerBtn, promptBtn, thermo);
+
+    function updateThermo() {
+      const temp = Math.floor(state.temperature);
+      const ratio = Math.max(0, Math.min(1, state.temperature / 100));
+      thermoFill.style.setProperty('--temp', ratio.toFixed(3));
+      thermoBadge.style.setProperty('--temp', ratio.toFixed(3));
+      thermoBadge.textContent = temp + '°';
+
+      const ready = temp === 80;
+      const hot = temp > 80;
+      const warming = temp > 0 && temp < 80;
+      thermoFill.classList.toggle('is-ready', ready);
+      thermoFill.classList.toggle('is-hot', hot);
+      thermoBadge.classList.toggle('is-warming', warming);
+      thermoBadge.classList.toggle('is-hot', hot);
+    }
+
+    function toggleStove() {
+      if (!active() || heatDone) return;
+      audio.sfx('click');
+      if (!heating) {
+        heating = true;
+        tutorialItems[0]?.classList.add('is-done');
+        glow.classList.add('is-on');
+        if (state.temperature >= 80) {
+          promptBtn.textContent = 'Matikan kompor';
+          promptBtn.hidden = false;
+        } else {
+          promptBtn.hidden = true;
+        }
+        return;
+      }
+
+      if (state.temperature < 80) {
+        heating = false;
+        glow.classList.remove('is-on');
+        promptBtn.textContent = 'Nyalakan kompor';
+        promptBtn.hidden = false;
+        return;
+      }
+
+      // Matikan kompor setelah >= 80°
+      heatDone = true;
+      heating = false;
+      glow.classList.remove('is-on');
+      cattle.classList.remove('is-boiling');
+      steam.classList.remove('is-active');
+      tutorialItems[1]?.classList.add('is-done');
+      promptBtn.hidden = true;
+      powerBtn.disabled = true;
+
+      const isOver80 = Math.floor(state.temperature) > 80;
+      const reward = isOver80 ? 3 : 5;
+      GameState.love += reward;
+      audio.sfx('heart');
+
+      const toast = el('div', 'coffee-heat-toast', isOver80 ? '+3 hati (air > 80°)' : '+5 hati! Suhu pas 80°');
+      stage.append(toast);
+      persist();
+    }
+
+    powerBtn.onclick = toggleStove;
+    promptBtn.onclick = toggleStove;
+
+    stage._updateHeat = updateThermo;
+    stage._onReach80 = () => {
+      if (dingPlayed) return;
+      dingPlayed = true;
+      audio.sfx('ting');
+      cattle.classList.add('is-boiling');
+      steam.classList.add('is-active');
+      promptBtn.textContent = 'Matikan kompor';
+      promptBtn.hidden = false;
+    };
+
+    updateThermo();
+  }
+
   function render() {
     if (state.step <= 1) { renderPrep(); return; }
     if (state.step <= 5) { renderGrind(); return; }
+    if (state.step === 6) { renderHeat(); return; }
 
     stage.replaceChildren(meja, stepPill);
     const s = state.step;
@@ -698,13 +825,21 @@ export default scene((m, root) => {
         }
       }
       if (state.step === 6) {
-        const bar = stage.querySelector('progress'), st = stage.querySelector('.coffee-status');
-        if (heating) {
-          state.temperature = Math.min(100, state.temperature + dt * 8);
-          if (state.temperature === 100) state.overheated = true;
+        if (heating && !heatDone) {
+          const rate = state.temperature < 80 ? 8 : state.temperature < 81 ? 1.35 : 6;
+          state.temperature = Math.min(100, state.temperature + dt * rate);
+          if (state.temperature >= 100) state.overheated = true;
+          if (state.temperature >= 80 && !dingPlayed) stage._onReach80?.();
+          stage._updateHeat?.();
         }
-        if (bar) bar.value = state.temperature;
-        if (st) st.textContent = `${Math.floor(state.temperature)}°C · ${heating ? 'Kompor menyala' : 'Kompor mati'}`;
+        if (heatDone) {
+          heatFinishTimer += dt;
+          if (heatFinishTimer >= 1.0) {
+            state.step = 7;
+            persist();
+            render();
+          }
+        }
       }
       if (state.step === 8 && state.overheated && !state.cooled) {
         const st = stage.querySelector('.coffee-status');
