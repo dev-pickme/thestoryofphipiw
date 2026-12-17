@@ -13,7 +13,8 @@ export const manifest = {
   ...Object.fromEntries(['flags', 'matcha', 'sate'].map(k => [k, asset('gameplay/' + k + '.png')])),
   ...Object.fromEntries(['fore_true', 'fore_false', 'fore_result', 'kopi_true', 'kopi_false', 'matcha_true', 'matcha_false'].map(k => [k, asset('gameplay/meracik/' + k + '.png')])),
   ...Object.fromEntries(['cs_light', 'cs_dark', 'cs_darker'].map(k => [k, asset('level/minigame/meracik/' + k + '.png')])),
-  ...Object.fromEntries(['biji_kopi', 'coffee_sachet_default', 'coffee_sachet_opened', 'meja', 'tray_empty', 'tray_fill'].map(k => [k, asset('gameplay/meracik/kopi/' + k + '.png')])),
+  ...Object.fromEntries(['biji_kopi', 'coffee_sachet_default', 'coffee_sachet_opened', 'meja', 'tray_empty', 'tray_fill', 'body_grinder', 'bottom_grinder', 'handle_standby'].map(k => [k, asset('gameplay/meracik/kopi/' + k + '.png')])),
+  handle_rotating: asset('gameplay/meracik/kopi/handle_rotating.gif'),
   ...Object.fromEntries(['sky_run', 'cloud_run', 'gbk_run'].map(k => [k, asset('level/minigame/run/' + k + '.png')])),
   ...Object.fromEntries(['cinta_item', 'finish', 'platform_base', 'rintangan_pagar_kecil', 'rintangan_pagar_besar', 'start'].map(k => [k, asset('level/minigame/run/platform/' + k + '.png')])),
   ...Object.fromEntries(['nongkrong', 'nonton', 'pulang'].map(k => [k, asset('character/together/' + k + '.png')]))

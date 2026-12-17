@@ -187,3 +187,12 @@ Referensi desain: [Persiapan 72:3443](https://www.figma.com/design/FLSICZtml6tA6
   - Slider vertikal di sisi kanan memiringkan sachet kopi secara mulus hingga `-107deg` dan menuangkan partikel `biji_kopi.png` ke dalam `tray_empty.png` disertai efek suara `bean` tiap biji jatuh.
   - Setelah penuh, tray berubah ke `tray_fill.png` (+5 hati) dengan animasi pop lalu otomatis lanjut ke fase berikutnya (**Menghaluskan Beans**).
 - Menambahkan tombol **Minigame Meracik** di `main_menu` (di bawah **Pengaturan**) untuk memainkan minigame meracik secara langsung menuju `story_coffee` lalu kembali ke `main_menu` tanpa menimpa save storyline.
+
+## Revisi 2.6.b
+
+- Versi game diperbarui menjadi `2.6.b` dan paket menjadi `2.6.2`, diperbarui di lokal lalu di-push ke branch `dev` GitHub.
+- **Fase 2 (Menghaluskan Beans)** dibangun ulang 1:1 dengan Figma (`105:965`, `83:1875`, `72:3513`, `83:1922`, `81:1360`, `82:1418`):
+  - `body_grinder` dan `bottom_grinder` tampil menyatu di atas meja, sementara `handle_standby` berada di sisi kanan meja dan `tray_fill` di sisi kiri.
+  - Indikator arah animasi memandu pemain menyeret `tray_fill` ke `body_grinder`, lalu menyeret `handle_standby` ke atas `body_grinder` hingga menyatu.
+  - Saat memutar handle searah jarum jam, `handle_standby.png` berganti menjadi `handle_rotating.gif` beserta SFX `grind` dan kembali ke `handle_standby.png` saat berhenti berputar; progress bar di kartu `Menghaluskan Beans` berubah dari kuning (`#ffad00`) menjadi hijau (`#2c692b`) saat penuh.
+  - Menahan `bottom_grinder` selama 3 detik memisahkan bagian bawah dengan animasi ulir dan progres tahan, meluncurkan `body_grinder` + `handle` keluar layar, dan meletakkan `bottom_grinder` berisi kopi halus ke meja kiri sebelum otomatis lanjut ke fase berikutnya.

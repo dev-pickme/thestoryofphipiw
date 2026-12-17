@@ -22,6 +22,7 @@ export default scene((m, root) => {
 
   let progress = 0, heating = false, timer = 0, raf, last = performance.now(), dragging = null;
   let pourLevel = 0, pourProgress = 0, pourCompleted = false, pourTimer = 0, beanSpawnTimer = 0, beanSoundTimer = 0;
+  let grindIdleTimer = 0, grindSoundTimer = 0, holdTime = 0, holdingBottom = false, holdCompleted = false, detachTimer = 0, isRotatingGif = false;
   const activeBeans = [];
 
   const active = () => !m.paused && !document.hidden && !document.body.classList.contains('mobile-portrait');
@@ -40,15 +41,32 @@ export default scene((m, root) => {
     stepPill.replaceChildren(el('span', '', 'Langkah'), el('span', '', `${Math.min(5, phase + 1)}/5`));
   }
 
-  function renderTutorial(items) {
+  function renderTutorial(items, titleText = 'Persiapan', progressInsertIndex = -1) {
     const box = el('section', 'coffee-tutorial');
-    box.append(el('h1', '', 'Persiapan'));
+    box.append(el('h1', '', titleText));
     const list = el('ul');
-    for (const [text, done] of items) {
+    items.forEach(([text, done], index) => {
       const li = el('li', done ? 'is-done' : '', text);
       list.append(li);
+      if (index === progressInsertIndex) {
+        const wrap = el('div', 'coffee-progress-wrap');
+        const fill = el('div', 'coffee-progress-fill' + (done ? ' is-done' : ''));
+        fill.style.setProperty('--progress', done ? '1' : '0');
+        wrap.append(fill);
+        box.append(list);
+        const tail = el('ul');
+        box._tailList = tail;
+        box._progressFill = fill;
+      }
+    });
+    if (box._tailList) {
+      items.slice(progressInsertIndex + 1).forEach(([text, done]) => {
+        box._tailList.append(el('li', done ? 'is-done' : '', text));
+      });
+      box.append(box._tailList);
+    } else {
+      box.append(list);
     }
-    box.append(list);
     return box;
   }
 
@@ -181,12 +199,252 @@ export default scene((m, root) => {
     };
   }
 
+  function renderGrind() {
+    stage.replaceChildren(meja, stepPill);
+    renderStepPill(1);
+
+    const s = state.step; // 2: drag tray, 3: drag handle, 4: rotate handle, 5: hold bottom 3s
+    const showProgress = s >= 4;
+    const tutorial = renderTutorial([
+      ['Masukan biji kopi kedalam grinder', s >= 3],
+      ['Tutup grinder dengan handle', s >= 4],
+      ['Putar grinder untuk menghaluskan kopi', s >= 5],
+      ['Putar body grinder untuk membuka hasil gillingan biji kopi', false]
+    ], 'Menghaluskan Beans', showProgress ? 2 : -1);
+
+    if (showProgress && tutorial._progressFill) {
+      tutorial._progressFill.style.setProperty('--progress', s >= 5 ? '1' : String(progress / 100));
+      if (s >= 5) tutorial._progressFill.classList.add('is-done');
+    }
+
+    const grinderUnit = el('div', 'coffee-grinder-unit');
+    const grinderTop = el('div', 'coffee-grinder-top');
+    const body = el('div', 'coffee-body-grinder');
+    body.append(img(asset('body_grinder')));
+    const bottom = el('button', 'coffee-bottom-grinder' + (s === 5 ? ' is-holdable' : ''));
+    bottom.type = 'button';
+    bottom.disabled = s !== 5;
+    bottom.setAttribute('aria-label', 'Bagian bawah grinder');
+    bottom.append(img(asset('bottom_grinder')));
+
+    const handleStage = el('div', 'coffee-handle-stage' + (s >= 4 ? ' is-attached' : ''));
+    const handleImg = img(asset('handle_standby'));
+    handleStage.append(handleImg);
+
+    grinderTop.append(body);
+    if (s >= 4) grinderTop.append(handleStage);
+    grinderUnit.append(bottom, grinderTop);
+    stage.append(tutorial, grinderUnit);
+    if (s < 4) stage.append(handleStage);
+
+    function stageDrag(node, target, onSuccess, failText) {
+      let dragState = null;
+      node.onpointerdown = e => {
+        if (!active()) return;
+        node.setPointerCapture(e.pointerId);
+        dragState = { x: e.clientX, y: e.clientY };
+        node.classList.add('is-dragging');
+      };
+      node.onpointermove = e => {
+        if (!dragState || !active()) return;
+        const scale = stage.getBoundingClientRect().width / 1920;
+        const dx = (e.clientX - dragState.x) / scale;
+        const dy = (e.clientY - dragState.y) / scale;
+        node.style.translate = `${dx}px ${dy}px`;
+        if (node._mirror) node._mirror.style.translate = `${dx}px ${dy}px`;
+      };
+      node.onpointerup = e => {
+        if (!dragState) return;
+        const r = target.getBoundingClientRect();
+        const hit = active() && e.clientX >= r.left - 40 && e.clientX <= r.right + 40 && e.clientY >= r.top - 40 && e.clientY <= r.bottom + 40;
+        dragState = null;
+        node.classList.remove('is-dragging');
+        node.style.translate = '';
+        if (node._mirror) node._mirror.style.translate = '';
+        if (hit) onSuccess();
+      };
+      node.onpointercancel = () => {
+        dragState = null;
+        node.classList.remove('is-dragging');
+        node.style.translate = '';
+        if (node._mirror) node._mirror.style.translate = '';
+      };
+      node.onkeydown = e => {
+        if (active() && ['Enter', ' '].includes(e.key)) { e.preventDefault(); onSuccess(); }
+      };
+      void failText;
+    }
+
+    if (s === 2) {
+      const tray = el('button', 'coffee-tray-drag');
+      tray.type = 'button';
+      tray.setAttribute('aria-label', 'Seret tray biji kopi ke grinder');
+      tray.append(img(asset('tray_fill')));
+      const cue = el('div', 'coffee-direction-cue', 'Seret ke grinder ↗');
+      cue.style.left = '810px';
+      cue.style.top = '660px';
+      stage.append(tray, cue);
+      stageDrag(tray, body, () => {
+        audio.sfx('pour');
+        state.step = 3;
+        persist();
+        renderGrind();
+      });
+    }
+
+    if (s === 3) {
+      const hitbox = el('button', 'coffee-handle-hitbox');
+      hitbox.type = 'button';
+      hitbox.setAttribute('aria-label', 'Pasang handle ke atas grinder');
+      hitbox._mirror = handleStage;
+      const cue = el('div', 'coffee-direction-cue', 'Pasang ke atas grinder ↖');
+      cue.style.left = '1360px';
+      cue.style.top = '620px';
+      stage.insertBefore(hitbox, handleStage);
+      stage.append(cue);
+      stageDrag(hitbox, body, () => {
+        audio.sfx('click');
+        state.step = 4;
+        progress = 0;
+        persist();
+        renderGrind();
+      });
+    }
+
+    if (s === 4) {
+      progress = 0;
+      grindIdleTimer = 0;
+      grindSoundTimer = 0;
+      isRotatingGif = false;
+
+      const hitbox = el('button', 'coffee-grind-hitbox');
+      hitbox.type = 'button';
+      hitbox.setAttribute('aria-label', 'Putar handle searah jarum jam');
+      const cue = el('div', 'coffee-direction-cue', 'Putar searah jarum jam ↻');
+      cue.style.left = '880px';
+      cue.style.top = '230px';
+      stage.append(hitbox, cue);
+
+      let prevAngle = null;
+      const angleAt = e => {
+        const rect = stage.getBoundingClientRect();
+        const scale = rect.width / 1920;
+        const cx = rect.left + 1208 * scale;
+        const cy = rect.top + 366 * scale;
+        return Math.atan2(e.clientY - cy, e.clientX - cx);
+      };
+
+      const setRotating = rotating => {
+        if (isRotatingGif === rotating) return;
+        isRotatingGif = rotating;
+        handleImg.src = rotating ? asset('handle_rotating').replace('.png', '.gif') : asset('handle_standby');
+      };
+
+      const addProgress = amount => {
+        progress = Math.min(100, progress + amount);
+        if (tutorial._progressFill) tutorial._progressFill.style.setProperty('--progress', (progress / 100).toFixed(3));
+        grindIdleTimer = 0;
+        setRotating(true);
+        if (grindSoundTimer >= 0.14) {
+          grindSoundTimer = 0;
+          audio.sfx('grind');
+        }
+        if (progress >= 100) {
+          setRotating(false);
+          GameState.love += 5;
+          audio.sfx('heart');
+          state.step = 5;
+          persist();
+          renderGrind();
+        }
+      };
+
+      stage._stopRotating = () => setRotating(false);
+
+      hitbox.onpointerdown = e => {
+        if (!active()) return;
+        hitbox.setPointerCapture(e.pointerId);
+        prevAngle = angleAt(e);
+      };
+      hitbox.onpointermove = e => {
+        if (prevAngle === null || !active()) return;
+        const a = angleAt(e);
+        const delta = Math.atan2(Math.sin(a - prevAngle), Math.cos(a - prevAngle));
+        prevAngle = a;
+        if (delta > 0.01 && delta < 1.2) addProgress((delta / (Math.PI * 6)) * 100);
+      };
+      hitbox.onpointerup = hitbox.onpointercancel = () => { prevAngle = null; setRotating(false); };
+      hitbox.onkeydown = e => {
+        if (active() && e.key === 'ArrowRight') {
+          e.preventDefault();
+          addProgress(6);
+        }
+      };
+    }
+
+    if (s === 5) {
+      holdTime = 0;
+      holdingBottom = false;
+      holdCompleted = false;
+      detachTimer = 0;
+
+      const meterBox = el('div', 'coffee-hold-meter');
+      const meterLabel = el('span', '', 'Tahan 3 detik');
+      const meterBar = el('div', 'coffee-hold-bar');
+      const meterFill = el('div', 'coffee-hold-fill');
+      meterBar.append(meterFill);
+      meterBox.append(meterLabel, meterBar);
+      stage.append(meterBox);
+
+      const startHold = () => {
+        if (!active() || holdCompleted) return;
+        holdingBottom = true;
+        bottom.classList.add('is-holding');
+      };
+      const stopHold = () => {
+        if (holdCompleted) return;
+        holdingBottom = false;
+        holdTime = 0;
+        bottom.classList.remove('is-holding');
+        meterFill.style.setProperty('--hold', '0');
+        meterLabel.textContent = 'Tahan 3 detik';
+      };
+
+      bottom.onpointerdown = e => { bottom.setPointerCapture(e.pointerId); startHold(); };
+      bottom.onpointerup = bottom.onpointercancel = stopHold;
+      bottom.onkeydown = e => { if ([' ', 'Enter'].includes(e.key)) { e.preventDefault(); startHold(); } };
+      bottom.onkeyup = stopHold;
+
+      stage._updateHold = ratio => {
+        meterFill.style.setProperty('--hold', Math.min(1, ratio).toFixed(3));
+        const rem = Math.max(0, Math.ceil(3 - ratio * 3));
+        meterLabel.textContent = ratio >= 1 ? 'Terbuka!' : `Tahan ${rem} detik...`;
+      };
+
+      stage._completeDetach = () => {
+        if (holdCompleted) return;
+        holdCompleted = true;
+        holdingBottom = false;
+        bottom.classList.remove('is-holding');
+        bottom.disabled = true;
+        meterBox.remove();
+        grinderTop.classList.add('is-exiting');
+        bottom.classList.add('is-detached');
+        tutorial._tailList?.firstElementChild?.classList.add('is-done');
+        GameState.love += 5;
+        audio.sfx('heart');
+        persist();
+      };
+    }
+  }
+
   function render() {
     if (state.step <= 1) { renderPrep(); return; }
+    if (state.step <= 5) { renderGrind(); return; }
 
     stage.replaceChildren(meja, stepPill);
     const s = state.step;
-    const phase = s < 6 ? 1 : s < 7 ? 2 : s < 11 ? 3 : 4;
+    const phase = s < 7 ? 2 : s < 11 ? 3 : 4;
     renderStepPill(phase);
 
     const panel = el('section', 'coffee-panel');
@@ -382,15 +640,31 @@ export default scene((m, root) => {
           }
         }
       }
-      if (state.step === 5 && heating) {
-        const bar = stage.querySelector('progress');
-        progress += dt * 70;
-        if (bar) bar.value = progress;
-        if (progress >= 100) {
-          heating = false;
-          stage.querySelectorAll('.grinder-body').forEach(n => n.classList.add('coffee-exit'));
-          timer += dt;
-          if (timer >= .6) next(true); else heating = true;
+      if (state.step === 4) {
+        grindSoundTimer += dt;
+        if (isRotatingGif) {
+          grindIdleTimer += dt;
+          if (grindIdleTimer >= 0.18) stage._stopRotating?.();
+        }
+      }
+      if (state.step === 5) {
+        if (holdingBottom && !holdCompleted) {
+          holdTime += dt;
+          grindSoundTimer += dt;
+          if (grindSoundTimer >= 0.28) {
+            grindSoundTimer = 0;
+            audio.sfx('grind');
+          }
+          stage._updateHold?.(holdTime / 3);
+          if (holdTime >= 3) stage._completeDetach?.();
+        }
+        if (holdCompleted) {
+          detachTimer += dt;
+          if (detachTimer >= 1.15) {
+            state.step = 6;
+            persist();
+            render();
+          }
         }
       }
       if (state.step === 6) {
