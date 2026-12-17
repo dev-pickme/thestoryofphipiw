@@ -229,20 +229,19 @@
   bottom: 0;
   height: calc(var(--pour, 0) * 100%);
   background: #ffad0055;
-  transition: height 0.06s linear;
 }
 
 .coffee-pour-thumb {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--pour, 0) * 484px);
+  bottom: calc(var(--pour, 0) * 478px);
   transform: translateX(-50%);
   width: 50px;
   height: 50px;
   border-radius: 100px;
   background: #ffad00;
   border: 2px solid #302e29;
-  transition: bottom 0.06s linear, scale 0.12s ease;
+  transition: scale 0.12s ease;
 }
 
 .coffee-pour-slider:hover .coffee-pour-thumb {
@@ -832,6 +831,256 @@
   white-space: nowrap;
   z-index: 9;
   pointer-events: none;
+}
+
+/* Fase 4: Blooming (1:1 Figma 72:3578, 123:1191, 72:3631, 84:2280, 84:2320, 123:1297) */
+.bloom-rig {
+  position: absolute;
+  left: 593px;
+  top: 346px;
+  width: 734px;
+  height: 734px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.bloom-part {
+  position: absolute;
+  inset: 0;
+}
+
+.bloom-part img {
+  display: block;
+  width: 734px;
+  height: 734px;
+  max-width: none;
+}
+
+.bloom-server {
+  clip-path: inset(366px 0 0 0);
+}
+
+.bloom-driper {
+  clip-path: inset(0 0 368px 0);
+  transform-origin: 50% 30%;
+}
+
+.bloom-driper.is-leaving {
+  transition: transform 0.85s cubic-bezier(0.5, 0, 0.8, 0.4), opacity 0.7s ease 0.15s;
+  transform: translateY(-420px) rotate(-5deg);
+  opacity: 0;
+}
+
+.bloom-powder {
+  position: absolute;
+  left: 215px;
+  top: 98px;
+  width: 285px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 40%, #7a3f1a 0%, #5a2a10 60%, #3d1c0a 100%);
+  opacity: 0;
+  transform: scale(0.6, 0.2);
+  transform-origin: 50% 80%;
+  transition: transform 1.1s ease-out, opacity 0.4s ease, background 0.6s ease;
+}
+
+.bloom-powder.is-filled {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.bloom-powder.is-wet {
+  background: radial-gradient(ellipse at 50% 40%, #44200d 0%, #2f1609 65%, #200f06 100%);
+}
+
+.bloom-coffee {
+  position: absolute;
+  left: 232px;
+  width: 304px;
+  bottom: 96px;
+  height: calc(var(--coffee, 0) * 68px);
+  border-radius: 0 0 120px 120px / 0 0 46px 46px;
+  background: linear-gradient(#7a4a2b 0, #4a2a18 18%, #2c170c 100%);
+  opacity: calc(min(1, var(--coffee, 0) * 12) * 0.92);
+}
+
+.bloom-fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.bloom-ground {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  background: #4a2412;
+  will-change: transform;
+}
+
+.bloom-drop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 8px;
+  height: 14px;
+  border-radius: 50%;
+  background: #4a2a18;
+  will-change: transform;
+}
+
+.bloom-target {
+  position: absolute;
+  left: 740px;
+  top: 330px;
+  width: 420px;
+  height: 420px;
+  pointer-events: none;
+}
+
+.bloom-driper-hit {
+  position: absolute;
+  left: 740px;
+  top: 330px;
+  width: 420px;
+  height: 400px;
+  padding: 0;
+  cursor: pointer;
+  z-index: 8;
+}
+
+.bloom-cattle {
+  position: absolute;
+  width: 711px;
+  height: 446px;
+  padding: 0;
+  cursor: grab;
+  touch-action: none;
+  z-index: 7;
+}
+
+.bloom-cattle img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.bloom-cattle.is-dragging {
+  cursor: grabbing;
+  z-index: 9;
+}
+
+.bloom-cattle.is-posing {
+  transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1), top 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), translate 0.08s linear, opacity 0.5s ease;
+}
+
+.bloom-cattle.is-pouring {
+  pointer-events: none;
+}
+
+.bloom-cattle.is-tilting {
+  animation: bloom-cattle-bob 0.35s ease-in-out infinite alternate;
+}
+
+@keyframes bloom-cattle-bob {
+  from { margin-top: 0; }
+  to { margin-top: 6px; }
+}
+
+.bloom-cattle.is-leaving {
+  transition: top 0.7s cubic-bezier(0.5, 0, 0.9, 0.4), opacity 0.6s ease;
+}
+
+.bloom-water {
+  position: absolute;
+  left: 944px;
+  top: 300px;
+  width: 8px;
+  height: 160px;
+  border-radius: 4px;
+  background: linear-gradient(#bfe9ffcc, #6cb9e0cc);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.bloom-water.is-on {
+  opacity: 1;
+  animation: bloom-water-shimmer 0.3s linear infinite alternate;
+}
+
+@keyframes bloom-water-shimmer {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.25); }
+}
+
+.bloom-zoom {
+  position: absolute;
+  left: 1276px;
+  top: 357px;
+  width: 579px;
+  height: 579px;
+  cursor: crosshair;
+  touch-action: none;
+  z-index: 5;
+  outline: none;
+}
+
+.bloom-zoom img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.bloom-wet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.bloom-zoom.is-leaving {
+  transition: opacity 0.5s ease 0.5s;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.coffee-stage .is-snapback {
+  transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.bloom-cattle,
+.bloom-cattle:disabled,
+.bloom-cattle:active:not(:disabled),
+.bloom-driper-hit,
+.bloom-driper-hit:disabled,
+.bloom-driper-hit:active:not(:disabled),
+.bloom-cup,
+.bloom-cup:disabled {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.bloom-cattle:focus-visible,
+.bloom-driper-hit:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 12px #ffd176);
+}
+
+/* Fase 1: aliran biji & sachet halus */
+.coffee-sachet-wrap.is-pouring {
+  transition: filter 0.2s ease;
 }
 
 /* Fase 2-5 workspace above the table */

@@ -21,7 +21,11 @@ export default scene((m, root) => {
   const state = GameState.flags[key] ??= { step: 0, temperature: 0, overheated: false, cooled: false };
 
   let progress = 0, heating = false, timer = 0, raf, last = performance.now(), dragging = null;
-  let pourLevel = 0, pourProgress = 0, pourCompleted = false, pourTimer = 0, beanSpawnTimer = 0, beanSoundTimer = 0;
+  let pourLevel = 0, pourTarget = 0, pourProgress = 0, pourCompleted = false, pourTimer = 0, beanSpawnTimer = 0, beanSoundTimer = 0;
+  let beansEmitted = 0, beansLanded = 0, spawnAcc = 0;
+  const BEAN_TOTAL = 90;
+  const timers = new Set();
+  const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); if (stage.isConnected) fn(); }, ms); timers.add(id); return id; };
   let grindIdleTimer = 0, grindSoundTimer = 0, holdTime = 0, holdingBottom = false, holdCompleted = false, detachTimer = 0, isRotatingGif = false;
   let heatDone = false, heatFinishTimer = 0, dingPlayed = false;
   const activeBeans = [];
@@ -71,11 +75,25 @@ export default scene((m, root) => {
     return box;
   }
 
-  function spawnBean(stream) {
+  // Titik tuang biji mengikuti mulut sachet yang sedang miring (origin 939.6, 428; sisi atas sachet).
+  function beanMouth(level, flow) {
+    const theta = (-level * 107) * Math.PI / 180;
+    const lx = -32.6 + (0.05 + 0.2 * flow) * 362, ly = -53;
+    return {
+      x: 939.6 + lx * Math.cos(theta) - ly * Math.sin(theta),
+      y: 428 + lx * Math.sin(theta) + ly * Math.cos(theta)
+    };
+  }
+
+  function spawnBean(stream, flow) {
     const node = img(asset('biji_kopi'), 'coffee-bean-particle');
-    const startX = 785 + (Math.random() - 0.5) * 32;
-    const startY = 408 + (Math.random() - 0.5) * 16;
-    const endX = 700 + (Math.random() - 0.5) * 60;
+    const mouth = beanMouth(pourLevel, flow);
+    const startX = mouth.x + (Math.random() - 0.5) * 22;
+    const startY = mouth.y + (Math.random() - 0.5) * 10;
+    const endX = 723 + (Math.random() - 0.5) * 150;
+    const vy = 40 + Math.random() * 90 + flow * 120;
+    const dy = Math.max(60, 845 - startY);
+    const fall = (-vy + Math.sqrt(vy * vy + 2 * 980 * dy)) / 980;
     node.style.left = startX + 'px';
     node.style.top = startY + 'px';
     stream.append(node);
@@ -83,8 +101,8 @@ export default scene((m, root) => {
       node,
       x: startX,
       y: startY,
-      vx: (endX - startX) * 1.45,
-      vy: 140 + Math.random() * 140,
+      vx: (endX - startX) / fall,
+      vy,
       rot: Math.random() * 360,
       vrot: (Math.random() - 0.5) * 320
     });
@@ -131,10 +149,15 @@ export default scene((m, root) => {
     }
 
     pourLevel = 0;
+    pourTarget = 0;
     pourProgress = 0;
     pourCompleted = false;
     pourTimer = 0;
+    beansEmitted = 0;
+    beansLanded = 0;
+    spawnAcc = 0;
     activeBeans.length = 0;
+    sachet.classList.add('is-pouring');
 
     const stream = el('div', 'coffee-pour-stream');
     stage.insertBefore(stream, tray);
@@ -157,18 +180,22 @@ export default scene((m, root) => {
     pourCue.style.top = '720px';
     stage.append(slider, pourCue);
 
+    // Slider hanya mengubah target; tilt sachet & thumb mengejar target dengan lerp agar mulus.
     function setPour(value) {
-      pourLevel = Math.max(0, Math.min(1, value));
-      slider.style.setProperty('--pour', pourLevel);
-      slider.setAttribute('aria-valuenow', String(Math.round(pourLevel * 100)));
-      const tilt = -(pourLevel * 107);
-      sachet.style.setProperty('--tilt', tilt.toFixed(1) + 'deg');
+      pourTarget = Math.max(0, Math.min(1, value));
+      slider.setAttribute('aria-valuenow', String(Math.round(pourTarget * 100)));
     }
+    stage._applyPour = () => {
+      slider.style.setProperty('--pour', pourLevel.toFixed(4));
+      sachet.style.setProperty('--tilt', (-(pourLevel * 107)).toFixed(2) + 'deg');
+    };
 
     let sliding = false;
     function updateFromPointer(e) {
       const rect = track.getBoundingClientRect();
-      const ratio = 1 - (e.clientY - rect.top) / rect.height;
+      const scale = rect.height / track.offsetHeight || 1;
+      const margin = 28 * scale;
+      const ratio = 1 - (e.clientY - rect.top - margin) / Math.max(1, rect.height - margin * 2);
       setPour(ratio);
     }
 
@@ -185,8 +212,8 @@ export default scene((m, root) => {
     slider.onpointerup = slider.onpointercancel = () => { sliding = false; };
     slider.onkeydown = e => {
       if (!active() || pourCompleted) return;
-      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); setPour(pourLevel + 0.12); }
-      if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); setPour(pourLevel - 0.12); }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); setPour(pourTarget + 0.12); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); setPour(pourTarget - 0.12); }
     };
 
     stage._setTrayFill = ratio => {
@@ -197,6 +224,7 @@ export default scene((m, root) => {
       if (pourCompleted) return;
       pourCompleted = true;
       sliding = false;
+      setPour(0);
       pourCue.remove();
       stage._setTrayFill(1);
       trayFill.classList.add('is-filled');
@@ -592,10 +620,360 @@ export default scene((m, root) => {
     updateThermo();
   }
 
+  // Fase 4: Blooming (Figma 72:3578, 123:1191, 72:3631, 84:2280, 84:2320, 123:1297)
+  // sub-tahap: 0 seret Catch Cup, 1 seret catle, 2 tuang merata, 3 menunggu filter 5 detik, 4 lepas driper.
+  function renderBloom() {
+    stage.replaceChildren(meja, stepPill);
+    stage._tickBloom = null;
+    renderStepPill(3);
+
+    if (state.bloom === undefined) state.bloom = ({ 7: 0, 8: 1, 9: 3, 10: 4 })[state.step] ?? 0;
+    const sub = state.bloom;
+    const FILTER_X = 950, FILTER_Y = 461;
+
+    const tutorial = renderTutorial([
+      [sub >= 1 ? 'Masukan bubuk kopi kedalam filter' : 'Masukan bubuk kopi kedalam driper', sub >= 1],
+      ['Tuangkan air merata ke kopi', sub >= 3],
+      ['Tunggu kopi selesai terfilter', sub >= 4],
+      ['Lepaskan driper dari server', false]
+    ], 'Blooming');
+    const items = tutorial.querySelectorAll('li');
+
+    // driper + server (734x734, bawah-tengah) dipisah menjadi dua lapis agar driper bisa dilepas.
+    const rig = el('div', 'bloom-rig');
+    const serverPart = el('div', 'bloom-part bloom-server');
+    serverPart.append(img(asset('driper_server_empty')));
+    const coffee = el('div', 'bloom-coffee');
+    serverPart.append(coffee);
+    const driperPart = el('div', 'bloom-part bloom-driper');
+    driperPart.append(img(asset('driper_server_empty')));
+    const powder = el('div', 'bloom-powder' + (sub >= 1 ? ' is-filled' : '') + (sub >= 3 ? ' is-wet' : ''));
+    driperPart.append(powder);
+    rig.append(serverPart, driperPart);
+
+    const layer = el('div', 'bloom-fx-layer');
+    stage.append(tutorial, rig, layer);
+    coffee.style.setProperty('--coffee', sub >= 4 ? '1' : '0');
+
+    const promptAt = (text, x, y) => {
+      const box = el('div', 'coffee-stove-prompt', text);
+      box.style.left = x + 'px';
+      box.style.top = y + 'px';
+      stage.append(box);
+      return box;
+    };
+    const meterBox = (label, leftCss) => {
+      const box = el('div', 'coffee-grind-meter');
+      box.style.left = leftCss;
+      const text = el('span', '', label);
+      const wrap = el('div', 'coffee-progress-wrap');
+      const fill = el('div', 'coffee-progress-fill');
+      fill.style.setProperty('--progress', '0');
+      wrap.append(fill);
+      box.append(text, wrap);
+      stage.append(box);
+      return { box, text, fill };
+    };
+    const cattleNode = (x, y, rot) => {
+      const node = el('button', 'bloom-cattle');
+      node.type = 'button';
+      node.setAttribute('aria-label', 'Catle');
+      node.style.left = x + 'px';
+      node.style.top = y + 'px';
+      if (rot) node.style.transform = `rotate(${rot}deg)`;
+      node.append(img(asset('cattle')));
+      return node;
+    };
+    function dragTo(node, targetEl, onDrop) {
+      let ds = null;
+      node.onpointerdown = e => {
+        if (!active() || node.disabled) return;
+        node.setPointerCapture(e.pointerId);
+        ds = { x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
+        node.classList.remove('is-snapback');
+        node.classList.add('is-dragging');
+      };
+      node.onpointermove = e => {
+        if (!ds || !active()) return;
+        const scale = stage.getBoundingClientRect().width / 1920;
+        ds.dx = (e.clientX - ds.x) / scale;
+        ds.dy = (e.clientY - ds.y) / scale;
+        node.style.translate = `${ds.dx}px ${ds.dy}px`;
+      };
+      node.onpointerup = e => {
+        if (!ds) return;
+        const r = targetEl.getBoundingClientRect();
+        const hit = active() && e.clientX >= r.left - 30 && e.clientX <= r.right + 30 && e.clientY >= r.top - 30 && e.clientY <= r.bottom + 30;
+        const { dx, dy } = ds;
+        ds = null;
+        node.classList.remove('is-dragging');
+        if (hit) onDrop(dx, dy);
+        else { node.classList.add('is-snapback'); node.style.translate = ''; }
+      };
+      node.onpointercancel = () => { ds = null; node.classList.remove('is-dragging'); node.classList.add('is-snapback'); node.style.translate = ''; };
+      node.onkeydown = e => { if (active() && ['Enter', ' '].includes(e.key)) { e.preventDefault(); onDrop(0, 0); } };
+    }
+    const target = el('div', 'bloom-target');
+    stage.append(target);
+
+    function groundFall(fromX, fromY) {
+      const node = el('span', 'bloom-ground');
+      layer.append(node);
+      const ex = FILTER_X + (Math.random() - 0.5) * 120, ey = FILTER_Y + Math.random() * 12;
+      const anim = node.animate([
+        { transform: `translate(${fromX}px, ${fromY}px)`, opacity: 1 },
+        { transform: `translate(${ex}px, ${ey}px)`, opacity: 0.95 }
+      ], { duration: 360 + Math.random() * 160, easing: 'cubic-bezier(.45,0,.9,.6)', fill: 'forwards' });
+      anim.onfinish = () => node.remove();
+    }
+
+    if (sub === 0) {
+      const cup = el('button', 'coffee-bottom-grinder bloom-cup');
+      cup.type = 'button';
+      cup.setAttribute('aria-label', 'Catch Cup');
+      cup.style.left = '427px';
+      cup.style.top = '783px';
+      cup.append(img(asset('bottom_grinder')));
+      const cattle = cattleNode(1209, 539);
+      cattle.disabled = true;
+      const prompt = promptAt('Seret Catch Cup ke driper', 620.5, 672);
+      stage.append(cup, cattle);
+
+      dragTo(cup, target, (dx, dy) => {
+        cup.disabled = true;
+        prompt.remove();
+        cup.classList.remove('is-dragging');
+        cup.style.translate = '';
+        cup.style.left = (427 + dx) + 'px';
+        cup.style.top = (783 + dy) + 'px';
+        cup.style.transition = 'left .5s cubic-bezier(.22,1,.36,1), top .5s cubic-bezier(.22,1,.36,1), transform .55s cubic-bezier(.22,1,.36,1), opacity .5s ease';
+        void cup.offsetWidth;
+        audio.sfx('click');
+        cup.style.left = '948.5px';
+        cup.style.top = '234px';
+        later(() => { cup.style.transform = 'rotate(-120deg)'; }, 520);
+        later(() => {
+          powder.classList.add('is-filled', 'is-growing');
+          let n = 0;
+          const timer = setInterval(() => {
+            if (!stage.isConnected || n++ > 34) { clearInterval(timer); return; }
+            groundFall(FILTER_X - 3 + (Math.random() - 0.5) * 18, 386);
+            if (n % 4 === 0) audio.sfx('bean');
+          }, 30);
+          timers.add(timer);
+        }, 1100);
+        later(() => {
+          cup.style.transform = 'rotate(0deg) translate(160px, -140px)';
+          cup.style.opacity = '0';
+        }, 2250);
+        later(() => {
+          items[0]?.classList.add('is-done');
+          state.bloom = 1;
+          persist();
+          renderBloom();
+        }, 2850);
+      });
+    }
+
+    if (sub === 1) {
+      const cattle = cattleNode(1209, 539);
+      const prompt = promptAt('Seret catle ke atas driper', 1564.5, 449);
+      stage.append(cattle);
+      dragTo(cattle, target, (dx, dy) => {
+        cattle.disabled = true;
+        prompt.remove();
+        cattle.classList.remove('is-dragging');
+        cattle.style.translate = '';
+        cattle.style.left = (1209 + dx) + 'px';
+        cattle.style.top = (539 + dy) + 'px';
+        void cattle.offsetWidth;
+        cattle.classList.add('is-posing');
+        audio.sfx('pour');
+        cattle.style.left = '886.5px';
+        cattle.style.top = '-145px';
+        cattle.style.transform = 'rotate(-60deg)';
+        later(() => { state.bloom = 2; persist(); renderBloom(); }, 620);
+      });
+    }
+
+    if (sub === 2) {
+      const cattle = cattleNode(886.5, -145, -60);
+      cattle.classList.add('is-posing', 'is-pouring');
+      cattle.disabled = true;
+
+      const zoom = el('div', 'bloom-zoom');
+      zoom.tabIndex = 0;
+      zoom.setAttribute('aria-label', 'Tuangkan air merata ke kopi');
+      zoom.append(img(asset('driper_standby')));
+      const canvas = el('canvas', 'bloom-wet');
+      canvas.width = 579;
+      canvas.height = 579;
+      zoom.append(canvas);
+      const ctx = canvas.getContext('2d');
+      ctx.beginPath();
+      ctx.arc(289.5, 289.5, 178, 0, Math.PI * 2);
+      ctx.clip();
+
+      const water = el('div', 'bloom-water');
+      const meter = meterBox('Tuangkan sampai merata', 'calc(50% + 606px)');
+      const prompt = promptAt('Putar secara merata air diatas kopi driper', 1565.5, 346);
+      stage.append(zoom, cattle, water);
+
+      // grid cakupan di dalam lingkaran bubuk kopi
+      const cells = [];
+      for (let gx = -150; gx <= 150; gx += 34) for (let gy = -150; gy <= 150; gy += 34) {
+        if (Math.hypot(gx, gy) <= 160) cells.push({ x: 289.5 + gx, y: 289.5 + gy, done: false });
+      }
+      let covered = 0, down = false, lastPoint = null, finished = false, soundAt = 0;
+
+      const blob = (x, y) => {
+        const g = ctx.createRadialGradient(x, y, 4, x, y, 52);
+        g.addColorStop(0, 'rgba(32,12,4,.55)');
+        g.addColorStop(1, 'rgba(32,12,4,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(x - 52, y - 52, 104, 104);
+      };
+      const mark = (x, y) => {
+        blob(x, y);
+        for (const c of cells) if (!c.done && Math.hypot(c.x - x, c.y - y) <= 56) { c.done = true; covered++; }
+      };
+      const setProgress = () => {
+        const ratio = covered / cells.length;
+        meter.fill.style.setProperty('--progress', Math.min(1, ratio).toFixed(3));
+        if (ratio >= 0.97) finish();
+      };
+      const setCattleX = lx => {
+        const dx = Math.max(-130, Math.min(130, (lx - 289.5) * 0.5));
+        cattle.style.translate = `${dx}px 0`;
+        water.style.translate = `${dx}px 0`;
+      };
+      const pointFrom = e => {
+        const r = canvas.getBoundingClientRect();
+        const s = r.width / 579 || 1;
+        return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s };
+      };
+      const brush = e => {
+        if (finished || !active()) return;
+        const p = pointFrom(e);
+        setCattleX(p.x);
+        if (Math.hypot(p.x - 289.5, p.y - 289.5) > 205) { lastPoint = null; return; }
+        if (lastPoint) {
+          const dist = Math.hypot(p.x - lastPoint.x, p.y - lastPoint.y), steps = Math.max(1, Math.ceil(dist / 14));
+          for (let i = 1; i <= steps; i++) mark(lastPoint.x + (p.x - lastPoint.x) * i / steps, lastPoint.y + (p.y - lastPoint.y) * i / steps);
+        } else mark(p.x, p.y);
+        lastPoint = p;
+        const now = performance.now();
+        if (now - soundAt > 170) { soundAt = now; audio.sfx('pour'); }
+        setProgress();
+      };
+
+      zoom.onpointerdown = e => {
+        if (!active() || finished) return;
+        zoom.setPointerCapture(e.pointerId);
+        down = true;
+        lastPoint = null;
+        water.classList.add('is-on');
+        cattle.classList.add('is-tilting');
+        brush(e);
+      };
+      zoom.onpointermove = e => { if (down) brush(e); };
+      zoom.onpointerup = zoom.onpointercancel = () => { down = false; lastPoint = null; water.classList.remove('is-on'); cattle.classList.remove('is-tilting'); };
+      zoom.onkeydown = e => {
+        if (!active() || finished || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+        e.preventDefault();
+        const pending = cells.filter(c => !c.done).slice(0, 7);
+        pending.forEach(c => mark(c.x, c.y));
+        setCattleX(pending[0]?.x ?? 289.5);
+        audio.sfx('pour');
+        setProgress();
+      };
+
+      function finish() {
+        if (finished) return;
+        finished = true;
+        down = false;
+        water.classList.remove('is-on');
+        meter.fill.style.setProperty('--progress', '1');
+        meter.fill.classList.add('is-done');
+        items[1]?.classList.add('is-done');
+        prompt.remove();
+        powder.classList.add('is-wet');
+        audio.sfx('heart');
+        zoom.classList.add('is-leaving');
+        cattle.classList.remove('is-tilting');
+        later(() => { cattle.classList.add('is-leaving'); cattle.style.top = '-720px'; cattle.style.opacity = '0'; }, 250);
+        later(() => { state.bloom = 3; persist(); renderBloom(); }, 1250);
+      }
+    }
+
+    if (sub === 3) {
+      const meter = meterBox('Tunggu kopi tersaring 00:05', '50%');
+      powder.classList.add('is-wet');
+      let t = 0, dripAcc = 0, soundAcc = 0, finished = false;
+      stage._tickBloom = dt => {
+        if (finished) return;
+        t += dt;
+        const ratio = Math.min(1, t / 5);
+        meter.fill.style.setProperty('--progress', ratio.toFixed(3));
+        meter.text.textContent = 'Tunggu kopi tersaring 00:0' + Math.max(0, Math.ceil(5 - t));
+        coffee.style.setProperty('--coffee', ratio.toFixed(3));
+        dripAcc += dt;
+        soundAcc += dt;
+        if (dripAcc >= 0.1) {
+          dripAcc = 0;
+          const drop = el('span', 'bloom-drop');
+          layer.append(drop);
+          const surface = 986 - ratio * 68;
+          const anim = drop.animate([
+            { transform: `translate(${FILTER_X - 2}px, 705px)`, opacity: 1 },
+            { transform: `translate(${FILTER_X - 2 + (Math.random() - 0.5) * 8}px, ${surface}px)`, opacity: 0.9 }
+          ], { duration: 300, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+          anim.onfinish = () => drop.remove();
+        }
+        if (soundAcc >= 0.45) { soundAcc = 0; audio.sfx('pour'); }
+        if (t >= 5) {
+          finished = true;
+          meter.fill.classList.add('is-done');
+          items[2]?.classList.add('is-done');
+          audio.sfx('heart');
+          later(() => { state.bloom = 4; persist(); renderBloom(); }, 650);
+        }
+      };
+    }
+
+    if (sub === 4) {
+      powder.classList.add('is-wet');
+      const prompt = promptAt('Klik driper untuk melepaskan dari server', 1565.5, 449);
+      const hit = el('button', 'bloom-driper-hit');
+      hit.type = 'button';
+      hit.setAttribute('aria-label', 'Lepaskan driper dari server');
+      stage.append(hit);
+      let released = false;
+      const release = () => {
+        if (released || !active()) return;
+        released = true;
+        hit.disabled = true;
+        prompt.remove();
+        audio.sfx('click');
+        driperPart.classList.add('is-leaving');
+        items[3]?.classList.add('is-done');
+        GameState.love += 5;
+        audio.sfx('heart');
+        const toast = el('div', 'coffee-heat-toast', '+5 hati! Blooming selesai');
+        toast.style.left = '960px';
+        stage.append(toast);
+        persist();
+        later(() => { state.step = 11; state.bloom = 0; persist(); render(); }, 1000);
+      };
+      hit.onclick = release;
+    }
+  }
+
   function render() {
     if (state.step <= 1) { renderPrep(); return; }
     if (state.step <= 5) { renderGrind(); return; }
     if (state.step === 6) { renderHeat(); return; }
+    if (state.step >= 7 && state.step <= 10) { renderBloom(); return; }
 
     stage.replaceChildren(meja, stepPill);
     const s = state.step;
@@ -756,21 +1134,23 @@ export default scene((m, root) => {
     if (active()) {
       if (state.step === 1) {
         const stream = stage.querySelector('.coffee-pour-stream');
-        if (!pourCompleted && pourLevel >= 0.32 && stream) {
-          pourProgress += dt * (0.45 + pourLevel * 0.65);
-          stage._setTrayFill?.(pourProgress);
-          beanSpawnTimer += dt;
-          beanSoundTimer += dt;
-          if (beanSpawnTimer >= 0.055) {
-            beanSpawnTimer = 0;
-            spawnBean(stream);
+        // Level mengejar target slider secara halus (tidak loncat saat klik slider).
+        pourLevel += (pourTarget - pourLevel) * Math.min(1, dt * 11);
+        if (Math.abs(pourTarget - pourLevel) < 0.0005) pourLevel = pourTarget;
+        stage._applyPour?.();
+        // Aliran biji sebanding dengan tinggi slider; turun di bawah ambang = aliran berhenti.
+        const flow = Math.max(0, (pourLevel - 0.28) / 0.72);
+        if (!pourCompleted && stream && flow > 0 && beansEmitted < BEAN_TOTAL) {
+          spawnAcc += dt * flow * 38;
+          while (spawnAcc >= 1 && beansEmitted < BEAN_TOTAL) {
+            spawnAcc -= 1;
+            beansEmitted++;
+            spawnBean(stream, flow);
           }
-          if (beanSoundTimer >= 0.11) {
-            beanSoundTimer = 0;
-            audio.sfx('bean');
-          }
-          if (pourProgress >= 1) stage._completePrep?.();
+        } else {
+          spawnAcc = 0;
         }
+        beanSoundTimer += dt;
         for (let i = activeBeans.length - 1; i >= 0; i--) {
           const b = activeBeans[i];
           b.vy += 980 * dt;
@@ -781,9 +1161,13 @@ export default scene((m, root) => {
           b.node.style.top = b.y + 'px';
           b.node.style.transform = `rotate(${b.rot.toFixed(0)}deg)`;
           b.node.style.opacity = b.y > 820 ? String(Math.max(0, 1 - (b.y - 820) / 35)) : '1';
-          if (b.y >= 855) {
+          if (b.y >= 845) {
             b.node.remove();
             activeBeans.splice(i, 1);
+            beansLanded++;
+            stage._setTrayFill?.(beansLanded / BEAN_TOTAL);
+            if (beanSoundTimer >= 0.045) { beanSoundTimer = 0; audio.sfx('bean'); }
+            if (beansLanded >= BEAN_TOTAL) stage._completePrep?.();
           }
         }
         if (pourCompleted) {
@@ -839,28 +1223,12 @@ export default scene((m, root) => {
           }
         }
       }
-      if (state.step === 8 && state.overheated && !state.cooled) {
-        const st = stage.querySelector('.coffee-status');
-        timer += dt;
-        if (st) st.textContent = `Air terlalu panas. Stabil di 80°C dalam ${Math.ceil(10 - timer)} detik`;
-        if (timer >= 10) {
-          state.cooled = true;
-          state.temperature = 80;
-          if (st) st.textContent = '80°C · Siap blooming';
-          persist();
-        }
-      }
-      if (state.step === 9) {
-        const st = stage.querySelector('.coffee-status');
-        timer += dt;
-        if (st) st.textContent = '00:' + String(Math.max(0, Math.ceil(5 - timer))).padStart(2, '0');
-        if (timer >= 5) next();
-      }
+      if (state.step >= 7 && state.step <= 10) stage._tickBloom?.(dt);
     }
     raf = requestAnimationFrame(tick);
   }
 
   render();
   raf = requestAnimationFrame(tick);
-  return withHUD(root, () => { cancelAnimationFrame(raf); dragging = null; });
+  return withHUD(root, () => { cancelAnimationFrame(raf); dragging = null; timers.forEach(clearTimeout); timers.clear(); });
 });

@@ -204,3 +204,14 @@ Referensi desain: [Persiapan 72:3443](https://www.figma.com/design/FLSICZtml6tA6
   - `Catch Cup` tetap berada pada posisinya di meja kiri (`427px, 783px`), sementara `kompor.png` dan `cattle.png` masuk dengan animasi halus ke posisi 1:1 Figma beserta tombol `Nyalakan kompor` / `Matikan kompor` dan indikator suhu termometer vertikal di sisi kanan.
   - Saat suhu mencapai `80°`, kettle bergetar dengan efek uap dan memicu efek suara `'Tiiiingggg'` (`ting`).
   - Mematikan kompor tepat di `80°` memberikan `+5` hati, sedangkan jika air `> 80°` hadiah pada Fase 3 menjadi `+3` hati sebelum otomatis lanjut ke Fase 4.
+
+## Revisi 2.6.d
+
+- Versi game diperbarui menjadi `2.6.d` dan paket menjadi `2.6.4`, diperbarui di lokal lalu di-push ke branch `dev` GitHub.
+- **Fase 1 (Persiapan) lebih imersif**: slider tuang kini hanya mengubah target, sedangkan kemiringan sachet dan thumb mengejar target dengan interpolasi halus sehingga tidak ada loncatan/error saat klik slider (pemetaan posisi pointer disesuaikan dengan lintasan thumb). Jumlah biji yang keluar sebanding dengan tinggi slider (90 biji total), titik keluar biji mengikuti mulut sachet yang miring, dan aliran berhenti saat slider diturunkan sehingga kopi tidak ikut tumpah. Tray terisi berdasarkan biji yang benar-benar mendarat, dengan SFX `bean` saat biji jatuh.
+- **Fase 4 (Blooming)** dibangun 1:1 dengan Figma (`72:3578`, `123:1191`, `72:3631`, `84:2280`, `84:2320`, `123:1297`), `Catch Cup` di posisi awal dan `catle` dipindah ke kanan, muncul `driper` + `server` (`driper_server_empty.png`):
+  1. Seret `Catch Cup` ke driper: cup terbang ke atas driper, miring, dan bubuk kopi jatuh ke filter lalu cup keluar dari scene; gagal drop = kembali ke posisi awal.
+  2. Seret `catle` ke atas driper: catle berotasi ke posisi tuang.
+  3. Tampilan perbesar `driper_standby`: klik, tahan, dan gerakkan pointer/jari hingga seluruh bubuk basah (kanvas jejak air + progres *Tuangkan sampai merata*); catle mengikuti gerakan kanan-kiri lalu animasi keluar.
+  4. Kopi menetes dari driper ke server dengan animasi tetesan dan permukaan kopi naik selama 5 detik (*Tunggu kopi tersaring 00:05*).
+  5. Klik driper untuk melepaskannya dari server dengan animasi keluar (+5 hati), lalu lanjut ke Fase 5.
