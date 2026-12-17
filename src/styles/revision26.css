@@ -147,9 +147,29 @@
   object-fit: contain;
 }
 
-.coffee-tray.is-filled {
+.coffee-tray-fill {
+  position: absolute;
+  left: 520px;
   top: 777px;
+  width: 407px;
   height: 183px;
+  pointer-events: none;
+  z-index: 5;
+  opacity: clamp(0, calc(var(--tray-fill, 0) * 1.8), 1);
+  clip-path: inset(calc((1 - var(--tray-fill, 0)) * 68%) 0 0 0);
+  transition: opacity 0.12s linear, clip-path 0.12s linear;
+}
+
+.coffee-tray-fill img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.coffee-tray-fill.is-filled {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
   animation: tray-fill-pop 0.35s cubic-bezier(0.22, 1.2, 0.36, 1);
 }
 

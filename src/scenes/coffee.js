@@ -82,15 +82,17 @@ export default scene((m, root) => {
     sachet.append(img(asset(s === 0 ? 'coffee_sachet_default' : 'coffee_sachet_opened')));
 
     const tray = el('div', 'coffee-tray');
-    const trayImg = img(asset('tray_empty'));
-    tray.append(trayImg);
+    tray.append(img(asset('tray_empty')));
+
+    const trayFill = el('div', 'coffee-tray-fill');
+    trayFill.append(img(asset('tray_fill')));
 
     const tutorial = renderTutorial([
       ['Buka bungkus kopi', s >= 1],
       ['Tuangkan biji kopi di Tray', false]
     ]);
 
-    stage.append(sachet, tutorial, tray);
+    stage.append(sachet, tutorial, tray, trayFill);
 
     if (s === 0) {
       sachet.onclick = () => {
@@ -161,12 +163,16 @@ export default scene((m, root) => {
       if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); setPour(pourLevel - 0.12); }
     };
 
+    stage._setTrayFill = ratio => {
+      trayFill.style.setProperty('--tray-fill', Math.max(0, Math.min(1, ratio)).toFixed(3));
+    };
+
     stage._completePrep = () => {
       if (pourCompleted) return;
       pourCompleted = true;
       sliding = false;
-      tray.classList.add('is-filled');
-      trayImg.src = asset('tray_fill');
+      stage._setTrayFill(1);
+      trayFill.classList.add('is-filled');
       const items = tutorial.querySelectorAll('li');
       items[1]?.classList.add('is-done');
       GameState.love += 5;
@@ -339,6 +345,7 @@ export default scene((m, root) => {
         const stream = stage.querySelector('.coffee-pour-stream');
         if (!pourCompleted && pourLevel >= 0.32 && stream) {
           pourProgress += dt * (0.45 + pourLevel * 0.65);
+          stage._setTrayFill?.(pourProgress);
           beanSpawnTimer += dt;
           beanSoundTimer += dt;
           if (beanSpawnTimer >= 0.055) {
@@ -360,7 +367,8 @@ export default scene((m, root) => {
           b.node.style.left = b.x + 'px';
           b.node.style.top = b.y + 'px';
           b.node.style.transform = `rotate(${b.rot.toFixed(0)}deg)`;
-          if (b.y >= 845) {
+          b.node.style.opacity = b.y > 820 ? String(Math.max(0, 1 - (b.y - 820) / 35)) : '1';
+          if (b.y >= 855) {
             b.node.remove();
             activeBeans.splice(i, 1);
           }
