@@ -53,7 +53,7 @@ export default scene((m, root) => {
         const fill = el('div', 'coffee-progress-fill' + (done ? ' is-done' : ''));
         fill.style.setProperty('--progress', done ? '1' : '0');
         wrap.append(fill);
-        box.append(list);
+        box.append(list, wrap);
         const tail = el('ul');
         box._tailList = tail;
         box._progressFill = fill;
