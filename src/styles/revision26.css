@@ -1074,7 +1074,7 @@
 
 @keyframes bloom-cattle-bob {
   from { margin-top: 0; }
-  to { margin-top: 6px; }
+  to { margin-top: 2px; }
 }
 
 .bloom-cattle.is-leaving {
@@ -1083,10 +1083,10 @@
 
 .bloom-water {
   position: absolute;
-  left: 1005px;
-  top: 300px;
-  width: 8px;
-  height: 165px;
+  left: 949px;
+  top: 315px;
+  width: 7px;
+  height: 152px;
   border-radius: 4px;
   background: linear-gradient(#bfe9ffcc, #6cb9e0cc);
   opacity: 0;
@@ -1163,10 +1163,139 @@
 }
 
 .bloom-zoom.is-leaving,
-.coffee-grind-meter.is-leaving {
+.coffee-grind-meter.is-leaving,
+.coffee-pour-slider.is-leaving {
   transition: opacity 0.5s ease 0.35s, transform 0.5s ease 0.35s;
   opacity: 0;
   pointer-events: none;
+}
+
+/* Fase 5: Sajikan Kopi (1:1 Figma 72:3665, 86:2462, 86:2517) */
+.serve-server {
+  position: absolute;
+  left: 969px;
+  top: 410px;
+  width: 430px;
+  height: 311px;
+  transform-origin: 15% 11%;
+  transform: rotate(var(--tilt, 0deg));
+  pointer-events: none;
+  z-index: 5;
+  transition: opacity 0.55s ease, translate 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.serve-server img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.serve-server.is-leaving {
+  opacity: 0;
+  translate: 180px -180px;
+}
+
+.serve-glass-wrap {
+  position: absolute;
+  left: 50%;
+  top: 610px;
+  transform: translateX(-50%);
+  width: 400px;
+  height: 400px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.serve-glass-empty,
+.serve-glass-fill {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.serve-glass-fill {
+  opacity: clamp(0, calc(var(--fill, 0) * 1.8), 1);
+  clip-path: inset(calc(168px - var(--fill, 0) * 68px) 0 0 0);
+}
+
+.serve-ripple {
+  position: absolute;
+  left: 198px;
+  top: 138px;
+  width: 120px;
+  height: 34px;
+  margin: -17px 0 0 -60px;
+  border-radius: 50%;
+  border: 3px solid rgba(226, 194, 160, 0.55);
+  background: radial-gradient(ellipse, rgba(164, 108, 64, 0.28) 0%, transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.serve-ripple.is-on {
+  opacity: 1;
+  animation: serve-ripple-pulse 0.55s ease-out infinite;
+}
+
+@keyframes serve-ripple-pulse {
+  from { transform: scale(0.55); opacity: 0.9; }
+  to { transform: scale(1.15); opacity: 0.15; }
+}
+
+.serve-stream-svg {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.serve-stream-svg.is-on {
+  opacity: 1;
+}
+
+.serve-stream-path {
+  fill: none;
+  stroke: #4a2511;
+  stroke-linecap: round;
+  stroke-dasharray: 28 10;
+  animation: serve-stream-flow 0.35s linear infinite;
+}
+
+.serve-stream-hi {
+  fill: none;
+  stroke: #7d4726;
+  stroke-linecap: round;
+  stroke-dasharray: 16 18;
+  animation: serve-stream-flow 0.35s linear infinite;
+}
+
+@keyframes serve-stream-flow {
+  from { stroke-dashoffset: 38; }
+  to { stroke-dashoffset: 0; }
+}
+
+.serve-continue {
+  position: absolute;
+  left: 50%;
+  top: 958px;
+  transform: translateX(-50%);
+  font-size: 32px;
+  z-index: 8;
+  animation: serve-btn-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes serve-btn-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(16px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
 }
 
 .coffee-stage .is-snapback {

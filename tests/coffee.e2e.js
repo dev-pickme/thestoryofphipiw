@@ -106,6 +106,8 @@ try {
   const zcx = zoomBox.x + zoomBox.width / 2, zcy = zoomBox.y + zoomBox.height / 2;
   await page.mouse.move(zcx, zcy);
   await page.mouse.down();
+  await page.waitForTimeout(80);
+  await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/fase4_pouring.png' });
   for (const r of [35, 75, 115, 145]) {
     for (let a = 0; a <= Math.PI * 2 + 0.4; a += 0.45) {
       await page.mouse.move(zcx + Math.cos(a) * r, zcy + Math.sin(a) * r);
@@ -126,16 +128,29 @@ try {
   assert.equal((await flag()).step, 11);
   assert.equal(await love(), 25);
 
-  // Fase 5: pour to glass & continue
-  await page.locator('.coffee-slider').focus();
-  await page.keyboard.press('End');
+  // Fase 5: Sajikan Kopi (1:1 Figma, smooth server pour stream + glass_empty -> glass_fill)
+  await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/fase5_1.png' });
+  const serveTrack = await page.locator('.coffee-pour-track').boundingBox();
+  await page.mouse.click(serveTrack.x + serveTrack.width / 2, serveTrack.y + serveTrack.height * 0.14);
+  await page.waitForTimeout(550);
+  await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/fase5_2.png' });
+  // Pull slider down -> stream stops cleanly
+  await page.mouse.click(serveTrack.x + serveTrack.width / 2, serveTrack.y + serveTrack.height * 0.95);
+  await page.waitForTimeout(250);
+  const streamActiveAfterStop = await page.locator('.serve-stream-svg.is-on').count();
+  assert.equal(streamActiveAfterStop, 0, 'lowering serve slider stops coffee stream');
+
+  // Slide back up to finish filling glass
+  await page.mouse.click(serveTrack.x + serveTrack.width / 2, serveTrack.y + serveTrack.height * 0.08);
+  await page.waitForSelector('.serve-continue', { timeout: 6000 });
+  await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/fase5_3.png' });
   assert.equal((await flag()).step, 12);
   assert.equal(await love(), 30);
 
   await page.getByRole('button', { name: 'Lanjut Ngopi Bareng' }).click();
   assert.equal(await page.evaluate(() => window.destination), 'story_coffee');
   assert.deepEqual(errors, []);
-  console.log('PASS: all 5 coffee phases, gramasi slider, blooming 1:1, and 0 page errors');
+  console.log('PASS: all 5 coffee phases, gramasi slider, blooming spout, sajikan_kopi 1:1, and 0 page errors');
 } finally {
   await browser.close();
 }

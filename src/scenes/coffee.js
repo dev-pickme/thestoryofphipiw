@@ -23,6 +23,7 @@ export default scene((m, root) => {
   let progress = 0, heating = false, timer = 0, raf, last = performance.now(), dragging = null;
   let pourLevel = 0, pourTarget = 0, pourProgress = 0, pourCompleted = false, pourTimer = 0, beanSpawnTimer = 0, beanSoundTimer = 0;
   let beansEmitted = 0, beansLanded = 0, spawnAcc = 0, lastWholeGram = 0;
+  let serveLevel = 0, serveTarget = 0, serveFill = 0, serveDone = false, serveSoundTimer = 0;
   const BEAN_TOTAL = 90;
   const TARGET_GRAMS = 13.5;
   const timers = new Set();
@@ -74,6 +75,60 @@ export default scene((m, root) => {
       box.append(list);
     }
     return box;
+  }
+
+  function mountPourSlider({ label, isDone, onTarget }) {
+    const slider = el('div', 'coffee-pour-slider');
+    slider.setAttribute('role', 'slider');
+    slider.setAttribute('tabindex', '0');
+    slider.setAttribute('aria-label', label);
+    slider.setAttribute('aria-valuemin', '0');
+    slider.setAttribute('aria-valuemax', '100');
+    slider.setAttribute('aria-valuenow', '0');
+
+    const track = el('div', 'coffee-pour-track');
+    const fill = el('div', 'coffee-pour-fill');
+    const thumb = el('div', 'coffee-pour-thumb');
+    track.append(fill, thumb);
+    slider.append(track);
+    const cue = el('div', 'coffee-direction-cue coffee-pour-cue', 'Geser slider ke atas');
+
+    function setPour(value) {
+      const clamped = Math.max(0, Math.min(1, value));
+      slider.setAttribute('aria-valuenow', String(Math.round(clamped * 100)));
+      onTarget(clamped);
+    }
+
+    let sliding = false;
+    function updateFromPointer(e) {
+      const rect = track.getBoundingClientRect();
+      const scale = rect.height / track.offsetHeight || 1;
+      const margin = 28 * scale;
+      const ratio = 1 - (e.clientY - rect.top - margin) / Math.max(1, rect.height - margin * 2);
+      setPour(ratio);
+    }
+
+    slider.onpointerdown = e => {
+      if (!active() || isDone()) return;
+      try { slider.setPointerCapture(e.pointerId); } catch {}
+      sliding = true;
+      updateFromPointer(e);
+    };
+    slider.onpointermove = e => {
+      if (!sliding || !active() || isDone()) return;
+      updateFromPointer(e);
+    };
+    slider.onpointerup = slider.onpointercancel = () => { sliding = false; };
+    slider.onkeydown = e => {
+      if (!active() || isDone()) return;
+      const cur = Number(slider.getAttribute('aria-valuenow') || 0) / 100;
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); setPour(cur + 0.14); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); setPour(cur - 0.14); }
+      if (e.key === 'End' || e.key === 'PageUp') { e.preventDefault(); setPour(1); }
+      if (e.key === 'Home' || e.key === 'PageDown') { e.preventDefault(); setPour(0); }
+    };
+
+    return { slider, cue, setPour, stopSliding: () => { sliding = false; } };
   }
 
   // Titik tuang biji mengikuti mulut sachet yang sedang miring (origin 939.6, 428; sisi atas sachet).
@@ -164,20 +219,11 @@ export default scene((m, root) => {
     const stream = el('div', 'coffee-pour-stream');
     stage.insertBefore(stream, tray);
 
-    const slider = el('div', 'coffee-pour-slider');
-    slider.setAttribute('role', 'slider');
-    slider.setAttribute('tabindex', '0');
-    slider.setAttribute('aria-label', 'Tuangkan biji kopi');
-    slider.setAttribute('aria-valuemin', '0');
-    slider.setAttribute('aria-valuemax', '100');
-    slider.setAttribute('aria-valuenow', '0');
-
-    const track = el('div', 'coffee-pour-track');
-    const fill = el('div', 'coffee-pour-fill');
-    const thumb = el('div', 'coffee-pour-thumb');
-    track.append(fill, thumb);
-    slider.append(track);
-    const pourCue = el('div', 'coffee-direction-cue coffee-pour-cue', 'Geser slider ke atas');
+    const { slider, cue: pourCue, setPour, stopSliding } = mountPourSlider({
+      label: 'Tuangkan biji kopi',
+      isDone: () => pourCompleted,
+      onTarget: v => { pourTarget = v; }
+    });
 
     const gramBox = el('div', 'coffee-gram-box');
     const gramLabel = el('p', 'coffee-gram-label', 'Tuangkan sebanyak 13.5 Gram');
@@ -189,40 +235,9 @@ export default scene((m, root) => {
 
     stage.append(slider, pourCue, gramBox);
 
-    // Slider hanya mengubah target; tilt sachet & thumb mengejar target dengan lerp agar mulus.
-    function setPour(value) {
-      pourTarget = Math.max(0, Math.min(1, value));
-      slider.setAttribute('aria-valuenow', String(Math.round(pourTarget * 100)));
-    }
     stage._applyPour = () => {
       slider.style.setProperty('--pour', pourLevel.toFixed(4));
       sachet.style.setProperty('--tilt', (-(pourLevel * 107)).toFixed(2) + 'deg');
-    };
-
-    let sliding = false;
-    function updateFromPointer(e) {
-      const rect = track.getBoundingClientRect();
-      const scale = rect.height / track.offsetHeight || 1;
-      const margin = 28 * scale;
-      const ratio = 1 - (e.clientY - rect.top - margin) / Math.max(1, rect.height - margin * 2);
-      setPour(ratio);
-    }
-
-    slider.onpointerdown = e => {
-      if (!active() || pourCompleted) return;
-      try { slider.setPointerCapture(e.pointerId); } catch {}
-      sliding = true;
-      updateFromPointer(e);
-    };
-    slider.onpointermove = e => {
-      if (!sliding || !active() || pourCompleted) return;
-      updateFromPointer(e);
-    };
-    slider.onpointerup = slider.onpointercancel = () => { sliding = false; };
-    slider.onkeydown = e => {
-      if (!active() || pourCompleted) return;
-      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); setPour(pourTarget + 0.12); }
-      if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); setPour(pourTarget - 0.12); }
     };
 
     stage._setTrayFill = ratio => {
@@ -243,7 +258,7 @@ export default scene((m, root) => {
     stage._completePrep = () => {
       if (pourCompleted) return;
       pourCompleted = true;
-      sliding = false;
+      stopSliding();
       setPour(0.5);
       pourCue.remove();
       stage._setTrayFill(1);
@@ -1017,163 +1032,142 @@ export default scene((m, root) => {
     }
   }
 
+  // Fase 5: Sajikan Kopi (Figma 72:3665, 86:2462, 86:2517)
+  function renderServe() {
+    stage.replaceChildren(meja, stepPill);
+    stage._tickBloom = null;
+    renderStepPill(4);
+
+    const finished = state.step >= 12;
+    serveLevel = 0;
+    serveTarget = 0;
+    serveFill = finished ? 1 : 0;
+    serveDone = finished;
+    serveSoundTimer = 0;
+
+    const tutorial = renderTutorial([
+      ['Tuangkan kopi dari server ke cangkir', finished]
+    ], 'Sajikan Kopi');
+    const taskItem = tutorial.querySelector('li');
+
+    const glassWrap = el('div', 'serve-glass-wrap');
+    const glassEmpty = img(asset('glass_empty'), 'serve-glass-empty');
+    const glassFill = img(asset('glass_fill'), 'serve-glass-fill');
+    glassFill.style.setProperty('--fill', finished ? '1' : '0');
+    const ripple = el('div', 'serve-ripple');
+    glassWrap.append(glassEmpty, glassFill, ripple);
+
+    stage.append(tutorial, glassWrap);
+
+    const showContinue = () => {
+      if (stage.querySelector('.serve-continue')) return;
+      const btn = el('button', 'button serve-continue', 'Lanjut Ngopi Bareng');
+      btn.onclick = () => {
+        if (!active()) return;
+        audio.sfx('place');
+        m.go('story_coffee');
+      };
+      stage.append(btn);
+    };
+
+    if (finished) {
+      showContinue();
+      return;
+    }
+
+    const server = el('div', 'serve-server');
+    server.append(img(asset('server_fill_full')));
+
+    const streamSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    streamSvg.setAttribute('class', 'serve-stream-svg');
+    streamSvg.setAttribute('viewBox', '0 0 1920 1080');
+    const streamMain = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    streamMain.setAttribute('class', 'serve-stream-path');
+    const streamHi = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    streamHi.setAttribute('class', 'serve-stream-hi');
+    streamSvg.append(streamMain, streamHi);
+
+    const meter = el('div', 'coffee-grind-meter');
+    meter.style.left = '50%';
+    const meterText = el('span', '', 'Isi gelas sampai penuh');
+    const meterWrap = el('div', 'coffee-progress-wrap');
+    const meterFill = el('div', 'coffee-progress-fill');
+    meterFill.style.setProperty('--progress', '0');
+    meterWrap.append(meterFill);
+    meter.append(meterText, meterWrap);
+
+    const { slider, cue, setPour, stopSliding } = mountPourSlider({
+      label: 'Tuangkan kopi ke gelas',
+      isDone: () => serveDone,
+      onTarget: v => { serveTarget = v; }
+    });
+
+    stage.append(streamSvg, server, meter, slider, cue);
+
+    stage._applyServe = (flow) => {
+      slider.style.setProperty('--pour', serveLevel.toFixed(4));
+      server.style.setProperty('--tilt', (-(serveLevel * 66)).toFixed(2) + 'deg');
+
+      const activePour = !serveDone && flow > 0.01;
+      streamSvg.classList.toggle('is-on', activePour);
+      ripple.classList.toggle('is-on', activePour);
+
+      if (activePour) {
+        // Ujung corong server berotasi mengelilingi origin 15% 11% (1033.5, 444.2).
+        const theta = (-serveLevel * 66) * Math.PI / 180;
+        const sx = 1033.5 + (-9.5) * Math.cos(theta) - (-2.2) * Math.sin(theta);
+        const sy = 444.2 + (-9.5) * Math.sin(theta) + (-2.2) * Math.cos(theta);
+        const targetY = 758 - serveFill * 20;
+        const d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${(sx - 44).toFixed(1)} ${(sy + 92).toFixed(1)} 958 ${targetY.toFixed(1)}`;
+        const width = 4 + flow * 9;
+        streamMain.setAttribute('d', d);
+        streamHi.setAttribute('d', d);
+        streamMain.style.strokeWidth = width.toFixed(1);
+        streamHi.style.strokeWidth = Math.max(1.5, width * 0.34).toFixed(1);
+      }
+
+      glassFill.style.setProperty('--fill', serveFill.toFixed(3));
+      meterFill.style.setProperty('--progress', serveFill.toFixed(3));
+    };
+
+    stage._completeServe = () => {
+      if (serveDone) return;
+      serveDone = true;
+      serveFill = 1;
+      stopSliding();
+      setPour(0);
+      cue.remove();
+      streamSvg.classList.remove('is-on');
+      ripple.classList.remove('is-on');
+      glassFill.style.setProperty('--fill', '1');
+      meterFill.style.setProperty('--progress', '1');
+      meterFill.classList.add('is-done');
+      taskItem?.classList.add('is-done');
+      GameState.love += 5;
+      state.step = 12;
+      audio.sfx('ting');
+      audio.sfx('heart');
+      persist();
+
+      const toast = el('div', 'coffee-heat-toast', '+5 hati! Kopi siap disajikan');
+      toast.style.left = '960px';
+      stage.append(toast);
+
+      later(() => {
+        server.classList.add('is-leaving');
+        slider.classList.add('is-leaving');
+        meter.classList.add('is-leaving');
+      }, 320);
+      later(showContinue, 850);
+    };
+  }
+
   function render() {
     if (state.step <= 1) { renderPrep(); return; }
     if (state.step <= 5) { renderGrind(); return; }
     if (state.step === 6) { renderHeat(); return; }
     if (state.step >= 7 && state.step <= 10) { renderBloom(); return; }
-
-    stage.replaceChildren(meja, stepPill);
-    const s = state.step;
-    const phase = s < 7 ? 2 : s < 11 ? 3 : 4;
-    renderStepPill(phase);
-
-    const panel = el('section', 'coffee-panel');
-    const title = el('h1');
-    const hint = el('p', 'coffee-hint');
-    const table = el('div', 'coffee-table');
-    const status = el('p', 'coffee-status');
-    status.setAttribute('role', 'status');
-    panel.append(title, hint, table, status);
-    stage.append(panel);
-
-    dragging = null;
-
-    function object(name, x, y, label = name) {
-      const node = el('button', 'coffee-object');
-      node.type = 'button';
-      node.setAttribute('aria-label', label);
-      node.style.left = x + '%';
-      node.style.top = y + '%';
-      node.append(img(asset(name), '', label));
-      table.append(node);
-      return node;
-    }
-
-    function drag(node, target, done, axis) {
-      node.onpointerdown = e => { if (!active()) return; node.setPointerCapture(e.pointerId); dragging = { node, x: e.clientX, y: e.clientY }; node.classList.add('is-dragging'); };
-      node.onpointermove = e => { if (dragging?.node !== node || !active()) return; const scale = table.getBoundingClientRect().width / table.offsetWidth; node.style.translate = `${(e.clientX - dragging.x) / scale}px ${(e.clientY - dragging.y) / scale}px`; };
-      node.onpointerup = e => {
-        if (dragging?.node !== node) return;
-        const dx = e.clientX - dragging.x, dy = e.clientY - dragging.y, rect = target?.getBoundingClientRect();
-        const success = active() && (axis ? (axis === 'up' ? -dy : Math.abs(dx)) > 45 : rect && e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom);
-        dragging = null; node.classList.remove('is-dragging'); node.style.translate = '';
-        if (success) { audio.sfx('pour'); done(); } else status.textContent = 'Coba tarik sampai ke area tujuan.';
-      };
-      node.onpointercancel = () => { dragging = null; node.style.translate = ''; node.classList.remove('is-dragging'); };
-      node.onkeydown = e => { if (active() && ['Enter', ' '].includes(e.key)) { e.preventDefault(); done(); } };
-    }
-
-    function meter(label, max = 100) {
-      const n = el('progress');
-      n.max = max;
-      n.value = progress;
-      n.setAttribute('aria-label', label);
-      table.append(n);
-      return n;
-    }
-
-    title.textContent = s < 12 ? `FASE ${phase + 1} · ${phases[phase]}` : 'Kopi buatanmu siap!';
-    hint.textContent = [
-      '', '',
-      'Seret tray biji kopi ke body grinder.',
-      'Tarik handle ke atas body grinder.',
-      'Putar handle searah jarum jam sampai penuh.',
-      'Klik dan tahan bagian bawah grinder untuk membukanya.',
-      'Tekan ON, panaskan sampai 80°C, lalu matikan.',
-      'Seret bubuk dari bottom grinder ke filter driper.',
-      'Gerakkan ketel ke seluruh permukaan kopi untuk blooming.',
-      'Tunggu kopi terfilter selama 5 detik.',
-      'Klik driper untuk melepasnya dari server.',
-      'Geser slider ke atas untuk menuangkan kopi ke gelas.',
-      'Lima fase selesai · +25 hati'
-    ][s];
-
-    if (s === 2) { const target = object('body_grinder', 65, 35); drag(object('tray_fill', 20, 40), target, () => next()); }
-    if (s === 3) { const target = object('body_grinder', 60, 45); drag(object('handle_standby', 20, 20), target, () => next()); }
-    if (s === 4) {
-      object('body_grinder', 45, 45);
-      const handle = object('handle_standby', 45, 15), bar = meter('Progres gilingan');
-      let angle = null;
-      const angleAt = e => { const r = table.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height * .4), e.clientX - (r.left + r.width * .5)); };
-      handle.onpointerdown = e => { if (!active()) return; handle.setPointerCapture(e.pointerId); angle = angleAt(e); handle.firstChild.src = asset('handle_rotating').replace('.png', '.gif'); };
-      handle.onpointermove = e => { if (angle === null || !active()) return; const a = angleAt(e), delta = Math.atan2(Math.sin(a - angle), Math.cos(a - angle)); angle = a; if (delta > 0 && delta < 1) { progress += delta / (Math.PI * 6) * 100; bar.value = progress; if (Math.random() < 0.2) audio.sfx('grind'); if (progress >= 100) next(); } };
-      handle.onpointerup = handle.onpointercancel = () => { angle = null; if (handle.isConnected) handle.firstChild.src = asset('handle_standby'); };
-      handle.onkeydown = e => { if (active() && e.key === 'ArrowRight') { e.preventDefault(); bar.value = progress = Math.min(100, progress + 5); audio.sfx('grind'); if (progress === 100) next(); } };
-    }
-    if (s === 5) {
-      const body = object('body_grinder', 45, 20), handle = object('handle_standby', 45, 0), bottom = object('bottom_grinder', 45, 60);
-      meter('Membuka grinder');
-      const start = () => { if (active()) heating = true; }, stop = () => { heating = false; progress = 0; };
-      bottom.onpointerdown = e => { bottom.setPointerCapture(e.pointerId); start(); };
-      bottom.onpointerup = bottom.onpointercancel = stop;
-      bottom.onkeydown = e => { if ([' ', 'Enter'].includes(e.key)) { e.preventDefault(); start(); } };
-      bottom.onkeyup = stop;
-      body.classList.add('grinder-body');
-      handle.classList.add('grinder-body');
-    }
-    if (s === 6) {
-      object('kompor', 45, 50);
-      object('cattle', 45, 15);
-      const on = el('button', 'coffee-power', heating ? 'OFF' : 'ON');
-      on.classList.toggle('is-on', heating);
-      on.onclick = () => { if (!active()) return; heating = !heating; audio.sfx('click'); if (!heating && state.temperature >= 80) next(true); else render(); };
-      table.append(on);
-      meter('Suhu air');
-    }
-    if (s === 7) { const target = object('driper_server_empty', 65, 40); const bottom = object('bottom_grinder', 20, 40); bottom.append(el('span', 'coffee-grounds', '••••')); drag(bottom, target, () => next()); }
-    if (s === 8) {
-      const driper = object('driper_standby', 42, 25), kettle = object('cattle', 10, 25);
-      driper.classList.add('coffee-top');
-      meter('Pemerataan air');
-      const covered = new Set();
-      let pouring = false;
-      kettle.onpointerdown = e => { if (!active()) return; kettle.setPointerCapture(e.pointerId); pouring = true; };
-      kettle.onpointermove = e => {
-        if (!pouring || !active() || (state.overheated && !state.cooled)) return;
-        const r = driper.getBoundingClientRect(), t = table.getBoundingClientRect();
-        kettle.style.left = ((e.clientX - t.left) / t.width * 100 - 8) + '%';
-        kettle.style.top = ((e.clientY - t.top) / t.height * 100 - 10) + '%';
-        kettle.classList.add('is-pouring');
-        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
-          covered.add(Math.min(2, Math.floor((e.clientX - r.left) / r.width * 3)) + 3 * Math.min(2, Math.floor((e.clientY - r.top) / r.height * 3)));
-          progress = covered.size / 9 * 100;
-          table.querySelector('progress').value = progress;
-          audio.sfx('pour');
-          if (covered.size === 9) next();
-        }
-      };
-      kettle.onpointerup = kettle.onpointercancel = () => { pouring = false; kettle.classList.remove('is-pouring'); };
-      kettle.onkeydown = e => { if (active() && e.key === 'ArrowRight' && (!state.overheated || state.cooled)) { e.preventDefault(); table.querySelector('progress').value = progress += 12; if (progress >= 100) next(); } };
-    }
-    if (s === 9) { object('driper_fill', 45, 20); object('server_fill_full', 45, 55); }
-    if (s === 10) { object('server_fill_full', 45, 50); const d = object('driper_fill', 45, 10); d.onclick = () => { if (active()) next(true); }; }
-    if (s === 11) {
-      const server = object('server_fill_full', 30, 20), glass = el('div', 'coffee-glass');
-      glass.setAttribute('aria-label', 'Gelas kosong');
-      table.append(glass);
-      const slider = el('input', 'coffee-slider');
-      slider.type = 'range'; slider.min = 0; slider.max = 100; slider.value = 0;
-      slider.setAttribute('aria-label', 'Tuang kopi ke gelas');
-      slider.oninput = () => {
-        if (!active()) return;
-        progress = Math.max(progress, Number(slider.value));
-        slider.value = progress;
-        glass.style.setProperty('--fill', progress + '%');
-        server.style.rotate = (progress * .65) + 'deg';
-        if (Math.random() < 0.25) audio.sfx('pour');
-        if (progress >= 100) next(true);
-      };
-      table.append(slider);
-    }
-    if (s === 12) {
-      const glass = el('div', 'coffee-glass');
-      glass.style.setProperty('--fill', '100%');
-      table.append(glass);
-      const b = el('button', 'button coffee-continue', 'Lanjut Ngopi Bareng');
-      b.onclick = () => m.go('story_coffee');
-      table.append(b);
-    }
+    renderServe();
   }
 
   function tick(now) {
@@ -1275,6 +1269,23 @@ export default scene((m, root) => {
         }
       }
       if (state.step >= 7 && state.step <= 10) stage._tickBloom?.(dt);
+      if (state.step === 11) {
+        const rate = serveTarget < serveLevel ? 15 : 11;
+        serveLevel += (serveTarget - serveLevel) * (1 - Math.exp(-rate * dt));
+        if (Math.abs(serveTarget - serveLevel) < 0.0005) serveLevel = serveTarget;
+        const lowering = serveTarget <= 0.2 || serveTarget < serveLevel - 0.035;
+        const effective = lowering ? 0 : Math.min(serveLevel, serveTarget);
+        const flow = lowering ? 0 : Math.max(0, (effective - 0.2) / 0.8);
+        if (!serveDone && flow > 0) {
+          serveFill = Math.min(1, serveFill + dt * (0.14 + flow * 0.42));
+          serveSoundTimer += dt;
+          if (serveSoundTimer >= 0.14) { serveSoundTimer = 0; audio.sfx('pour'); }
+          stage._applyServe?.(flow);
+          if (serveFill >= 1) stage._completeServe?.();
+        } else {
+          stage._applyServe?.(0);
+        }
+      }
     }
     raf = requestAnimationFrame(tick);
   }
