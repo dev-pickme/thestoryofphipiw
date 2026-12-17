@@ -281,16 +281,28 @@ export default scene((m, root) => {
       const tray = el('button', 'coffee-tray-drag');
       tray.type = 'button';
       tray.setAttribute('aria-label', 'Seret tray biji kopi ke grinder');
-      tray.append(img(asset('tray_fill')));
+      const trayImg = img(asset('tray_fill'));
+      tray.append(trayImg);
       const cue = el('div', 'coffee-direction-cue', 'Seret ke grinder ↗');
       cue.style.left = '810px';
       cue.style.top = '660px';
       stage.append(tray, cue);
+      let pouringToGrinder = false;
       stageDrag(tray, body, () => {
+        if (pouringToGrinder) return;
+        pouringToGrinder = true;
+        tray.disabled = true;
+        cue.remove();
         audio.sfx('pour');
-        state.step = 3;
-        persist();
-        renderGrind();
+        trayImg.src = asset('tray_empty');
+        tray.classList.add('is-emptied');
+        setTimeout(() => tray.classList.add('is-exiting'), 180);
+        setTimeout(() => {
+          if (!stage.isConnected) return;
+          state.step = 3;
+          persist();
+          renderGrind();
+        }, 680);
       });
     }
 
