@@ -232,3 +232,13 @@ Referensi desain: [Persiapan 72:3443](https://www.figma.com/design/FLSICZtml6tA6
   - `glass_empty.png` beranimasi masuk dari sisi kanan layar menuju tengah meja saat memasuki fase.
   - Memakai slider vertikal bersama (`mountPourSlider`) untuk memiringkan `server_fill_full.png` secara halus hingga `-66deg` (`transform-origin: 15% 11%`). Semakin tinggi slider semakin deras aliran kopi melengkung (`SVG` path + sorotan cairan) yang keluar tepat dari ujung corong server menuju mulut cangkir, dan aliran langsung berhenti saat slider diturunkan.
   - Animasi pengisian bertahap dari `glass_empty.png` ke `glass_fill.png` (ditambah preload kedua aset di `src/assets/manifest.js`) beserta efek riak di permukaan kopi cangkir, SFX `pour` / `ting` / `heart`, kartu progres *Isi gelas sampai penuh* yang berubah hijau saat penuh, animasi keluar server & slider, serta tombol **Lanjut Ngopi Bareng** menuju `story_coffee`.
+
+## Revisi 2.6.f
+
+- Versi game diperbarui menjadi `2.6.f` di `index.html` dan paket menjadi `2.6.6` di `package.json`, diperbarui di lokal lalu di-push ke branch `dev` GitHub.
+- **Sistem Penilaian & Layar Hasil `hasil_kopi` (1:1 Figma `86:2613`)**:
+  - Setiap fase 1–5 yang berhasil diselesaikan memberikan `+20` poin (total `100/100`; jika pada Fase 3 air dipanaskan melebihi `80°`, skor Fase 3 menjadi `+10` sehingga total `90/100`).
+  - Setelah Fase 5 (*Sajikan Kopi*) selesai, muncul box penilaian **Selamat Menikmati** 1:1 sesuai Figma `86:2613` lengkap dengan nilai `Nilai : {score}/100`, tampilan `glass_fill.png`, serta bonus `+15K` uang & `+15` cinta untuk nilai sempurna `100/100` (atau `+10K` & `+10` jika `< 100`).
+- **Alur `story_coffee` & Aksi Selanjutnya (1:1 Figma `99:1122`)**:
+  - Tombol **Lanjut Ngopi Bareng** mengarah ke `story_coffee` (*Storyline Screen Caffee (Kopi)*) dengan 12 variasi topik kopi dan dialog yang merespons nilai (`100/100` vs `< 100`) serta peningkatan keahlian tiap kali membuat kopi.
+  - Di akhir obrolan ngopi, partner mengajak memilih kegiatan selanjutnya (*"habis ini kita mau ngapain lagi nih?"*) dan mengarahkan langsung ke `story_cafe_other_action` (Figma `99:1122`) pada mode storyline, atau kembali ke `main_menu` pada mode standalone.

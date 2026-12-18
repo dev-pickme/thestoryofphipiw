@@ -18,7 +18,10 @@ export default scene((m, root) => {
   root.append(stage);
 
   const key = 'coffee:' + GameState.currentMonth;
-  const state = GameState.flags[key] ??= { step: 0, temperature: 0, overheated: false, cooled: false };
+  const state = GameState.flags[key] ??= { step: 0, temperature: 0, overheated: false, cooled: false, scores: [0, 0, 0, 0, 0], resultAwarded: false };
+  if (!Array.isArray(state.scores) || state.scores.length !== 5) state.scores = [0, 0, 0, 0, 0];
+  const setPhaseScore = (phaseIndex, pts) => { state.scores[phaseIndex] = Math.max(state.scores[phaseIndex] || 0, pts); };
+  const totalScore = () => state.scores.reduce((sum, n) => sum + (Number(n) || 0), 0);
 
   let progress = 0, heating = false, timer = 0, raf, last = performance.now(), dragging = null;
   let pourLevel = 0, pourTarget = 0, pourProgress = 0, pourCompleted = false, pourTimer = 0, beanSpawnTimer = 0, beanSoundTimer = 0;
@@ -267,6 +270,7 @@ export default scene((m, root) => {
       const items = tutorial.querySelectorAll('li');
       items[1]?.classList.add('is-done');
       GameState.love += 5;
+      setPhaseScore(0, 20);
       audio.sfx('heart');
       persist();
     };
@@ -444,6 +448,7 @@ export default scene((m, root) => {
         if (progress >= 100) {
           setRotating(false);
           meterFill.classList.add('is-done');
+          setPhaseScore(1, 20);
           GameState.love += 5;
           audio.sfx('heart');
           state.step = 5;
@@ -527,6 +532,7 @@ export default scene((m, root) => {
         bottom.classList.add('is-detached');
         tutorial._tailList?.firstElementChild?.classList.add('is-done');
         GameState.love += 5;
+        setPhaseScore(3, 20);
         audio.sfx('heart');
         persist();
       };
@@ -636,6 +642,7 @@ export default scene((m, root) => {
 
       const isOver80 = Math.floor(state.temperature) > 80;
       const reward = isOver80 ? 3 : 5;
+      setPhaseScore(2, isOver80 ? 10 : 20);
       GameState.love += reward;
       audio.sfx('heart');
 
@@ -1025,6 +1032,7 @@ export default scene((m, root) => {
         driperPart.classList.add('is-leaving');
         items[3]?.classList.add('is-done');
         GameState.love += 5;
+        setPhaseScore(3, 20);
         audio.sfx('heart');
         const toast = el('div', 'coffee-heat-toast', '+5 hati! Blooming selesai');
         toast.style.left = '960px';
@@ -1064,19 +1072,69 @@ export default scene((m, root) => {
 
     stage.append(tutorial, glassWrap);
 
-    const showContinue = () => {
-      if (stage.querySelector('.serve-continue')) return;
-      const btn = el('button', 'button serve-continue', 'Lanjut Ngopi Bareng');
+    const showResultBox = () => {
+      if (stage.querySelector('.coffee-result-box')) return;
+      // Pastikan fase 1-4 yang terlewati/selesai tetap dihitung jika belum tercatat
+      for (let i = 0; i < 4; i++) if (!state.scores[i]) state.scores[i] = 20;
+      setPhaseScore(4, 20);
+
+      const score = totalScore();
+      const perfect = score >= 100;
+      const bonusMoney = perfect ? 15000 : 10000;
+      const bonusLove = perfect ? 15 : 10;
+
+      if (!state.resultAwarded) {
+        state.resultAwarded = true;
+        GameState.money += bonusMoney;
+        GameState.love += bonusLove;
+        GameState.flags.coffeeCount = (GameState.flags.coffeeCount || 0) + 1;
+        state.lastScore = score;
+        persist();
+      }
+
+      const box = el('section', 'meracik-panel coffee-result-box');
+      const header = el('header', 'meracik-header');
+      header.append(
+        el('h1', '', 'Selamat Menikmati'),
+        el('p', '', perfect
+          ? 'Keren banget, kamu bisa buat kopi ini dengan sempurna'
+          : 'Racikanmu sudah selesai, sedikit lagi menuju sempurna!'),
+        el('p', 'coffee-result-score', `Nilai : ${score}/100`)
+      );
+
+      const media = el('div', 'fore-finish-media');
+      const cupWrap = el('div', 'coffee-result-cup');
+      cupWrap.append(img(asset('glass_fill')));
+      media.append(cupWrap);
+
+      const rewardWrap = el('div', 'coffee-result-reward-wrap');
+      rewardWrap.append(
+        el('p', 'coffee-result-bonus-text', perfect
+          ? 'Karna kamu sempurna, maka kamu mendapatkan bonus'
+          : 'Ini bonus dari hasil racikan kopimu')
+      );
+      const rewards = el('div', 'fore-finish-rewards');
+      const moneyBadge = el('span', 'fore-finish-badge');
+      moneyBadge.append(img(import.meta.env.BASE_URL + 'assets/level/money_icon.png'), el('span', '', `+${bonusMoney / 1000}K`));
+      const loveBadge = el('span', 'fore-finish-badge');
+      loveBadge.append(img(import.meta.env.BASE_URL + 'assets/level/love_icon.png'), el('span', '', `+${bonusLove}`));
+      rewards.append(moneyBadge, loveBadge);
+      rewardWrap.append(rewards);
+
+      const btn = el('button', 'button fore-finish-button', 'Lanjut Ngopi Bareng');
       btn.onclick = () => {
         if (!active()) return;
         audio.sfx('place');
+        GameState.dialogIndex = 0;
         m.go('story_coffee');
       };
-      stage.append(btn);
+
+      box.append(header, media, rewardWrap, btn);
+      stage.append(box);
     };
 
     if (finished) {
-      showContinue();
+      showResultBox();
       return;
     }
 
@@ -1148,6 +1206,7 @@ export default scene((m, root) => {
       meterFill.style.setProperty('--progress', '1');
       meterFill.classList.add('is-done');
       taskItem?.classList.add('is-done');
+      setPhaseScore(4, 20);
       GameState.love += 5;
       state.step = 12;
       audio.sfx('ting');
@@ -1163,7 +1222,7 @@ export default scene((m, root) => {
         slider.classList.add('is-leaving');
         meter.classList.add('is-leaving');
       }, 320);
-      later(showContinue, 850);
+      later(showResultBox, 850);
     };
   }
 

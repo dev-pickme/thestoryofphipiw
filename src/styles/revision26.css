@@ -1428,6 +1428,57 @@
 .coffee-exit { animation: coffee-exit .6s forwards; }
 @keyframes coffee-exit { to { transform: translateY(-600px) rotate(-25deg); opacity: 0; } }
 
+/* Box Penilaian hasil_kopi (1:1 Figma 86:2613) */
+.coffee-result-box {
+  z-index: 12;
+  animation: coffee-result-in 0.35s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+@keyframes coffee-result-in {
+  from { opacity: 0; transform: translate(-50%, -46%) scale(0.96); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.coffee-result-score {
+  font-size: 40px !important;
+  line-height: normal;
+  color: #302e29;
+}
+
+.coffee-result-cup {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.coffee-result-cup img {
+  position: absolute;
+  left: -8.67%;
+  top: -8.67%;
+  width: 117.33%;
+  height: 117.33%;
+  max-width: none;
+  object-fit: contain;
+}
+
+.coffee-result-reward-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.coffee-result-bonus-text {
+  font-size: 24px;
+  line-height: normal;
+  color: #302e29;
+  text-align: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .coffee-object, .coffee-sachet-wrap, .coffee-pour-thumb, .coffee-thermo-fill, .coffee-thermo-badge { transition: none; }
   .coffee-exit, .coffee-sachet-wrap.is-pop, .coffee-tray.is-filled, .coffee-kompor, .coffee-cattle, .coffee-cattle.is-boiling, .coffee-steam-puff { animation: none; }
