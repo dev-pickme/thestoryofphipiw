@@ -77,3 +77,6 @@ if (failed.length) {
 }
 }
 boot().catch(error => { status.textContent = 'Tidak bisa memulai cerita: ' + error.message; });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+}
