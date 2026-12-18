@@ -1,0 +1,146 @@
+/* Revisi 2.7: Main Menu Minigame Menu (1:1 Figma 139:1120) */
+.minigame-menu-panel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 1200px;
+  background: #f2e8cf;
+  border: 3px solid #302e29;
+  filter: drop-shadow(2px 4px 0 #302e29);
+  padding: 52px 32px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  align-items: flex-start;
+  z-index: 4;
+}
+
+.minigame-menu-header {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.minigame-menu-header h1 {
+  font-size: 64px;
+  line-height: normal;
+  color: #302e29;
+  margin: 0;
+}
+
+.minigame-menu-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.minigame-menu-card {
+  position: relative;
+  width: 548px;
+  background: #8dd9e8;
+  border: 3px solid #302e29;
+  filter: drop-shadow(2px 4px 0 #302e29);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  text-align: left;
+  color: #302e29;
+  white-space: normal;
+}
+
+.minigame-menu-card.is-disabled,
+.minigame-menu-card:disabled {
+  background: #8e8e8e;
+}
+
+.minigame-menu-card-title {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: calc(100% - 140px);
+  line-height: normal;
+}
+
+.minigame-menu-card-title strong {
+  font-size: 40px;
+  font-weight: 400;
+  color: #302e29;
+  white-space: nowrap;
+}
+
+.minigame-menu-soon {
+  font-family: Jersey10, var(--font);
+  font-size: 24px;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.minigame-menu-card-desc {
+  width: calc(100% - 140px);
+  font-size: 24px;
+  line-height: normal;
+  color: #302e29;
+  margin: 0;
+  white-space: normal;
+}
+
+.minigame-menu-icon-box {
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 150px;
+  height: 104px;
+  pointer-events: none;
+}
+
+.minigame-menu-icon-inner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 100px;
+  height: 100px;
+  overflow: hidden;
+}
+
+.minigame-menu-icon-inner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.minigame-menu-icon-inner.is-cropped img {
+  position: absolute;
+  left: -8.67%;
+  top: -8.67%;
+  width: 117.33%;
+  height: 117.33%;
+  max-width: none;
+}
+
+.minigame-menu-footer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.minigame-menu-back {
+  background: #e88d8d;
+  border: 3px solid #302e29;
+  filter: drop-shadow(2px 4px 0 #302e29);
+  padding: 12px;
+  font-size: 24px;
+  line-height: normal;
+  color: #302e29;
+  white-space: nowrap;
+}

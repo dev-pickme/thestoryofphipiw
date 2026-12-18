@@ -242,3 +242,13 @@ Referensi desain: [Persiapan 72:3443](https://www.figma.com/design/FLSICZtml6tA6
 - **Alur `story_coffee` & Aksi Selanjutnya (1:1 Figma `99:1122`)**:
   - Tombol **Lanjut Ngopi Bareng** mengarah ke `story_coffee` (*Storyline Screen Caffee (Kopi)*) dengan 12 variasi topik kopi dan dialog yang merespons nilai (`100/100` vs `< 100`) serta peningkatan keahlian tiap kali membuat kopi.
   - Di akhir obrolan ngopi, partner mengajak memilih kegiatan selanjutnya (*"habis ini kita mau ngapain lagi nih?"*) dan mengarahkan langsung ke `story_cafe_other_action` (Figma `99:1122`) pada mode storyline, atau kembali ke `main_menu` pada mode standalone.
+
+## Revisi 2.7
+
+- Versi game diperbarui menjadi `2.7` di `index.html` dan paket menjadi `2.7.0` di `package.json`, diperbarui di lokal lalu di-push ke branch `dev` GitHub.
+- **Main Menu (1:1 Figma `26:574`)**: menghapus tombol **Minigame Meracik** dan menambahkan tombol **Minigame** di urutan ketiga (di bawah **Ulangi Permainan**) yang mengarah ke scene `minigame_menu`.
+- **Menu Minigame (`minigame_menu`, 1:1 Figma `139:1120`)**: menampilkan pilihan **Lari Bersama**, **Makan Bersama** (*Akan Datang*), **Racik Matcha** (notifikasi segera hadir), **Racik Kopi**, dan tombol **Kembali Ke Main Menu**.
+- **Mode Minigame Mandiri (`standaloneMinigame`)**:
+  - Memainkan minigame dari **Menu Minigame** tidak menampilkan HUD dan tidak memengaruhi cinta, uang, bulan, maupun save storyline pemain (`validSave` menolak penyimpanan saat `standaloneMinigame` aktif).
+  - Setelah menyelesaikan **Lari Bersama** dan melihat hasil perolehan cintanya di `run_result`, tombol lanjut mengarahkan kembali ke `minigame_menu`.
+  - Setelah menyelesaikan **Racik Kopi** dan melihat box penilaian `hasil_kopi`, tombol lanjut mengarahkan kembali ke `minigame_menu`.

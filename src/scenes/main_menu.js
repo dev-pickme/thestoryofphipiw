@@ -8,16 +8,16 @@ import { readSave, readEndingHistory, ENDING_KEYS, clearSave } from '../core/Sav
 import endings from '../data/endings.json';
 export default scene((m, root) => {
  delete GameState.flags?.standaloneCoffee;
+ delete GameState.flags?.standaloneMinigame;
  menuBackground(root); const saved = readSave(), earnedEndings = new Set(readEndingHistory());
  root.append(el('p', 'menu-title', 'The Story of'), el('p', 'menu-name', 'PhiPiw'), img(manifest[GameState.character + '_idle'], 'menu-character'));
  const begin = () => { reset(); clearSave(); m.go('prologue_start'); };
- const playCoffeeOnly = () => { reset(); GameState.flags.standaloneCoffee = true; m.go('coffee'); };
  root.append(Menu(
   Button(saved ? 'Lanjutkan' : 'Mulai', () => { if (saved) { update(saved); m.go(saved.scene, { resume: true }); } else begin(); }),
   Button('Ulangi Permainan', begin, '', !saved),
+  Button('Minigame', () => m.go('minigame_menu')),
   Button('Ganti Karakter', () => m.go('select_character')),
-  Button('Pengaturan', () => m.openSettings()),
-  Button('Minigame Meracik', playCoffeeOnly)
+  Button('Pengaturan', () => m.openSettings())
  ));
  if (earnedEndings.size) {
   const panel = el('section', 'ending-history'); panel.setAttribute('aria-label', 'Ending yang pernah didapat');

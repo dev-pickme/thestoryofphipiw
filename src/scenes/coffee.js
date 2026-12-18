@@ -1121,10 +1121,16 @@ export default scene((m, root) => {
       rewards.append(moneyBadge, loveBadge);
       rewardWrap.append(rewards);
 
-      const btn = el('button', 'button fore-finish-button', 'Lanjut Ngopi Bareng');
+      const standalone = Boolean(GameState.flags.standaloneMinigame);
+      const btn = el('button', 'button fore-finish-button', standalone ? 'Kembali ke Menu Minigame' : 'Lanjut Ngopi Bareng');
       btn.onclick = () => {
         if (!active()) return;
         audio.sfx('place');
+        if (standalone) {
+          delete GameState.flags.standaloneMinigame;
+          m.go('minigame_menu');
+          return;
+        }
         GameState.dialogIndex = 0;
         m.go('story_coffee');
       };

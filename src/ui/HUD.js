@@ -5,6 +5,7 @@ import { maxLovePossible } from '../config/balance.js';
 import { audio } from '../core/Audio.js';
 let lastValues;
 export function HUD(root, options = {}) {
+ if (GameState.flags?.standaloneMinigame) return () => {};
  const hud = el('aside', 'hud'); hud.setAttribute('aria-label', 'Status permainan');
  const values = [];
  for (const [key, cls] of [['loveIcon', 'love'], ['moneyIcon', 'money'], ['monthIcon', 'month']]) {
