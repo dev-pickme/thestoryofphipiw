@@ -7,8 +7,13 @@ import './styles/revision23.css';
 import './styles/revision25.css';
 import './styles/revision26.css';
 import './styles/revision27.css';
+import { inject } from '@vercel/analytics';
 import coffee from './scenes/coffee.js';
 import story_coffee from './scenes/story_coffee.js';
+
+// Initialize Vercel Web Analytics
+inject();
+
 // Keep gestures and keyboard shortcuts from zooming the game surface.
 document.addEventListener('wheel', event => { if (event.ctrlKey || event.metaKey) event.preventDefault(); }, { passive: false });
 document.addEventListener('keydown', event => { if ((event.ctrlKey || event.metaKey) && ['+', '=', '-', '0'].includes(event.key)) event.preventDefault(); });
