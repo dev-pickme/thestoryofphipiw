@@ -274,3 +274,18 @@ Referensi desain: [Persiapan 72:3443](https://www.figma.com/design/FLSICZtml6tA6
   - Menyalakan kompor memicu cahaya merah pada tombol ON, memanaskan air dengan efek suara gelembung air mendidih (`bubble` di `src/core/Audio.js`), getaran kettle, dan uap air.
   - Zona target `70°–80°` mengubah termometer menjadi hijau (`#2c692b`/`#579756`) disertai SFX `ting` dan prompt *Matikan kompor*; mematikan kompor tepat waktu memberikan **+5 hati** dan menampilkan layar selesai (`157:1354`) beserta tombol **Main Lagi** / **Kembali ke Menu Minigame**.
   - Jika suhu dibiarkan mencapai `100°`, termometer berubah merah (`state.overheated = true`) dan pemain harus menunggu penstabilan suhu selama **10 detik** menuju `80°` (*Menstabilkan suhu ke 80°*) saat kompor dimatikan sebelum selesai.
+
+## Revisi 2.8.b
+
+Pembaruan versi game ke **`2.8.b`** (`package.json` `2.8.2`) untuk lanjutan minigame **Racik Matcha — Fase 3: Larutkan Matcha** (`Langkah 3/4`):
+
+- **Transisi Halus dari Memanaskan Air**: Setelah kompor dimatikan pada suhu ideal `70°–80°` (atau setelah penstabilan 10 detik ke `80°` bila sempat menyentuh `100°`), kompor, termometer, dan teko beranimasi keluar sementara mangkok bergeser halus kembali ke tengah layar menuju **Langkah 3/4 (Larutkan Matcha)**.
+- **Sub-tahap 1 — Tuang Air Panas 40ml (`144:1897` & `144:2047`)**:
+  - Teko air panas (`cattle.png`) dikontrol melalui slider vertikal (`mountPourSlider`); semakin tinggi slider digeser, semakin besar sudut kemiringan (hingga `-60°`), ketebalan aliran SVG dari ujung corong gooseneck, uap hangat, riak air, dan laju pengisian `0 → 40 ml` dengan efek suara `pour`.
+  - Menurunkan slider menghentikan aliran air secara halus tanpa error.
+- **Sub-tahap 2 — Kocok Matcha hingga Berbusa (`147:2297` & `147:2408`)**:
+  - Menambahkan pengocok bambu `chasen.png` di dalam mangkok side-view serta tampilan atas `topview_bowl.png` interaktif di sebelah kanan dengan panduan rotasi melingkar (`Kocok matcha secara merata`).
+  - Memutar/mengaduk mangkok sebanyak **15 kali rotasi** menggerakkan `chasen` secara halus mengikuti sudut gerak dengan efek suara `whisk`, menumbuhkan gelembung busa mikro, serta menginterpolasi warna cairan dari hijau seduhan olive ke hijau celadon berbusa disertai progress bar hijau (`Aduk perlahan bubuk matcha`).
+- **Sub-tahap 3 — Saring Matcha ke Server (`148:2450`, `148:2555` & `154:1166`)**:
+  - Menghadirkan mangkok porselen server (`server.png`) dan saringan (`strainer.png`) di tengah layar; menggeser slider vertikal memiringkan mangkok hingga `-65.34°` untuk menuangkan matcha berbusa melalui saringan dengan aliran SVG dua-tahap, tetesan tersaring, riak permukaan, suara `pour`/`drip`, dan pengisian bertahap pada server.
+  - Menyelesaikan penyaringan memberikan **+5 hati** dan menampilkan layar selesai (`154:1166`) beserta tombol **Main Lagi** / **Kembali ke Menu Minigame**.

@@ -286,11 +286,550 @@
   to { opacity: 1; transform: translateX(-50%) translateY(0); }
 }
 
+/* Transisi keluar Memanaskan Air menuju Larutkan Matcha */
+.coffee-kompor.is-leaving,
+.coffee-stove-glow.is-leaving {
+  transition: opacity 0.55s ease, transform 0.6s ease;
+  opacity: 0;
+  transform: translateY(24px);
+  pointer-events: none;
+}
+
+.coffee-cattle.is-leaving {
+  transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0;
+  transform: translateX(180px);
+}
+
+.matcha-bowl-back.is-recentering,
+.matcha-fill-wrap.is-recentering,
+.matcha-bowl-front.is-recentering,
+.matcha-liquid-oval.is-recentering {
+  transition: left 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  left: 50%;
+}
+
+/* Permukaan cairan matcha berlapis di dalam mangkok side-view */
+.matcha-liquid-oval {
+  position: absolute;
+  left: 50%;
+  top: 775px;
+  transform: translateX(-50%);
+  width: 346px;
+  height: 28px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 4;
+  opacity: var(--liq-opacity, 0);
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    var(--liq-inner, #789132) 0%,
+    var(--liq-mid, #677a29) 62%,
+    var(--liq-outer, #4d5f1c) 100%
+  );
+  box-shadow: inset 0 2px 6px rgba(255, 255, 255, var(--foam-sheen, 0));
+  clip-path: inset(calc((1 - var(--liq-fill, 1)) * 100%) 0 0 0);
+  transition: opacity 0.16s ease;
+}
+
+.matcha-liquid-oval::after {
+  content: '';
+  position: absolute;
+  inset: 3px 16px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 45%, rgba(235, 248, 200, 0.42) 0%, rgba(235, 248, 200, 0) 75%);
+  opacity: var(--foam-sheen, 0);
+}
+
+/* Fase Larutkan Matcha - Sub-step 1: Tuang Air Panas 40ml (Figma 144:1897 & 144:2047) */
+.matcha-kettle-pour {
+  position: absolute;
+  left: 1018px;
+  top: 354px;
+  width: 711px;
+  height: 446px;
+  pointer-events: none;
+  z-index: 6;
+  transform-origin: center center;
+  transform: translate(calc(var(--pour-level, 0) * -100px), calc(var(--pour-level, 0) * -273px))
+    rotate(calc(var(--pour-level, 0) * -60deg));
+  transition: opacity 0.52s ease, translate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: matcha-kettle-in 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.matcha-kettle-pour img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.matcha-kettle-pour.is-leaving {
+  opacity: 0;
+  translate: 180px -210px;
+}
+
+@keyframes matcha-kettle-in {
+  from { opacity: 0; translate: 90px 18px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.matcha-water-cue {
+  left: calc(50% + 549px);
+  top: calc(50% + 324px);
+  translate: -50% -50%;
+}
+
+.matcha-water-svg {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+
+.matcha-water-svg.is-on {
+  opacity: 1;
+}
+
+.matcha-water-path {
+  fill: none;
+  stroke: rgba(196, 232, 249, 0.78);
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(176, 224, 248, 0.55));
+}
+
+.matcha-water-hi {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.88);
+  stroke-linecap: round;
+}
+
+.matcha-water-ripple {
+  position: absolute;
+  left: 960px;
+  top: 786px;
+  width: 118px;
+  height: 22px;
+  margin: -11px 0 0 -59px;
+  border-radius: 50%;
+  border: 2px solid rgba(226, 248, 206, 0.72);
+  background: radial-gradient(ellipse, rgba(162, 212, 118, 0.36) 0%, transparent 72%);
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+
+.matcha-water-ripple.is-on {
+  opacity: 1;
+  animation: serve-ripple-pulse 0.52s ease-out infinite;
+}
+
+.matcha-hot-steam {
+  position: absolute;
+  left: 900px;
+  top: 700px;
+  width: 120px;
+  height: 90px;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.matcha-hot-steam.is-on {
+  opacity: 1;
+}
+
+.matcha-ml-meter,
+.matcha-whisk-meter,
+.matcha-strain-meter {
+  left: 50%;
+  top: 938px;
+}
+
+/* Fase Larutkan Matcha - Sub-step 2: Kocok Matcha hingga Berbusa (Figma 147:2297 & 147:2408) */
+.matcha-chasen {
+  position: absolute;
+  left: calc(50% - 7px);
+  top: 530px;
+  width: 300px;
+  height: 300px;
+  transform: translateX(-50%) translate(var(--wx, 0px), var(--wy, 0px))
+    rotate(calc(180deg + var(--wrot, 0deg)));
+  pointer-events: none;
+  z-index: 4;
+  animation: matcha-chasen-in 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: opacity 0.45s ease, translate 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.matcha-chasen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.matcha-chasen.is-leaving {
+  opacity: 0;
+  translate: 0 -170px;
+}
+
+@keyframes matcha-chasen-in {
+  from { opacity: 0; translate: 0 -90px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.matcha-topview {
+  position: absolute;
+  left: 1200px;
+  top: 294px;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  z-index: 6;
+  animation: matcha-topview-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: opacity 0.48s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.matcha-topview > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.matcha-topview.is-leaving {
+  opacity: 0;
+  transform: translateX(140px) scale(0.9);
+  pointer-events: none;
+}
+
+@keyframes matcha-topview-in {
+  from { opacity: 0; transform: translateX(120px) scale(0.92); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+.matcha-topview-liquid {
+  position: absolute;
+  left: 102px;
+  top: 109.5px;
+  width: 396px;
+  height: 383.5px;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.matcha-topview-froth {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: var(--froth, 0);
+  background: radial-gradient(
+    circle at 46% 42%,
+    rgba(167, 198, 78, 0.85) 0%,
+    rgba(143, 174, 58, 0.72) 56%,
+    rgba(118, 146, 42, 0.55) 100%
+  );
+  transition: opacity 0.08s linear;
+}
+
+.matcha-topview-swirl {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  opacity: var(--froth, 0);
+  transform: rotate(calc(var(--spin, 0) * 1deg));
+  background: conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(245, 252, 224, 0.28) 70deg,
+    rgba(255, 255, 255, 0.05) 150deg,
+    rgba(245, 252, 224, 0.24) 240deg,
+    rgba(255, 255, 255, 0) 360deg
+  );
+}
+
+.matcha-topview-foam {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: calc(var(--froth, 0) * 0.26);
+  background: radial-gradient(circle at 48% 45%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.58) 65%, rgba(255, 255, 255, 0.2) 100%);
+  pointer-events: none;
+}
+
+.matcha-topview-bubbles {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.matcha-foam-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.92), rgba(210, 236, 152, 0.65));
+  pointer-events: none;
+}
+
+.matcha-topview-guide {
+  position: absolute;
+  left: 165px;
+  top: 170px;
+  width: 270px;
+  height: 270px;
+  border-radius: 50%;
+  border: 4px dashed rgba(255, 248, 222, 0.72);
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 248, 222, 0.9);
+  font-size: 56px;
+  font-weight: 700;
+  text-shadow: 2px 3px 0 rgba(48, 46, 41, 0.75);
+  animation: matcha-guide-spin 4.2s linear infinite;
+  transition: opacity 0.25s ease;
+}
+
+.matcha-topview-guide.is-hidden {
+  opacity: 0;
+}
+
+@keyframes matcha-guide-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.matcha-topview-hit,
+.matcha-topview-hit:hover,
+.matcha-topview-hit:focus,
+.matcha-topview-hit:disabled {
+  position: absolute;
+  left: 60px;
+  top: 66px;
+  width: 480px;
+  height: 468px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  filter: none;
+  opacity: 1;
+  cursor: grab;
+  touch-action: none;
+}
+
+.matcha-topview-hit:disabled {
+  cursor: default;
+}
+
+.matcha-topview-hit:active,
+.matcha-topview-hit.is-whisking {
+  cursor: grabbing;
+}
+
+.matcha-topview-hit:focus-visible {
+  outline: 3px solid #ffd85c;
+}
+
+.matcha-whisk-cue {
+  left: calc(50% + 539.5px);
+  top: calc(50% + 371px);
+  translate: -50% -50%;
+}
+
+/* Fase Larutkan Matcha - Sub-step 3: Saring Matcha ke Server (Figma 148:2450, 148:2555, 154:1166) */
+.matcha-server-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 488px;
+  height: 488px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.matcha-server-wrap.is-entering {
+  animation: serve-glass-in 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.matcha-server-wrap > img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 2;
+}
+
+.matcha-server-fill {
+  position: absolute;
+  left: 136px;
+  top: 141px;
+  width: 204px;
+  height: 22px;
+  border-radius: 50%;
+  z-index: 3;
+  background: radial-gradient(ellipse at 50% 42%, #9cc04b 0%, #7d9d33 70%, #617b24 100%);
+  box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.38);
+  opacity: clamp(0, calc(var(--fill, 0) * 1.45), 0.96);
+  transform: scale(calc(0.42 + var(--fill, 0) * 0.58));
+  transition: opacity 0.14s linear, transform 0.14s linear;
+}
+
+.matcha-server-ripple {
+  position: absolute;
+  left: 238px;
+  top: 151px;
+  width: 96px;
+  height: 16px;
+  margin: -8px 0 0 -48px;
+  border-radius: 50%;
+  border: 2px solid rgba(232, 248, 198, 0.78);
+  background: radial-gradient(ellipse, rgba(164, 206, 84, 0.35) 0%, transparent 72%);
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.matcha-server-ripple.is-on {
+  opacity: 1;
+  animation: serve-ripple-pulse 0.52s ease-out infinite;
+}
+
+.matcha-strainer {
+  position: absolute;
+  left: 737px;
+  top: 287px;
+  width: 681.5px;
+  height: 298px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.matcha-strainer.is-entering {
+  animation: matcha-strainer-in 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.matcha-strainer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes matcha-strainer-in {
+  from { opacity: 0; transform: translateX(180px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.matcha-strain-bowl {
+  position: absolute;
+  left: 1090px;
+  top: 245px;
+  width: 404px;
+  height: 206px;
+  pointer-events: none;
+  z-index: 6;
+  transform-origin: center center;
+  transform: translate(calc(var(--pour, 0) * -146px), calc(var(--pour, 0) * -122px))
+    rotate(calc(var(--pour, 0) * -65.34deg));
+  transition: opacity 0.45s ease, translate 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: matcha-strain-bowl-in 0.52s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.matcha-strain-bowl.is-leaving {
+  opacity: 0;
+  translate: 150px -220px;
+}
+
+@keyframes matcha-strain-bowl-in {
+  from { opacity: 0; translate: -280px 460px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.matcha-strain-bowl .matcha-bowl-back {
+  top: 0;
+}
+
+.matcha-strain-bowl .matcha-fill-wrap,
+.matcha-strain-bowl .matcha-liquid-oval {
+  top: 21px;
+}
+
+.matcha-strain-bowl .matcha-bowl-front {
+  top: 14px;
+}
+
+.matcha-strain-svg {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.matcha-strain-svg.is-lower {
+  z-index: 4;
+}
+
+.matcha-strain-svg.is-on {
+  opacity: 1;
+}
+
+.matcha-strain-path {
+  fill: none;
+  stroke: #89a93b;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px rgba(137, 169, 59, 0.45));
+}
+
+.matcha-strain-hi {
+  fill: none;
+  stroke: rgba(235, 249, 198, 0.78);
+  stroke-linecap: round;
+}
+
+.matcha-strain-drop {
+  position: absolute;
+  width: 8px;
+  height: 14px;
+  border-radius: 50%;
+  background: #89a93b;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.matcha-strain-cue {
+  left: calc(50% + 549px);
+  top: calc(50% + 324px);
+  translate: -50% -50%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .matcha-tin-idle,
   .matcha-lid,
   .matcha-bowl-back.is-entering,
   .matcha-bowl-front.is-entering,
+  .matcha-kettle-pour,
+  .matcha-chasen,
+  .matcha-topview,
+  .matcha-topview-guide,
+  .matcha-server-wrap.is-entering,
+  .matcha-strainer.is-entering,
+  .matcha-strain-bowl,
   .matcha-done-actions {
     animation: none;
     transition: none;
