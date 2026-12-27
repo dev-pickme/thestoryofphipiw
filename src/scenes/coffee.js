@@ -3,6 +3,7 @@ import { el, img } from '../ui/dom.js';
 import { GameState, update } from '../core/GameState.js';
 import { save } from '../core/Save.js';
 import { audio } from '../core/Audio.js';
+import { renderStepPill as setStepPill, renderTutorial, mountPourSlider } from './meracikHelpers.js';
 
 const asset = name => import.meta.env.BASE_URL + 'assets/gameplay/meracik/kopi/' + name + '.png';
 const phases = ['Persiapan', 'Menghaluskan Beans', 'Memanaskan Air', 'Blooming', 'Sajikan Kopi'];
@@ -48,90 +49,7 @@ export default scene((m, root) => {
   }
 
   function renderStepPill(phase) {
-    stepPill.replaceChildren(el('span', '', 'Langkah'), el('span', '', `${Math.min(5, phase + 1)}/5`));
-  }
-
-  function renderTutorial(items, titleText = 'Persiapan', progressInsertIndex = -1) {
-    const box = el('section', 'coffee-tutorial');
-    box.append(el('h1', '', titleText));
-    const list = el('ul');
-    items.forEach(([text, done], index) => {
-      const li = el('li', done ? 'is-done' : '', text);
-      list.append(li);
-      if (index === progressInsertIndex) {
-        const wrap = el('div', 'coffee-progress-wrap');
-        const fill = el('div', 'coffee-progress-fill' + (done ? ' is-done' : ''));
-        fill.style.setProperty('--progress', done ? '1' : '0');
-        wrap.append(fill);
-        box.append(list, wrap);
-        const tail = el('ul');
-        box._tailList = tail;
-        box._progressFill = fill;
-      }
-    });
-    if (box._tailList) {
-      items.slice(progressInsertIndex + 1).forEach(([text, done]) => {
-        box._tailList.append(el('li', done ? 'is-done' : '', text));
-      });
-      box.append(box._tailList);
-    } else {
-      box.append(list);
-    }
-    return box;
-  }
-
-  function mountPourSlider({ label, isDone, onTarget }) {
-    const slider = el('div', 'coffee-pour-slider');
-    slider.setAttribute('role', 'slider');
-    slider.setAttribute('tabindex', '0');
-    slider.setAttribute('aria-label', label);
-    slider.setAttribute('aria-valuemin', '0');
-    slider.setAttribute('aria-valuemax', '100');
-    slider.setAttribute('aria-valuenow', '0');
-
-    const track = el('div', 'coffee-pour-track');
-    const fill = el('div', 'coffee-pour-fill');
-    const thumb = el('div', 'coffee-pour-thumb');
-    track.append(fill, thumb);
-    slider.append(track);
-    const cue = el('div', 'coffee-direction-cue coffee-pour-cue', 'Geser slider ke atas');
-
-    function setPour(value) {
-      const clamped = Math.max(0, Math.min(1, value));
-      slider.setAttribute('aria-valuenow', String(Math.round(clamped * 100)));
-      onTarget(clamped);
-    }
-
-    let sliding = false;
-    function updateFromPointer(e) {
-      const rect = track.getBoundingClientRect();
-      const scale = rect.height / track.offsetHeight || 1;
-      const margin = 28 * scale;
-      const ratio = 1 - (e.clientY - rect.top - margin) / Math.max(1, rect.height - margin * 2);
-      setPour(ratio);
-    }
-
-    slider.onpointerdown = e => {
-      if (!active() || isDone()) return;
-      try { slider.setPointerCapture(e.pointerId); } catch {}
-      sliding = true;
-      updateFromPointer(e);
-    };
-    slider.onpointermove = e => {
-      if (!sliding || !active() || isDone()) return;
-      updateFromPointer(e);
-    };
-    slider.onpointerup = slider.onpointercancel = () => { sliding = false; };
-    slider.onkeydown = e => {
-      if (!active() || isDone()) return;
-      const cur = Number(slider.getAttribute('aria-valuenow') || 0) / 100;
-      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); setPour(cur + 0.14); }
-      if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); setPour(cur - 0.14); }
-      if (e.key === 'End' || e.key === 'PageUp') { e.preventDefault(); setPour(1); }
-      if (e.key === 'Home' || e.key === 'PageDown') { e.preventDefault(); setPour(0); }
-    };
-
-    return { slider, cue, setPour, stopSliding: () => { sliding = false; } };
+    setStepPill(stepPill, phase, 5);
   }
 
   // Titik tuang biji mengikuti mulut sachet yang sedang miring (origin 939.6, 428; sisi atas sachet).
@@ -224,6 +142,7 @@ export default scene((m, root) => {
 
     const { slider, cue: pourCue, setPour, stopSliding } = mountPourSlider({
       label: 'Tuangkan biji kopi',
+      isActive: active,
       isDone: () => pourCompleted,
       onTarget: v => { pourTarget = v; }
     });
@@ -1167,6 +1086,7 @@ export default scene((m, root) => {
 
     const { slider, cue, setPour, stopSliding } = mountPourSlider({
       label: 'Tuangkan kopi ke gelas',
+      isActive: active,
       isDone: () => serveDone,
       onTarget: v => { serveTarget = v; }
     });

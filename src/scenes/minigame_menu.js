@@ -2,7 +2,7 @@ import { scene, menuBackground } from './helpers.js';
 import { el, img } from '../ui/dom.js';
 import { Button } from '../ui/Button.js';
 import { manifest } from '../assets/manifest.js';
-import { GameState, reset, bus } from '../core/GameState.js';
+import { GameState, reset } from '../core/GameState.js';
 
 const items = [
   {
@@ -59,7 +59,9 @@ export default scene((m, root) => {
         GameState.flags.standaloneMinigame = 'coffee';
         m.go('coffee');
       } else if (item.id === 'matcha') {
-        bus.emit('notice', 'Minigame Racik Matcha segera hadir!');
+        reset();
+        GameState.flags.standaloneMinigame = 'matcha';
+        m.go('matcha');
       }
     };
 

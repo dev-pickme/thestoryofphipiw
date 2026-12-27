@@ -29,28 +29,50 @@ class AudioManager {
   sfx(kind = 'click') {
     if (!GameState.settings.sfx || GameState.settings.sfxVolume === 0 || !this.sfxBus) return;
     const t = this.context.currentTime;
-    if (kind === 'pour') {
-      // Filtered white noise burst for realistic water pouring.
-      const len = Math.floor(this.context.sampleRate * 0.16);
+    if (kind === 'pour' || kind === 'powder') {
+      // Filtered white noise burst for liquid pouring or fine powder sifting.
+      const isPowder = kind === 'powder';
+      const dur = isPowder ? 0.12 : 0.16;
+      const len = Math.floor(this.context.sampleRate * dur);
       const buf = this.context.createBuffer(1, len, this.context.sampleRate);
       const data = buf.getChannelData(0);
       for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
       const src = this.context.createBufferSource();
       src.buffer = buf;
       const filter = this.context.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(750 + Math.random() * 350, t);
-      filter.Q.value = 1.6;
+      filter.type = isPowder ? 'highpass' : 'bandpass';
+      filter.frequency.setValueAtTime(isPowder ? 2400 + Math.random() * 900 : 750 + Math.random() * 350, t);
+      filter.Q.value = isPowder ? 0.9 : 1.6;
       const gain = this.context.createGain();
       gain.gain.setValueAtTime(0.001, t);
-      gain.gain.linearRampToValueAtTime(0.032, t + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      gain.gain.linearRampToValueAtTime(isPowder ? 0.022 : 0.032, t + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
       src.connect(filter); filter.connect(gain); gain.connect(this.sfxBus);
       src.onended = () => { src.disconnect(); filter.disconnect(); gain.disconnect(); };
-      src.start(t); src.stop(t + 0.165);
+      src.start(t); src.stop(t + dur + 0.01);
       return;
     }
     const osc = this.context.createOscillator(), gain = this.context.createGain();
+    if (kind === 'tinOpen') {
+      const pop = this.context.createOscillator(), popGain = this.context.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(340, t);
+      osc.frequency.exponentialRampToValueAtTime(920, t + 0.09);
+      gain.gain.setValueAtTime(0.05, t);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.14);
+      pop.type = 'sine';
+      pop.frequency.setValueAtTime(1480, t + 0.03);
+      pop.frequency.exponentialRampToValueAtTime(680, t + 0.12);
+      popGain.gain.setValueAtTime(0.025, t + 0.03);
+      popGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.13);
+      osc.connect(gain); gain.connect(this.sfxBus);
+      pop.connect(popGain); popGain.connect(this.sfxBus);
+      osc.onended = () => { osc.disconnect(); gain.disconnect(); };
+      pop.onended = () => { pop.disconnect(); popGain.disconnect(); };
+      osc.start(t); osc.stop(t + 0.15);
+      pop.start(t + 0.03); pop.stop(t + 0.14);
+      return;
+    }
     if (kind === 'drip') {
       osc.type = 'sine';
       const base = 780 + Math.random() * 240;

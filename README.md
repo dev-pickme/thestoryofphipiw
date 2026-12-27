@@ -252,3 +252,15 @@ Referensi desain: [Persiapan 72:3443](https://www.figma.com/design/FLSICZtml6tA6
   - Memainkan minigame dari **Menu Minigame** tidak menampilkan HUD dan tidak memengaruhi cinta, uang, bulan, maupun save storyline pemain (`validSave` menolak penyimpanan saat `standaloneMinigame` aktif).
   - Setelah menyelesaikan **Lari Bersama** dan melihat hasil perolehan cintanya di `run_result`, tombol lanjut mengarahkan kembali ke `minigame_menu`.
   - Setelah menyelesaikan **Racik Kopi** dan melihat box penilaian `hasil_kopi`, tombol lanjut mengarahkan kembali ke `minigame_menu`.
+
+## Revisi 2.8 — Racik Matcha (Fase 1: Persiapan)
+
+- Versi game diperbarui menjadi `2.8` di `index.html` dan paket menjadi `2.8.0` di `package.json`, diperbarui di lokal lalu di-push ke branch `dev` GitHub.
+- **Integrasi & Preload Aset Matcha**:
+  - Mengunduh aset 1:1 Figma ke `public/assets/gameplay/meracik/matcha/` (`kaleng.png`, `tutup_kaleng.png`, `bowl_back.png`, `bowl_front.png`, `matcha_fill.png`) dan menambahkannya ke preload `src/assets/manifest.js`.
+  - Mendaftarkan scene `matcha` dan CSS `src/styles/revision28.css` di `src/main.js`, serta menghubungkan kartu **Racik Matcha** pada `minigame_menu` menuju scene `matcha` (mode `standaloneMinigame`).
+  - Mengekstrak helper slider vertikal, indikator langkah, dan kartu tutorial bersama (`src/scenes/meracikHelpers.js`) untuk dipakai oleh `coffee.js` dan `matcha.js`.
+- **Efek Suara Web Audio Baru** (`src/core/Audio.js`): menambahkan `tinOpen` (bunyi buka tutup kaleng metalik) dan `powder` (suara taburan bubuk matcha halus).
+- **Fase 1 — Persiapan (1:1 Figma `143:1753`, `143:1788`, `146:2117`, `147:2364`)**:
+  - **Buka kaleng (`kaleng.png` & `tutup_kaleng.png`)**: klik tutup kaleng dengan prompt *Klik untuk buka kaleng* memicu animasi tutup melayang lepas disertai efek kepulan debu matcha dan suara `tinOpen`, lalu kaleng bergeser mulus ke posisi tuang sementara mangkok (`bowl_back` + `bowl_front`) masuk ke tengah meja.
+  - **Tuangkan bubuk matcha via slider**: slider vertikal halus di kanan memiringkan kaleng hingga `-105deg` (makin tinggi slider makin deras partikel bubuk hijau jatuh ke antara `bowl_back` dan `bowl_front`; menurunkan slider langsung menghentikan tumpahan). Permukaan `matcha_fill.png` di dalam mangkok dan bar progres *Tuangkan bubuk matcha* terisi bertahap hingga hijau penuh (`100%`), diikuti animasi keluar kaleng & slider serta tombol **Main Lagi** / **Kembali ke Menu Minigame**.
