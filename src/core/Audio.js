@@ -73,12 +73,13 @@ class AudioManager {
       pop.start(t + 0.03); pop.stop(t + 0.14);
       return;
     }
-    if (kind === 'drip') {
+    if (kind === 'drip' || kind === 'bubble') {
       osc.type = 'sine';
-      const base = 780 + Math.random() * 240;
+      const isBubble = kind === 'bubble';
+      const base = isBubble ? (240 + Math.random() * 180) : (780 + Math.random() * 240);
       osc.frequency.setValueAtTime(base, t);
-      osc.frequency.exponentialRampToValueAtTime(base * 1.45, t + 0.055);
-      gain.gain.setValueAtTime(0.028, t);
+      osc.frequency.exponentialRampToValueAtTime(base * (isBubble ? 1.85 : 1.45), t + 0.055);
+      gain.gain.setValueAtTime(isBubble ? 0.02 : 0.028, t);
       gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.065);
       osc.connect(gain); gain.connect(this.sfxBus);
       osc.onended = () => { osc.disconnect(); gain.disconnect(); };

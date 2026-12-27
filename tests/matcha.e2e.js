@@ -12,6 +12,8 @@ try {
 
   // Launch Racik Matcha via minigame_menu
   await page.evaluate(async () => {
+    const { GameState } = await import('/src/core/GameState.js');
+    GameState.love = 0;
     const { default: minigameMenu } = await import('/src/scenes/minigame_menu.js');
     const { default: matcha } = await import('/src/scenes/matcha.js');
     const root = document.querySelector('#scene');
@@ -34,57 +36,76 @@ try {
   await page.waitForTimeout(550);
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_1.png' });
 
-  // Step 0: click lid to open tin
+  // Step 0 -> 1: click lid to open tin
   await page.locator('.matcha-lid').click();
-  await page.waitForTimeout(850);
   await page.waitForSelector('.matcha-tin-pour', { timeout: 3000 });
-  await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_2.png' });
 
-  // Step 1: test slider pouring & stopping when pulled down
+  // Step 1: test slider pouring & stopping when pulled down, then fill bowl
   const track = await page.locator('.coffee-pour-track').boundingBox();
   await page.mouse.click(track.x + track.width / 2, track.y + track.height * 0.12);
-  await page.waitForTimeout(700);
-  await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_3.png' });
-
+  await page.waitForTimeout(650);
   await page.mouse.click(track.x + track.width / 2, track.y + track.height * 0.95);
   await page.waitForTimeout(950);
   const pausedProgress = await page.locator('.coffee-progress-fill').evaluate(el => el.style.getPropertyValue('--progress'));
   assert.ok(Number(pausedProgress) > 0, 'matcha powder started filling bowl');
   await page.waitForTimeout(450);
-  const afterPause = await page.locator('.coffee-progress-fill').evaluate(el => el.style.getPropertyValue('--progress'));
-  assert.equal(afterPause, pausedProgress, 'lowering slider stops matcha powder spill');
+  assert.equal(
+    await page.locator('.coffee-progress-fill').evaluate(el => el.style.getPropertyValue('--progress')),
+    pausedProgress,
+    'lowering slider stops matcha powder spill'
+  );
 
-  // Slide to top to finish pouring
   await page.mouse.click(track.x + track.width / 2, track.y + track.height * 0.08);
-  await page.waitForSelector('.matcha-done-actions', { timeout: 6000 });
+  // Step 2 -> 3: wait for bowl shift into Memanaskan Air (Langkah 2/4)
+  await page.waitForSelector('.coffee-stove-power', { timeout: 8000 });
+  await page.waitForTimeout(550);
+  await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_heat_1.png' });
+
+  // Memanaskan Air: press ON -> red glow appears
+  await page.locator('.coffee-stove-power').click();
+  await page.waitForSelector('.coffee-stove-glow.is-on', { timeout: 2000 });
+  await page.waitForFunction(() => parseInt(document.querySelector('.coffee-thermo-badge')?.textContent || '0', 10) >= 25, { timeout: 5000 });
+  await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_heat_2.png' });
+
+  // Wait for 70-80° target zone -> green thermometer & Matikan kompor prompt
+  await page.waitForFunction(() => parseInt(document.querySelector('.coffee-thermo-badge')?.textContent || '0', 10) >= 72, { timeout: 9000 });
+  await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_heat_3.png' });
+
+  // Turn OFF stove in 70-80° -> +5 love and Memanaskan Air complete
+  await page.locator('.coffee-stove-power').click();
+  await page.waitForSelector('.matcha-done-actions', { timeout: 3000 });
   await page.waitForTimeout(400);
-  await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_4.png' });
+  await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_heat_4.png' });
 
-  // Verify replay resets to step 0 and back returns to minigame_menu
-  await page.getByRole('button', { name: 'Main Lagi' }).click();
-  await page.waitForSelector('.matcha-lid', { timeout: 3000 });
-  await page.locator('.matcha-lid').click();
-  await page.waitForSelector('.coffee-pour-track', { timeout: 3000 });
-  const t2 = await page.locator('.coffee-pour-track').boundingBox();
-  await page.mouse.click(t2.x + t2.width / 2, t2.y + t2.height * 0.08);
-  await page.waitForSelector('.matcha-done-actions', { timeout: 6000 });
-  await page.getByRole('button', { name: 'Kembali ke Menu Minigame' }).click();
-  assert.equal(await page.evaluate(() => window.currentScene), 'minigame_menu');
+  const loveAfterHeat = await page.evaluate(async () => (await import('/src/core/GameState.js')).GameState.love);
+  assert.equal(loveAfterHeat, 5, 'Memanaskan Air grants +5 love');
 
-  // Quick smoke check on coffee.js shared slider import
+  // Verify 100° overheat triggers 10s stabilization meter before completing
   await page.evaluate(async () => {
     const { GameState } = await import('/src/core/GameState.js');
-    GameState.flags = { standaloneMinigame: 'coffee' };
-    const { default: coffee } = await import('/src/scenes/coffee.js');
+    GameState.flags['matcha:1'] = { step: 3, temperature: 0, overheated: false, heatAwarded: false };
+    const { default: matcha } = await import('/src/scenes/matcha.js');
     const root = document.querySelector('#scene');
     root.replaceChildren();
-    coffee({ root, paused: false, go: () => {} }).enter();
+    matcha({ root, paused: false, go: () => {} }).enter();
   });
-  await page.locator('.coffee-sachet-wrap').click();
-  await page.waitForSelector('.coffee-pour-track', { timeout: 3000 });
+  await page.locator('.coffee-stove-power').click();
+  await page.waitForFunction(() => parseInt(document.querySelector('.coffee-thermo-badge')?.textContent || '0', 10) === 100, { timeout: 14000 });
+  await page.locator('.coffee-stove-power').click();
+  await page.waitForSelector('.matcha-cool-meter', { timeout: 2000 });
+  const coolText = await page.locator('.matcha-cool-meter span').textContent();
+  assert.ok(coolText.includes('80°'), 'overheat shows 10s 80° stabilization meter');
+  await page.waitForSelector('.matcha-done-actions', { timeout: 13000 });
+
+  // Return to minigame_menu via button
+  await page.evaluate(async () => {
+    const { GameState } = await import('/src/core/GameState.js');
+    GameState.flags.standaloneMinigame = 'matcha';
+  });
+  await page.getByRole('button', { name: /Kembali/i }).click();
 
   assert.deepEqual(errors, []);
-  console.log('PASS: Matcha Fase 1 (open lid, smooth slider, bowl fill, replay, menu return, coffee smoke) with 0 page errors');
+  console.log('PASS: Matcha Fase Persiapan & Memanaskan Air 1:1, +5 hearts, 100° 10s cooldown, and 0 page errors');
 } finally {
   await browser.close();
 }

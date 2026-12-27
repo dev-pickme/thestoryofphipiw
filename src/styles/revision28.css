@@ -157,6 +157,50 @@
   animation: matcha-bowl-in 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.matcha-bowl-back.is-shifting,
+.matcha-fill-wrap.is-shifting,
+.matcha-bowl-front.is-shifting {
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  left: calc(50% - 518px);
+}
+
+.matcha-bowl-back.is-left,
+.matcha-fill-wrap.is-left,
+.matcha-bowl-front.is-left {
+  left: calc(50% - 518px);
+}
+
+/* Fase Memanaskan Air (Langkah 2/4 - Figma 144:1854, 146:2154, 146:2197, 157:1354) */
+.coffee-kompor.is-static,
+.coffee-cattle.is-static {
+  animation: none;
+}
+
+.matcha-thermo .coffee-thermo-badge.is-warming {
+  background: #ffda72;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #302e29;
+}
+
+.matcha-thermo .coffee-thermo-badge.is-ready {
+  background: #579756;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #302e29;
+}
+
+.coffee-thermo.is-leaving {
+  transition: opacity 0.45s ease;
+  opacity: 0;
+}
+
+.matcha-cool-meter {
+  top: 938px;
+}
+
+.matcha-stage .coffee-heat-toast {
+  top: 245px;
+}
+
 @keyframes matcha-bowl-in {
   from { opacity: 0; translate: 0 36px; }
   to { opacity: 1; translate: 0 0; }
@@ -224,7 +268,7 @@
 .matcha-done-actions {
   position: absolute;
   left: 50%;
-  top: 978px;
+  top: 995px;
   transform: translateX(-50%);
   display: flex;
   gap: 20px;
