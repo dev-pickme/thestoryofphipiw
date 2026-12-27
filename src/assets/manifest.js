@@ -16,7 +16,7 @@ export const manifest = {
   ...Object.fromEntries(['cs_light', 'cs_dark'].map(k => [k, asset('level/minigame/meracik/' + k + '.jpg')])),
   cs_darker: asset('level/minigame/meracik/cs_darker.png'),
   ...Object.fromEntries(['biji_kopi', 'coffee_sachet_default', 'coffee_sachet_opened', 'meja', 'tray_empty', 'tray_fill', 'body_grinder', 'bottom_grinder', 'handle_standby', 'kompor', 'cattle', 'driper_empty', 'driper_fill', 'driper_server_empty', 'driper_standby', 'server_fill_full', 'glass_empty', 'glass_fill'].map(k => [k, asset('gameplay/meracik/kopi/' + k + '.png')])),
-  ...Object.fromEntries(['kaleng', 'tutup_kaleng', 'bowl_back', 'bowl_front', 'matcha_fill', 'chasen', 'topview_bowl', 'server', 'strainer'].map(k => ['matcha_' + k, asset('gameplay/meracik/matcha/' + k + '.png')])),
+  ...Object.fromEntries(['kaleng', 'tutup_kaleng', 'bowl_back', 'bowl_front', 'matcha_fill', 'chasen', 'topview_bowl', 'server', 'strainer', 'glass_empty'].map(k => ['matcha_' + k, asset('gameplay/meracik/matcha/' + k + '.png')])),
   handle_rotating: asset('gameplay/meracik/kopi/handle_rotating.gif'),
   sky_run: asset('level/minigame/run/sky_run.jpg'),
   ...Object.fromEntries(['cloud_run', 'gbk_run'].map(k => [k, asset('level/minigame/run/' + k + '.png')])),

@@ -289,3 +289,18 @@ Pembaruan versi game ke **`2.8.b`** (`package.json` `2.8.2`) untuk lanjutan mini
 - **Sub-tahap 3 — Saring Matcha ke Server (`148:2450`, `148:2555` & `154:1166`)**:
   - Menghadirkan mangkok porselen server (`server.png`) dan saringan (`strainer.png`) di tengah layar; menggeser slider vertikal memiringkan mangkok hingga `-65.34°` untuk menuangkan matcha berbusa melalui saringan dengan aliran SVG dua-tahap, tetesan tersaring, riak permukaan, suara `pour`/`drip`, dan pengisian bertahap pada server.
   - Menyelesaikan penyaringan memberikan **+5 hati** dan menampilkan layar selesai (`154:1166`) beserta tombol **Main Lagi** / **Kembali ke Menu Minigame**.
+
+## Revisi 2.8.c
+
+Pembaruan versi game ke **`2.8.c`** (`package.json` `2.8.3`) yang menghadirkan **Fase 4: Sajikan Matcha**, perbaikan keterbacaan termometer, serta penyelarasan animasi menuang di **Racik Kopi**:
+
+- **Racik Kopi (`coffee.js` & `revision26.css`) — Perapihan & Animasi Menuang**:
+  - Menyelaraskan animasi aliran menuang di **Racik Kopi** agar sebersih **Racik Matcha**: menghapus garis putus-putus (`stroke-dasharray`) pada aliran server **Sajikan Kopi** dan menambahkan tetesan kopi dinamis (`.serve-drop`).
+  - Mengganti aliran air lurus pada fase **Blooming** (`.bloom-water`) dengan kurva SVG halus (`.bloom-water-svg`) yang mengikuti ujung corong teko saat digerakkan, serta animasi keluar sachet, slider, box gramasi, dan teko yang halus (`.is-leaving`) dan reset slider otomatis ke `0` saat selesai.
+- **Termometer Memanaskan Air (`revision26.css` & `revision28.css`)**:
+  - Mengubah warna font angka derajat suhu pada termometer (`0°–100°`) menjadi **hitam (`#000000`)** tanpa bayangan di seluruh kondisi (*warming*, zona ideal hijau, maupun *overheat* merah) pada **Racik Kopi** maupun **Racik Matcha**.
+- **Racik Matcha — Fase 4: Sajikan Matcha (`Langkah 4/4`, Figma `144:1941`, `149:2606` & `154:1107`)**:
+  - Transisi mulus dari **Larutkan Matcha** (`saring`): saringan bergeser keluar dan server (`server.png`) beranjak ke posisi tuang atas-kanan sementara cangkir putih (`glass_empty.png`) masuk ke tengah meja.
+  - Menggeser slider vertikal (`mountPourSlider`) memiringkan server hingga `-45°` dan menuangkan matcha celadon (`#A7BA6A`) dengan kurva SVG mulus, tetesan, dan riak ke dalam cangkir; semakin tinggi slider, semakin cepat laju pengisian.
+  - Melepas/menurunkan slider saat indikator berada di zona pas hijau (`90%–100%`) menyelesaikan sajian cleanly (`154:1107`) dengan hadiah **+5 hati**.
+  - Menahan slider terlalu tinggi hingga melewati kapasitas (`>= 108%`) membuat matcha **tumpah** (`.matcha-cup-spill` di cangkir & meja, SFX `spill`), tidak memberikan bonus hati (termasuk mode *storyline*: `+0 hati` tanpa tombol ulang paksa), serta menyediakan **Main Lagi** pada mode *minigame* mandiri dan **Kembali ke Menu Minigame**.

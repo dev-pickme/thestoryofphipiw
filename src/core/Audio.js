@@ -29,11 +29,12 @@ class AudioManager {
   sfx(kind = 'click') {
     if (!GameState.settings.sfx || GameState.settings.sfxVolume === 0 || !this.sfxBus) return;
     const t = this.context.currentTime;
-    if (kind === 'pour' || kind === 'powder' || kind === 'whisk') {
-      // Filtered white noise burst for liquid pouring, fine powder sifting, or bamboo whisking.
+    if (kind === 'pour' || kind === 'powder' || kind === 'whisk' || kind === 'spill') {
+      // Filtered white noise burst for liquid pouring, fine powder sifting, bamboo whisking, or liquid spill.
       const isPowder = kind === 'powder';
       const isWhisk = kind === 'whisk';
-      const dur = isPowder ? 0.12 : isWhisk ? 0.11 : 0.16;
+      const isSpill = kind === 'spill';
+      const dur = isPowder ? 0.12 : isWhisk ? 0.11 : isSpill ? 0.24 : 0.16;
       const len = Math.floor(this.context.sampleRate * dur);
       const buf = this.context.createBuffer(1, len, this.context.sampleRate);
       const data = buf.getChannelData(0);
@@ -41,15 +42,15 @@ class AudioManager {
       const src = this.context.createBufferSource();
       src.buffer = buf;
       const filter = this.context.createBiquadFilter();
-      filter.type = isPowder ? 'highpass' : 'bandpass';
+      filter.type = isPowder ? 'highpass' : isSpill ? 'lowpass' : 'bandpass';
       filter.frequency.setValueAtTime(
-        isPowder ? 2400 + Math.random() * 900 : isWhisk ? 1450 + Math.random() * 650 : 750 + Math.random() * 350,
+        isPowder ? 2400 + Math.random() * 900 : isWhisk ? 1450 + Math.random() * 650 : isSpill ? 620 : 750 + Math.random() * 350,
         t
       );
-      filter.Q.value = isPowder ? 0.9 : isWhisk ? 2.1 : 1.6;
+      filter.Q.value = isPowder ? 0.9 : isWhisk ? 2.1 : isSpill ? 1.1 : 1.6;
       const gain = this.context.createGain();
       gain.gain.setValueAtTime(0.001, t);
-      gain.gain.linearRampToValueAtTime(isPowder ? 0.022 : isWhisk ? 0.026 : 0.032, t + 0.025);
+      gain.gain.linearRampToValueAtTime(isPowder ? 0.022 : isWhisk ? 0.026 : isSpill ? 0.055 : 0.032, t + 0.025);
       gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
       src.connect(filter); filter.connect(gain); gain.connect(this.sfxBus);
       src.onended = () => { src.disconnect(); filter.disconnect(); gain.disconnect(); };

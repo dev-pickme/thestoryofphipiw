@@ -178,14 +178,14 @@
 
 .matcha-thermo .coffee-thermo-badge.is-warming {
   background: #ffda72;
-  color: #ffffff;
-  text-shadow: 1px 1px 0 #302e29;
+  color: #000000;
+  text-shadow: none;
 }
 
 .matcha-thermo .coffee-thermo-badge.is-ready {
   background: #579756;
-  color: #ffffff;
-  text-shadow: 1px 1px 0 #302e29;
+  color: #000000;
+  text-shadow: none;
 }
 
 .coffee-thermo.is-leaving {
@@ -720,6 +720,20 @@
   animation: matcha-strainer-in 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
 }
 
+.matcha-strainer.is-leaving {
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0;
+  transform: translateX(180px);
+}
+
+.matcha-server-wrap {
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.matcha-server-wrap.is-to-serve {
+  transform: translateX(calc(-50% + 265.5px)) translateY(-463px);
+}
+
 .matcha-strainer img {
   display: block;
   width: 100%;
@@ -818,6 +832,175 @@
   translate: -50% -50%;
 }
 
+/* Fase 4: Sajikan Matcha (Langkah 4/4 - Figma 144:1941, 149:2606, 154:1107) */
+.matcha-serve-server {
+  position: absolute;
+  left: calc(50% + 265.5px);
+  bottom: 463px;
+  width: 488px;
+  height: 488px;
+  pointer-events: none;
+  z-index: 6;
+  transform-origin: center center;
+  transform: translateX(-50%)
+    translate(calc(var(--pour, 0) * -66px), calc(var(--pour, 0) * -67px))
+    rotate(calc(var(--pour, 0) * -45deg));
+  transition: opacity 0.5s ease, translate 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: matcha-serve-server-in 0.46s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.matcha-serve-server img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.matcha-serve-server.is-leaving {
+  opacity: 0;
+  translate: 180px -210px;
+}
+
+@keyframes matcha-serve-server-in {
+  from { opacity: 0; translate: 60px 80px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+.matcha-cup-wrap {
+  position: absolute;
+  left: 50%;
+  top: 610px;
+  transform: translateX(-50%);
+  width: 400px;
+  height: 400px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.matcha-cup-wrap.is-entering {
+  animation: serve-glass-in 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.matcha-cup-wrap > img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 2;
+}
+
+.matcha-cup-liquid {
+  position: absolute;
+  left: 188px;
+  top: 120px;
+  width: 152px;
+  height: 28px;
+  border-radius: 50%;
+  z-index: 3;
+  background: radial-gradient(ellipse at 50% 42%, #b8cc7c 0%, #a7ba6a 68%, #8ea44c 100%);
+  box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.42);
+  opacity: clamp(0, calc(var(--fill, 0) * 2.2), 1);
+  transform: translateX(-50%)
+    translateY(calc((1 - clamp(0, var(--fill, 0), 1)) * 16px))
+    scale(calc(0.62 + clamp(0, var(--fill, 0), 1) * 0.38));
+  transition: opacity 0.1s linear;
+}
+
+.matcha-cup-ripple {
+  position: absolute;
+  left: 188px;
+  top: 134px;
+  width: 96px;
+  height: 18px;
+  margin: -9px 0 0 -48px;
+  border-radius: 50%;
+  border: 2px solid rgba(235, 250, 200, 0.8);
+  background: radial-gradient(ellipse, rgba(167, 186, 106, 0.38) 0%, transparent 72%);
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+}
+
+.matcha-cup-ripple.is-on {
+  opacity: 1;
+  animation: serve-ripple-pulse 0.52s ease-out infinite;
+}
+
+.matcha-cup-spill {
+  position: absolute;
+  left: 188px;
+  top: 266px;
+  width: 280px;
+  height: 46px;
+  transform: translateX(-50%) scale(0.3);
+  border-radius: 50%;
+  z-index: 1;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 45%, #8dab42 0%, #6d8928 72%, rgba(88, 114, 28, 0.4) 100%);
+  border: 2px solid rgba(48, 46, 41, 0.45);
+  transition: opacity 0.25s ease, transform 0.5s cubic-bezier(0.22, 1.15, 0.36, 1);
+}
+
+.matcha-cup-spill::before {
+  content: '';
+  position: absolute;
+  left: 72px;
+  top: -132px;
+  width: 14px;
+  height: 142px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #9db94e 0%, #7d9a34 100%);
+}
+
+.matcha-cup-spill.is-on {
+  opacity: 0.94;
+  transform: translateX(-50%) scale(1);
+}
+
+.matcha-serve-svg {
+  z-index: 5;
+}
+
+.matcha-serve-meter {
+  left: 50%;
+  top: 938px;
+}
+
+.matcha-serve-meter .coffee-progress-wrap {
+  position: relative;
+}
+
+.matcha-serve-target-line {
+  position: absolute;
+  left: 90%;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #2c692b;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.matcha-serve-meter .coffee-progress-fill.is-warning {
+  background: #d9483b;
+}
+
+.matcha-serve-meter .coffee-progress-fill.is-warning::after {
+  background: #ff7b70;
+}
+
+.coffee-tutorial li.is-spilled {
+  color: #a12d22;
+}
+
+.matcha-serve-cue {
+  left: calc(50% + 549px);
+  top: calc(50% + 324px);
+  translate: -50% -50%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .matcha-tin-idle,
   .matcha-lid,
@@ -830,6 +1013,8 @@
   .matcha-server-wrap.is-entering,
   .matcha-strainer.is-entering,
   .matcha-strain-bowl,
+  .matcha-serve-server,
+  .matcha-cup-wrap.is-entering,
   .matcha-done-actions {
     animation: none;
     transition: none;

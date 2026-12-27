@@ -67,13 +67,14 @@ try {
 
   await page.locator('.coffee-bottom-grinder').focus();
   await page.keyboard.down('Space');
-  await page.waitForTimeout(2300);
+  await page.waitForSelector('.coffee-bottom-grinder.is-detached', { timeout: 5000 });
   await page.keyboard.up('Space');
-  await page.waitForTimeout(1300);
+  await page.waitForSelector('.coffee-stove-power', { timeout: 5000 });
   assert.equal((await flag()).step, 6);
   assert.equal(await love(), 15);
 
-  // Fase 3: heat to 80° and turn off
+  // Fase 3: heat to 80° and turn off (thermometer font is black)
+  assert.equal(await page.locator('.coffee-thermo-badge').evaluate(el => getComputedStyle(el).color), 'rgb(0, 0, 0)', 'coffee thermometer font is black');
   await page.locator('.coffee-stove-power').click();
   await page.waitForFunction(() => document.querySelector('.coffee-thermo-badge')?.textContent === '80°', { timeout: 14000 });
   await page.locator('.coffee-stove-power').click();
@@ -143,10 +144,10 @@ try {
 
   // Slide back up to finish filling glass
   await page.mouse.click(serveTrack.x + serveTrack.width / 2, serveTrack.y + serveTrack.height * 0.08);
-  await page.waitForSelector('.serve-continue', { timeout: 6000 });
+  await page.waitForSelector('.coffee-result-box', { timeout: 6000 });
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/fase5_3.png' });
   assert.equal((await flag()).step, 12);
-  assert.equal(await love(), 30);
+  assert.equal(await love(), 45);
 
   await page.getByRole('button', { name: 'Lanjut Ngopi Bareng' }).click();
   assert.equal(await page.evaluate(() => window.destination), 'story_coffee');

@@ -20,11 +20,20 @@ export default scene((m, root) => {
   root.append(stage);
 
   const key = 'matcha:' + GameState.currentMonth;
-  const state = GameState.flags[key] ??= { step: 0, temperature: 0, overheated: false, heatAwarded: false, dissolveAwarded: false };
+  const state = GameState.flags[key] ??= {
+    step: 0,
+    temperature: 0,
+    overheated: false,
+    spilled: false,
+    heatAwarded: false,
+    dissolveAwarded: false,
+    serveAwarded: false
+  };
   if (state.step === undefined) state.step = 0;
 
   // step: 0 buka kaleng, 1 tuang matcha, 2 transisi bowl ke kiri, 3 memanaskan air,
-  // 4 tuang air panas 40ml, 5 kocok matcha (~15x rotasi), 6 saring matcha ke server, 7 selesai
+  // 4 tuang air panas 40ml, 5 kocok matcha (~15x rotasi), 6 saring matcha ke server,
+  // 7 sajikan matcha ke cangkir, 8 selesai bersih, 9 selesai tumpah
   let pourLevel = 0, pourTarget = 0, pourCompleted = false, transitionTimer = 0;
   let emitted = 0, landed = 0, spawnAcc = 0, powderSoundTimer = 0;
   let heating = false, heatDone = false, cooling = false, coolTimer = 0, dingPlayed = false, bubbleTimer = 0;
@@ -87,6 +96,31 @@ export default scene((m, root) => {
       x: cx + lx * Math.cos(theta) - ly * Math.sin(theta),
       y: cy + lx * Math.sin(theta) + ly * Math.cos(theta)
     };
+  }
+
+  // Posisi ujung corong porselen server (488x488, spout di 56,360 dari 1024) saat miring -45deg di atas cangkir.
+  function serveSpoutPos(level) {
+    const theta = (-level * 45) * Math.PI / 180;
+    const cx = 1225.5 - level * 66;
+    const cy = 373 - level * 67;
+    const lx = 56 * (488 / 1024) - 244;
+    const ly = 360 * (488 / 1024) - 244;
+    return {
+      x: cx + lx * Math.cos(theta) - ly * Math.sin(theta),
+      y: cy + lx * Math.sin(theta) + ly * Math.cos(theta)
+    };
+  }
+
+  function createMatchaStreamSvg(cls) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'matcha-strain-svg' + (cls ? ' ' + cls : ''));
+    svg.setAttribute('viewBox', '0 0 1920 1080');
+    const main = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    main.setAttribute('class', 'matcha-strain-path');
+    const hi = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    hi.setAttribute('class', 'matcha-strain-hi');
+    svg.append(main, hi);
+    return { svg, main, hi };
   }
 
   // Titik tuang bubuk matcha mengikuti mulut kaleng saat miring (center 1196.3, 540.2 - level*85.45).
@@ -261,22 +295,27 @@ export default scene((m, root) => {
     later(() => { state.step = 3; persist(); render(); }, 1220);
   }
 
-  function showDoneActions() {
+  function showDoneActions({ allowReplay = true } = {}) {
     if (stage.querySelector('.matcha-done-actions')) return;
     const actions = el('div', 'matcha-done-actions');
-    const replayBtn = el('button', 'button matcha-replay-btn', 'Main Lagi');
-    replayBtn.onclick = () => {
-      if (!active()) return;
-      audio.sfx('click');
-      state.step = 0;
-      state.temperature = 0;
-      state.overheated = false;
-      state.heatAwarded = false;
-      state.dissolveAwarded = false;
-      persist();
-      render();
-    };
     const standalone = Boolean(GameState.flags.standaloneMinigame);
+    if (allowReplay) {
+      const replayBtn = el('button', 'button matcha-replay-btn', 'Main Lagi');
+      replayBtn.onclick = () => {
+        if (!active()) return;
+        audio.sfx('click');
+        state.step = 0;
+        state.temperature = 0;
+        state.overheated = false;
+        state.spilled = false;
+        state.heatAwarded = false;
+        state.dissolveAwarded = false;
+        state.serveAwarded = false;
+        persist();
+        render();
+      };
+      actions.append(replayBtn);
+    }
     const backBtn = el('button', 'button', standalone ? 'Kembali ke Menu Minigame' : 'Kembali Pilih Minuman');
     backBtn.onclick = () => {
       if (!active()) return;
@@ -288,7 +327,7 @@ export default scene((m, root) => {
         m.go('meracik_choice');
       }
     };
-    actions.append(replayBtn, backBtn);
+    actions.append(backBtn);
     stage.append(actions);
   }
 
@@ -791,25 +830,18 @@ export default scene((m, root) => {
       return;
     }
 
-    // Sub-step 3 (step 6) & Selesai (step 7): Saring matcha ke server (Figma 148:2450, 148:2555, 154:1166)
-    const serverWrap = el('div', 'matcha-server-wrap' + (finished ? '' : ' is-entering'));
+    // Sub-step 3 (step 6): Saring matcha ke server (Figma 148:2450, 148:2555, 154:1166)
+    const serverWrap = el('div', 'matcha-server-wrap is-entering');
     const serverImg = img(matchaAsset('server'));
     const serverFill = el('div', 'matcha-server-fill');
-    serverFill.style.setProperty('--fill', finished ? '1' : '0');
+    serverFill.style.setProperty('--fill', '0');
     const serverRipple = el('div', 'matcha-server-ripple');
     serverWrap.append(serverImg, serverFill, serverRipple);
 
-    const strainer = el('div', 'matcha-strainer' + (finished ? '' : ' is-entering'));
+    const strainer = el('div', 'matcha-strainer is-entering');
     strainer.append(img(matchaAsset('strainer')));
 
     stage.append(serverWrap, strainer);
-
-    if (finished) {
-      const toast = el('div', 'coffee-heat-toast', '+5 hati! Matcha siap disaring');
-      stage.append(toast);
-      showDoneActions();
-      return;
-    }
 
     let strainLevel = 0, strainTarget = 0, strainFill = 0, strainDone = false;
     let strainSoundTimer = 0, dropTimer = 0;
@@ -822,19 +854,8 @@ export default scene((m, root) => {
     applyBowlFroth(liquidOval, 1);
     strainBowl.append(bowlBack, fillWrap, liquidOval, bowlFront);
 
-    function createStreamSvg(isLower = false) {
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('class', 'matcha-strain-svg' + (isLower ? ' is-lower' : ''));
-      svg.setAttribute('viewBox', '0 0 1920 1080');
-      const main = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      main.setAttribute('class', 'matcha-strain-path');
-      const hi = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-      hi.setAttribute('class', 'matcha-strain-hi');
-      svg.append(main, hi);
-      return { svg, main, hi };
-    }
-    const upperStream = createStreamSvg(false);
-    const lowerStream = createStreamSvg(true);
+    const upperStream = createMatchaStreamSvg('');
+    const lowerStream = createMatchaStreamSvg('is-lower');
 
     const meter = el('div', 'coffee-grind-meter matcha-strain-meter');
     const meterText = el('span', '', 'Saring matcha ke server (0%)');
@@ -947,10 +968,204 @@ export default scene((m, root) => {
         stage.append(toast);
         later(() => {
           strainBowl.classList.add('is-leaving');
+          strainer.classList.add('is-leaving');
           slider.classList.add('is-leaving');
           meter.classList.add('is-leaving');
+          serverWrap.classList.add('is-to-serve');
         }, 300);
-        later(showDoneActions, 900);
+        later(() => { render(); }, 1050);
+      }
+    };
+  }
+
+  // Fase 4: Sajikan Matcha (Langkah 4/4 - Figma 144:1941, 149:2606, 154:1107)
+  function renderServe() {
+    stage._tickStep = null;
+    stage.replaceChildren(meja, stepPill);
+    renderStepPill(stepPill, 3, 4);
+
+    const s = state.step;
+    const finished = s >= 8;
+    const wasSpilled = s === 9 || Boolean(state.spilled);
+
+    const tutorial = renderTutorial([
+      ['Tuangkan matcha dari server ke cangkir', finished && !wasSpilled]
+    ], 'Sajikan Matcha');
+    const taskItem = tutorial.querySelector('li');
+    if (finished && wasSpilled) taskItem?.classList.add('is-spilled');
+
+    const cupWrap = el('div', 'matcha-cup-wrap' + (finished ? '' : ' is-entering'));
+    const cupImg = img(matchaAsset('glass_empty'));
+    const cupLiquid = el('div', 'matcha-cup-liquid');
+    cupLiquid.style.setProperty('--fill', finished ? '1' : '0');
+    const cupRipple = el('div', 'matcha-cup-ripple');
+    const cupSpill = el('div', 'matcha-cup-spill' + (finished && wasSpilled ? ' is-on' : ''));
+    cupWrap.append(cupSpill, cupImg, cupLiquid, cupRipple);
+
+    stage.append(tutorial, cupWrap);
+
+    const standalone = Boolean(GameState.flags.standaloneMinigame);
+    if (finished) {
+      const msg = wasSpilled ? 'Yah, matcha tumpah! (+0 hati)' : '+5 hati! Matcha siap disajikan';
+      stage.append(el('div', 'coffee-heat-toast', msg));
+      showDoneActions({ allowReplay: !wasSpilled || standalone });
+      return;
+    }
+
+    let serveLevel = 0, serveTarget = 0, cupFill = 0, serveDone = false;
+    let soundTimer = 0, dropTimer = 0;
+
+    const serveServer = el('div', 'matcha-serve-server');
+    serveServer.append(img(matchaAsset('server')));
+
+    const stream = createMatchaStreamSvg('matcha-serve-svg');
+
+    const meter = el('div', 'coffee-grind-meter matcha-serve-meter');
+    const meterText = el('span', '', 'Isi gelas sampai penuh');
+    const meterWrap = el('div', 'coffee-progress-wrap');
+    const meterFill = el('div', 'coffee-progress-fill');
+    meterFill.style.setProperty('--progress', '0');
+    const targetMark = el('div', 'matcha-serve-target-line');
+    meterWrap.append(meterFill, targetMark);
+    meter.append(meterText, meterWrap);
+
+    const { slider, cue, setPour, stopSliding } = mountPourSlider({
+      label: 'Slide ke atas untuk menuangkan matcha',
+      cueText: 'Slide ke atas untuk menuangkan matcha',
+      cueClass: 'matcha-serve-cue',
+      isActive: active,
+      isDone: () => serveDone,
+      onTarget: v => { serveTarget = v; }
+    });
+
+    stage.append(stream.svg, serveServer, meter, slider, cue);
+
+    function spawnCupDrop(sx, sy, targetY) {
+      const drop = el('span', 'matcha-strain-drop');
+      drop.style.left = (sx - 4 + (Math.random() - 0.5) * 14).toFixed(1) + 'px';
+      drop.style.top = sy.toFixed(1) + 'px';
+      stage.append(drop);
+      const dy = Math.max(40, targetY - sy);
+      const anim = drop.animate([
+        { transform: 'translate(0, 0) scale(1)', opacity: 0.95 },
+        { transform: `translate(${(948 - sx).toFixed(1)}px, ${dy.toFixed(1)}px) scale(0.82)`, opacity: 0.85 }
+      ], { duration: 290 + Math.random() * 110, easing: 'cubic-bezier(.45,0,.9,.75)', fill: 'forwards' });
+      anim.onfinish = () => drop.remove();
+    }
+
+    function finishServe(spilledNow) {
+      if (serveDone) return;
+      serveDone = true;
+      serveTarget = 0;
+      stopSliding();
+      setPour(0);
+      cue.remove();
+      stream.svg.classList.remove('is-on');
+      cupRipple.classList.remove('is-on');
+
+      if (spilledNow) {
+        state.spilled = true;
+        state.step = 9;
+        cupLiquid.style.setProperty('--fill', '1');
+        cupSpill.classList.add('is-on');
+        meterFill.classList.remove('is-done');
+        meterFill.classList.add('is-warning');
+        meterFill.style.setProperty('--progress', '1');
+        meterText.textContent = 'Matcha tumpah! (+0 hati)';
+        taskItem?.classList.add('is-spilled');
+        audio.sfx('spill');
+        for (let i = 0; i < 6; i++) spawnCupDrop(948 + (Math.random() - 0.5) * 70, 742, 888);
+      } else {
+        state.spilled = false;
+        state.step = 8;
+        cupLiquid.style.setProperty('--fill', '1');
+        meterFill.classList.remove('is-warning');
+        meterFill.classList.add('is-done');
+        meterFill.style.setProperty('--progress', '1');
+        meterText.textContent = 'Pas! Matcha siap disajikan';
+        taskItem?.classList.add('is-done');
+        if (!state.serveAwarded) {
+          state.serveAwarded = true;
+          GameState.love += 5;
+        }
+        audio.sfx('ting');
+        audio.sfx('heart');
+      }
+      persist();
+
+      const msg = spilledNow ? 'Yah, matcha tumpah! (+0 hati)' : '+5 hati! Matcha siap disajikan';
+      stage.append(el('div', 'coffee-heat-toast', msg));
+      later(() => {
+        serveServer.classList.add('is-leaving');
+        slider.classList.add('is-leaving');
+        meter.classList.add('is-leaving');
+      }, 280);
+      later(() => { showDoneActions({ allowReplay: !spilledNow || standalone }); }, 880);
+    }
+
+    stage._tickStep = dt => {
+      const rate = serveTarget < serveLevel ? 14 : 10;
+      serveLevel += (serveTarget - serveLevel) * (1 - Math.exp(-rate * dt));
+      if (Math.abs(serveTarget - serveLevel) < 0.0005) serveLevel = serveTarget;
+
+      slider.style.setProperty('--pour', serveLevel.toFixed(4));
+      serveServer.style.setProperty('--pour', serveLevel.toFixed(4));
+
+      const lowering = serveTarget <= 0.16 || serveTarget < serveLevel - 0.04;
+      const effective = lowering ? 0 : Math.min(serveLevel, serveTarget);
+      const flow = lowering ? 0 : Math.max(0, (effective - 0.16) / 0.84);
+      const activePour = !serveDone && flow > 0.02;
+
+      stream.svg.classList.toggle('is-on', activePour);
+      cupRipple.classList.toggle('is-on', activePour);
+
+      if (activePour) {
+        const spout = serveSpoutPos(serveLevel);
+        const targetY = 742 - Math.min(1, cupFill) * 10;
+        const d = `M ${spout.x.toFixed(1)} ${spout.y.toFixed(1)} Q ${(spout.x - 18).toFixed(1)} ${(spout.y + 118).toFixed(1)} 948 ${targetY.toFixed(1)}`;
+        const w = 5 + flow * 9;
+        stream.main.setAttribute('d', d);
+        stream.hi.setAttribute('d', d);
+        stream.main.style.strokeWidth = w.toFixed(1);
+        stream.hi.style.strokeWidth = Math.max(1.5, w * 0.34).toFixed(1);
+
+        // Semakin tinggi slider, semakin cepat aliran ke cangkir; melewati 1.08 akan tumpah.
+        const fillRate = cupFill < 0.9 ? 0.14 + flow * 0.42 : 0.07 + flow * 0.14;
+        cupFill += dt * fillRate;
+        soundTimer += dt;
+        if (soundTimer >= Math.max(0.11, 0.22 - flow * 0.09)) {
+          soundTimer = 0;
+          audio.sfx('pour');
+        }
+        dropTimer += dt;
+        if (dropTimer >= Math.max(0.09, 0.2 - flow * 0.09)) {
+          dropTimer = 0;
+          spawnCupDrop(spout.x, spout.y, targetY);
+        }
+      }
+
+      const clampedVisual = Math.min(1, cupFill);
+      cupLiquid.style.setProperty('--fill', clampedVisual.toFixed(3));
+      meterFill.style.setProperty('--progress', clampedVisual.toFixed(3));
+
+      if (!serveDone) {
+        if (cupFill >= 1.08) {
+          finishServe(true);
+          return;
+        }
+        if (cupFill >= 0.9 && serveTarget <= 0.16 && serveLevel <= 0.24) {
+          finishServe(false);
+          return;
+        }
+        if (cupFill > 1.0) {
+          meterFill.classList.remove('is-done');
+          meterFill.classList.add('is-warning');
+          meterText.textContent = 'Hampir tumpah! Turunkan slider!';
+        } else if (cupFill >= 0.9) {
+          meterFill.classList.remove('is-warning');
+          meterFill.classList.add('is-done');
+          meterText.textContent = 'Pas! Turunkan slider untuk berhenti';
+        }
       }
     };
   }
@@ -959,7 +1174,8 @@ export default scene((m, root) => {
     stage._tickStep = null;
     if (state.step <= 2) { renderPrep(); return; }
     if (state.step === 3) { renderHeat(); return; }
-    renderDissolve();
+    if (state.step <= 6) { renderDissolve(); return; }
+    renderServe();
   }
 
   function tick(now) {

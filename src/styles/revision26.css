@@ -279,6 +279,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
+  gap: 6px;
   line-height: normal;
   width: 100%;
   white-space: nowrap;
@@ -889,20 +890,21 @@
   justify-content: center;
   font-size: 24px;
   line-height: normal;
-  color: #ffffff;
-  text-shadow: 1px 1px 0 #302e29;
+  color: #000000;
+  text-shadow: none;
   transition: bottom 0.08s linear, background 0.2s ease;
 }
 
 .coffee-thermo-badge.is-warming {
   background: #ffda72;
-  color: #302e29;
+  color: #000000;
   text-shadow: none;
 }
 
 .coffee-thermo-badge.is-hot {
   background: #d9483b;
-  color: #ffffff;
+  color: #000000;
+  text-shadow: none;
 }
 
 .coffee-heat-toast {
@@ -1118,31 +1120,36 @@
 }
 
 .bloom-cattle.is-leaving {
-  transition: top 0.7s cubic-bezier(0.5, 0, 0.9, 0.4), opacity 0.6s ease;
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+  opacity: 0;
 }
 
-.bloom-water {
+.bloom-water-svg {
   position: absolute;
-  left: 949px;
-  top: 315px;
-  width: 7px;
-  height: 152px;
-  border-radius: 4px;
-  background: linear-gradient(#bfe9ffcc, #6cb9e0cc);
-  opacity: 0;
-  transition: opacity 0.15s ease, translate 0.08s linear;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
   pointer-events: none;
   z-index: 6;
+  opacity: 0;
+  transition: opacity 0.14s ease;
 }
 
-.bloom-water.is-on {
+.bloom-water-svg.is-on {
   opacity: 1;
-  animation: bloom-water-shimmer 0.3s linear infinite alternate;
 }
 
-@keyframes bloom-water-shimmer {
-  from { filter: brightness(1); }
-  to { filter: brightness(1.25); }
+.bloom-water-path {
+  fill: none;
+  stroke: rgba(196, 232, 249, 0.78);
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(176, 224, 248, 0.55));
+}
+
+.bloom-water-hi {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.88);
+  stroke-linecap: round;
 }
 
 .bloom-zoom {
@@ -1315,21 +1322,23 @@
   fill: none;
   stroke: #4a2511;
   stroke-linecap: round;
-  stroke-dasharray: 28 10;
-  animation: serve-stream-flow 0.35s linear infinite;
+  filter: drop-shadow(0 0 5px rgba(74, 37, 17, 0.42));
 }
 
 .serve-stream-hi {
   fill: none;
-  stroke: #7d4726;
+  stroke: rgba(196, 134, 88, 0.68);
   stroke-linecap: round;
-  stroke-dasharray: 16 18;
-  animation: serve-stream-flow 0.35s linear infinite;
 }
 
-@keyframes serve-stream-flow {
-  from { stroke-dashoffset: 38; }
-  to { stroke-dashoffset: 0; }
+.serve-drop {
+  position: absolute;
+  width: 8px;
+  height: 13px;
+  border-radius: 50%;
+  background: #4a2511;
+  pointer-events: none;
+  z-index: 4;
 }
 
 .serve-continue {
@@ -1372,7 +1381,22 @@
 
 /* Fase 1: aliran biji & sachet halus */
 .coffee-sachet-wrap.is-pouring {
-  transition: filter 0.2s ease;
+  transition: transform 0.16s ease-out, opacity 0.48s ease, translate 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+}
+
+.coffee-sachet-wrap.is-leaving {
+  opacity: 0;
+  translate: 150px -210px;
+  pointer-events: none;
+}
+
+.coffee-gram-box {
+  transition: opacity 0.45s ease 0.2s, transform 0.45s ease 0.2s;
+}
+
+.coffee-gram-box.is-leaving {
+  opacity: 0;
+  transform: translateX(-50%) translateY(16px);
 }
 
 /* Fase 2-5 workspace above the table */

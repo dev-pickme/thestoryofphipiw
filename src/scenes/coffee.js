@@ -181,7 +181,7 @@ export default scene((m, root) => {
       if (pourCompleted) return;
       pourCompleted = true;
       stopSliding();
-      setPour(0.5);
+      setPour(0);
       pourCue.remove();
       stage._setTrayFill(1);
       gramBox.classList.add('is-done');
@@ -190,8 +190,14 @@ export default scene((m, root) => {
       items[1]?.classList.add('is-done');
       GameState.love += 5;
       setPhaseScore(0, 20);
+      audio.sfx('ting');
       audio.sfx('heart');
       persist();
+      later(() => {
+        sachet.classList.add('is-leaving');
+        slider.classList.add('is-leaving');
+        gramBox.classList.add('is-leaving');
+      }, 360);
     };
   }
 
@@ -782,10 +788,20 @@ export default scene((m, root) => {
       ctx.arc(289.5, 289.5, 178, 0, Math.PI * 2);
       ctx.clip();
 
-      const water = el('div', 'bloom-water');
+      const waterSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      waterSvg.setAttribute('class', 'bloom-water-svg');
+      waterSvg.setAttribute('viewBox', '0 0 1920 1080');
+      const waterPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      waterPath.setAttribute('class', 'bloom-water-path');
+      waterPath.style.strokeWidth = '7';
+      const waterHi = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      waterHi.setAttribute('class', 'bloom-water-hi');
+      waterHi.style.strokeWidth = '2.4';
+      waterSvg.append(waterPath, waterHi);
+
       const meter = meterBox('Tuangkan sampai merata', 'calc(50% + 606px)');
       const prompt = promptAt('Putar secara merata air diatas kopi driper', 1565.5, 346);
-      stage.append(zoom, cattle, water);
+      stage.append(zoom, cattle, waterSvg);
 
       // grid cakupan di dalam lingkaran bubuk kopi
       const cells = [];
@@ -813,8 +829,13 @@ export default scene((m, root) => {
       const setCattleX = lx => {
         const dx = Math.max(-130, Math.min(130, (lx - 289.5) * 0.55));
         cattle.style.translate = `${dx}px 0`;
-        water.style.translate = `${dx}px 0`;
+        const sx = 952 + dx;
+        const targetX = 950 + dx * 0.72;
+        const d = `M ${sx.toFixed(1)} 316 Q ${((sx + targetX) * 0.5 - 12).toFixed(1)} 392 ${targetX.toFixed(1)} 466`;
+        waterPath.setAttribute('d', d);
+        waterHi.setAttribute('d', d);
       };
+      setCattleX(289.5);
       const pointFrom = e => {
         const r = canvas.getBoundingClientRect();
         const s = r.width / 579 || 1;
@@ -842,7 +863,7 @@ export default scene((m, root) => {
         try { zoom.setPointerCapture(e.pointerId); } catch {}
         down = true;
         lastPoint = null;
-        water.classList.add('is-on');
+        waterSvg.classList.add('is-on');
         ripple.classList.add('is-on');
         cattle.classList.add('is-tilting');
         brush(e);
@@ -855,7 +876,7 @@ export default scene((m, root) => {
       zoom.onpointerup = zoom.onpointercancel = () => {
         down = false;
         lastPoint = null;
-        water.classList.remove('is-on');
+        waterSvg.classList.remove('is-on');
         ripple.classList.remove('is-on');
         cattle.classList.remove('is-tilting');
       };
@@ -873,7 +894,7 @@ export default scene((m, root) => {
         if (finished) return;
         finished = true;
         down = false;
-        water.classList.remove('is-on');
+        waterSvg.classList.remove('is-on');
         ripple.classList.remove('is-on');
         ctx.fillStyle = 'rgba(28, 10, 3, 0.36)';
         ctx.fillRect(0, 0, 579, 579);
@@ -882,16 +903,16 @@ export default scene((m, root) => {
         items[1]?.classList.add('is-done');
         prompt.remove();
         driperFill.classList.add('is-wet');
+        audio.sfx('ting');
         audio.sfx('heart');
         cattle.classList.remove('is-tilting');
         cattle.classList.add('is-leaving');
-        cattle.style.top = '-720px';
-        cattle.style.opacity = '0';
+        cattle.style.transform = 'translate(180px, -220px) rotate(-60deg)';
         later(() => {
           zoom.classList.add('is-leaving');
           meter.box.classList.add('is-leaving');
-        }, 380);
-        later(() => { state.bloom = 3; persist(); renderBloom(); }, 1350);
+        }, 320);
+        later(() => { state.bloom = 3; persist(); renderBloom(); }, 1080);
       }
     }
 
@@ -1091,9 +1112,23 @@ export default scene((m, root) => {
       onTarget: v => { serveTarget = v; }
     });
 
+    let serveDropTimer = 0;
     stage.append(streamSvg, server, meter, slider, cue);
 
-    stage._applyServe = (flow) => {
+    function spawnServeDrop(sx, sy, targetY) {
+      const drop = el('span', 'serve-drop');
+      drop.style.left = (sx - 18 + (Math.random() - 0.5) * 14).toFixed(1) + 'px';
+      drop.style.top = (sy + 18).toFixed(1) + 'px';
+      stage.append(drop);
+      const dy = Math.max(40, targetY - (sy + 18));
+      const anim = drop.animate([
+        { transform: 'translate(0, 0) scale(1)', opacity: 0.9 },
+        { transform: `translate(${(958 - (sx - 18)).toFixed(1)}px, ${dy.toFixed(1)}px) scale(0.8)`, opacity: 0.75 }
+      ], { duration: 300 + Math.random() * 110, easing: 'cubic-bezier(.45,0,.9,.75)', fill: 'forwards' });
+      anim.onfinish = () => drop.remove();
+    }
+
+    stage._applyServe = (flow, dt = 0) => {
       slider.style.setProperty('--pour', serveLevel.toFixed(4));
       server.style.setProperty('--tilt', (-(serveLevel * 66)).toFixed(2) + 'deg');
 
@@ -1108,11 +1143,17 @@ export default scene((m, root) => {
         const sy = 444.2 + (-9.5) * Math.sin(theta) + (-2.2) * Math.cos(theta);
         const targetY = 758 - serveFill * 20;
         const d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${(sx - 44).toFixed(1)} ${(sy + 92).toFixed(1)} 958 ${targetY.toFixed(1)}`;
-        const width = 4 + flow * 9;
+        const width = 4.5 + flow * 8.5;
         streamMain.setAttribute('d', d);
         streamHi.setAttribute('d', d);
         streamMain.style.strokeWidth = width.toFixed(1);
         streamHi.style.strokeWidth = Math.max(1.5, width * 0.34).toFixed(1);
+
+        serveDropTimer += dt;
+        if (serveDropTimer >= Math.max(0.09, 0.22 - flow * 0.1)) {
+          serveDropTimer = 0;
+          spawnServeDrop(sx, sy, targetY);
+        }
       }
 
       glassFill.style.setProperty('--fill', serveFill.toFixed(3));
@@ -1125,6 +1166,9 @@ export default scene((m, root) => {
       serveFill = 1;
       stopSliding();
       setPour(0);
+      serveLevel = 0;
+      slider.style.setProperty('--pour', '0');
+      server.style.setProperty('--tilt', '0deg');
       cue.remove();
       streamSvg.classList.remove('is-on');
       ripple.classList.remove('is-on');
@@ -1269,11 +1313,11 @@ export default scene((m, root) => {
         if (!serveDone && flow > 0) {
           serveFill = Math.min(1, serveFill + dt * (0.14 + flow * 0.42));
           serveSoundTimer += dt;
-          if (serveSoundTimer >= 0.14) { serveSoundTimer = 0; audio.sfx('pour'); }
-          stage._applyServe?.(flow);
+          if (serveSoundTimer >= Math.max(0.12, 0.22 - flow * 0.08)) { serveSoundTimer = 0; audio.sfx('pour'); }
+          stage._applyServe?.(flow, dt);
           if (serveFill >= 1) stage._completeServe?.();
         } else {
-          stage._applyServe?.(0);
+          stage._applyServe?.(0, dt);
         }
       }
     }

@@ -61,7 +61,9 @@ try {
   await page.waitForTimeout(550);
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_heat_1.png' });
 
-  // Memanaskan Air: press ON -> red glow appears
+  // Memanaskan Air: press ON -> red glow appears & thermometer font is pure black
+  const badgeColor = await page.locator('.coffee-thermo-badge').evaluate(el => getComputedStyle(el).color);
+  assert.equal(badgeColor, 'rgb(0, 0, 0)', 'thermometer degree text color is black');
   await page.locator('.coffee-stove-power').click();
   await page.waitForSelector('.coffee-stove-glow.is-on', { timeout: 2000 });
   await page.waitForFunction(() => parseInt(document.querySelector('.coffee-thermo-badge')?.textContent || '0', 10) >= 25, { timeout: 5000 });
@@ -134,17 +136,55 @@ try {
   await page.waitForTimeout(750);
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_dissolve_3_pour.png' });
 
-  await page.waitForSelector('.matcha-done-actions', { timeout: 6000 });
-  await page.waitForTimeout(450);
-  await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_dissolve_3_done.png' });
+  await page.waitForSelector('.matcha-serve-server', { timeout: 6000 });
+  await page.waitForTimeout(580);
+  await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_serve_1_idle.png' });
 
   const loveAfterDissolve = await page.evaluate(async () => (await import('/src/core/GameState.js')).GameState.love);
   assert.equal(loveAfterDissolve, 10, 'Larutkan Matcha grants +5 additional love (total 10)');
+  assert.ok((await page.locator('.coffee-step-pill').innerText()).includes('4/4'), 'step pill shows Langkah 4/4');
+
+  // Fase 4: Sajikan Matcha -> slide up to pour, stop in green zone (90-100%) for +5 hearts
+  const serveTrack = await page.locator('.coffee-pour-track').boundingBox();
+  await page.mouse.click(serveTrack.x + serveTrack.width / 2, serveTrack.y + serveTrack.height * 0.14);
+  await page.waitForTimeout(650);
+  await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_serve_2_pour.png' });
+
+  await page.waitForFunction(() => document.querySelector('.matcha-serve-meter .coffee-progress-fill')?.classList.contains('is-done'), { timeout: 6000 });
+  await page.mouse.click(serveTrack.x + serveTrack.width / 2, serveTrack.y + serveTrack.height * 0.96);
+
+  await page.waitForSelector('.matcha-done-actions', { timeout: 4000 });
+  await page.waitForTimeout(450);
+  await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_serve_3_done.png' });
+
+  const loveAfterServe = await page.evaluate(async () => (await import('/src/core/GameState.js')).GameState.love);
+  assert.equal(loveAfterServe, 15, 'Sajikan Matcha grants +5 love (total 15)');
+
+  // Verify over-pouring (>108%) spills in storyline mode and awards +0 hearts
+  await page.evaluate(async () => {
+    const { GameState } = await import('/src/core/GameState.js');
+    delete GameState.flags.standaloneMinigame;
+    GameState.love = 10;
+    GameState.flags['matcha:1'] = { step: 7, temperature: 76, overheated: false, spilled: false, heatAwarded: true, dissolveAwarded: true, serveAwarded: false };
+    const { default: matcha } = await import('/src/scenes/matcha.js');
+    const root = document.querySelector('#scene');
+    root.replaceChildren();
+    matcha({ root, paused: false, go: () => {} }).enter();
+  });
+  await page.waitForSelector('.matcha-serve-server', { timeout: 3000 });
+  const spillTrack = await page.locator('.coffee-pour-track').boundingBox();
+  await page.mouse.click(spillTrack.x + spillTrack.width / 2, spillTrack.y + spillTrack.height * 0.05);
+  await page.waitForSelector('.matcha-cup-spill.is-on', { timeout: 6000 });
+  await page.waitForSelector('.matcha-done-actions', { timeout: 3000 });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_serve_spill.png' });
+  assert.equal(await page.evaluate(async () => (await import('/src/core/GameState.js')).GameState.love), 10, 'Spilled matcha awards 0 hearts');
+  assert.equal(await page.locator('.matcha-replay-btn').count(), 0, 'Storyline spill has no retry button');
 
   // Verify 100° overheat triggers 10s stabilization meter before transitioning to Larutkan Matcha
   await page.evaluate(async () => {
     const { GameState } = await import('/src/core/GameState.js');
-    GameState.flags['matcha:1'] = { step: 3, temperature: 0, overheated: false, heatAwarded: false, dissolveAwarded: false };
+    GameState.flags['matcha:1'] = { step: 3, temperature: 0, overheated: false, spilled: false, heatAwarded: false, dissolveAwarded: false, serveAwarded: false };
     const { default: matcha } = await import('/src/scenes/matcha.js');
     const root = document.querySelector('#scene');
     root.replaceChildren();
@@ -158,11 +198,11 @@ try {
   assert.ok(coolText.includes('80°'), 'overheat shows 10s 80° stabilization meter');
   await page.waitForSelector('.matcha-kettle-pour', { timeout: 14000 });
 
-  // Verify done actions & return to minigame_menu from completed step 7
+  // Verify done actions & return to minigame_menu from completed step 8
   await page.evaluate(async () => {
     const { GameState } = await import('/src/core/GameState.js');
     GameState.flags.standaloneMinigame = 'matcha';
-    GameState.flags['matcha:1'] = { step: 7, temperature: 76, overheated: false, heatAwarded: true, dissolveAwarded: true };
+    GameState.flags['matcha:1'] = { step: 8, temperature: 76, overheated: false, spilled: false, heatAwarded: true, dissolveAwarded: true, serveAwarded: true };
     const { default: minigameMenu } = await import('/src/scenes/minigame_menu.js');
     const { default: matcha } = await import('/src/scenes/matcha.js');
     const root = document.querySelector('#scene');
@@ -183,7 +223,7 @@ try {
   assert.equal(await page.evaluate(() => window.currentScene), 'minigame_menu');
 
   assert.deepEqual(errors, []);
-  console.log('PASS: Matcha Fase Persiapan, Memanaskan Air (+5), Larutkan Matcha 3 sub-steps (+5 = 10 hearts), 100° 10s cooldown, and 0 page errors');
+  console.log('PASS: Matcha Fase 1-4 (+15 hearts), black thermo text, spill (+0 hearts in storyline), 100° 10s cooldown, and 0 page errors');
 } finally {
   await browser.close();
 }
