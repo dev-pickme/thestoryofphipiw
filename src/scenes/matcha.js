@@ -316,7 +316,7 @@ export default scene((m, root) => {
       };
       actions.append(replayBtn);
     }
-    const backBtn = el('button', 'button', standalone ? 'Kembali ke Menu Minigame' : 'Kembali Pilih Minuman');
+    const backBtn = el('button', 'button', standalone ? 'Kembali ke Menu Minigame' : 'Lanjut Kegiatan');
     backBtn.onclick = () => {
       if (!active()) return;
       audio.sfx('place');
@@ -324,7 +324,7 @@ export default scene((m, root) => {
         delete GameState.flags.standaloneMinigame;
         m.go('minigame_menu');
       } else {
-        m.go('meracik_choice');
+        m.go('story_cafe_other_action');
       }
     };
     actions.append(backBtn);
@@ -1006,7 +1006,9 @@ export default scene((m, root) => {
 
     const standalone = Boolean(GameState.flags.standaloneMinigame);
     if (finished) {
-      const msg = wasSpilled ? 'Yah, matcha tumpah! (+0 hati)' : '+5 hati! Matcha siap disajikan';
+      const msg = wasSpilled
+        ? 'Yah, matcha tumpah! (+0 hati)'
+        : (!standalone ? '+5 hati & +5K! Matcha siap disajikan' : '+5 hati! Matcha siap disajikan');
       stage.append(el('div', 'coffee-heat-toast', msg));
       showDoneActions({ allowReplay: !wasSpilled || standalone });
       return;
@@ -1087,13 +1089,16 @@ export default scene((m, root) => {
         if (!state.serveAwarded) {
           state.serveAwarded = true;
           GameState.love += 5;
+          if (!standalone) GameState.money += 5000;
         }
         audio.sfx('ting');
         audio.sfx('heart');
       }
       persist();
 
-      const msg = spilledNow ? 'Yah, matcha tumpah! (+0 hati)' : '+5 hati! Matcha siap disajikan';
+      const msg = spilledNow
+        ? 'Yah, matcha tumpah! (+0 hati)'
+        : (!standalone ? '+5 hati & +5K! Matcha siap disajikan' : '+5 hati! Matcha siap disajikan');
       stage.append(el('div', 'coffee-heat-toast', msg));
       later(() => {
         serveServer.classList.add('is-leaving');

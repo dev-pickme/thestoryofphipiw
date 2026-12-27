@@ -222,8 +222,42 @@ try {
   await page.getByRole('button', { name: /Kembali/i }).click();
   assert.equal(await page.evaluate(() => window.currentScene), 'minigame_menu');
 
+  // Verify Pilih Minuman (meracik_choice) enables Racik Matcha -> plays matcha -> advances storyline
+  await page.evaluate(async () => {
+    const { GameState } = await import('/src/core/GameState.js');
+    delete GameState.flags.standaloneMinigame;
+    GameState.money = 10000;
+    GameState.love = 10;
+    GameState.flags['matcha:1'] = { step: 7, temperature: 76, overheated: false, spilled: false, heatAwarded: true, dissolveAwarded: true, serveAwarded: false };
+    const { default: meracikChoice } = await import('/src/scenes/meracik_choice.js');
+    const { default: matcha } = await import('/src/scenes/matcha.js');
+    const root = document.querySelector('#scene');
+    const scenes = { meracik_choice: meracikChoice, matcha };
+    const manager = {
+      root,
+      paused: false,
+      go(name) {
+        window.currentScene = name;
+        root.replaceChildren();
+        if (scenes[name]) scenes[name](manager).enter();
+      }
+    };
+    manager.go('meracik_choice');
+  });
+  await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/pilih_minuman_matcha.png' });
+  await page.getByRole('button', { name: /Racik Matcha/i }).click();
+  assert.equal(await page.evaluate(() => window.currentScene), 'matcha');
+  const storyTrack = await page.locator('.coffee-pour-track').boundingBox();
+  await page.mouse.click(storyTrack.x + storyTrack.width / 2, storyTrack.y + storyTrack.height * 0.14);
+  await page.waitForFunction(() => document.querySelector('.matcha-serve-meter .coffee-progress-fill')?.classList.contains('is-done'), { timeout: 6000 });
+  await page.mouse.click(storyTrack.x + storyTrack.width / 2, storyTrack.y + storyTrack.height * 0.96);
+  await page.waitForSelector('.matcha-done-actions', { timeout: 4000 });
+  assert.equal(await page.evaluate(async () => (await import('/src/core/GameState.js')).GameState.money), 15000, 'Storyline Racik Matcha grants +5K money');
+  await page.getByRole('button', { name: /Lanjut Kegiatan/i }).click();
+  assert.equal(await page.evaluate(() => window.currentScene), 'story_cafe_other_action');
+
   assert.deepEqual(errors, []);
-  console.log('PASS: Matcha Fase 1-4 (+15 hearts), black thermo text, spill (+0 hearts in storyline), 100° 10s cooldown, and 0 page errors');
+  console.log('PASS: Matcha Fase 1-4 (+15 hearts), Pilih Minuman active, storyline +5K & transition, black thermo text, spill (+0 hearts), and 0 page errors');
 } finally {
   await browser.close();
 }
