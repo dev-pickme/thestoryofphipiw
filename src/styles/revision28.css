@@ -295,10 +295,18 @@
   pointer-events: none;
 }
 
-.coffee-cattle.is-leaving {
-  transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-  opacity: 0;
-  transform: translateX(180px);
+.coffee-cattle.is-moving-to-dissolve {
+  animation: matcha-heat-move-cattle 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes matcha-heat-move-cattle {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  36% { transform: translate(200px, -62px) rotate(3.5deg); }
+  100% { transform: translate(413px, 0) rotate(0deg); }
+}
+
+.matcha-kettle-pour.is-from-heat {
+  animation: none;
 }
 
 .matcha-bowl-back.is-recentering,

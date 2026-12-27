@@ -34,7 +34,7 @@ export default scene((m, root) => {
   // step: 0 buka kaleng, 1 tuang matcha, 2 transisi bowl ke kiri, 3 memanaskan air,
   // 4 tuang air panas 40ml, 5 kocok matcha (~15x rotasi), 6 saring matcha ke server,
   // 7 sajikan matcha ke cangkir, 8 selesai bersih, 9 selesai tumpah
-  let pourLevel = 0, pourTarget = 0, pourCompleted = false, transitionTimer = 0;
+  let pourLevel = 0, pourTarget = 0, pourCompleted = false, transitionTimer = 0, seamlessKettle = false;
   let emitted = 0, landed = 0, spawnAcc = 0, powderSoundTimer = 0;
   let heating = false, heatDone = false, cooling = false, coolTimer = 0, dingPlayed = false, bubbleTimer = 0;
   const POWDER_TOTAL = 120;
@@ -316,7 +316,7 @@ export default scene((m, root) => {
       };
       actions.append(replayBtn);
     }
-    const backBtn = el('button', 'button', standalone ? 'Kembali ke Menu Minigame' : 'Lanjut Kegiatan');
+    const backBtn = el('button', 'button', standalone ? 'Kembali ke Menu Minigame' : 'Lanjut Nikmati Matcha');
     backBtn.onclick = () => {
       if (!active()) return;
       audio.sfx('place');
@@ -324,7 +324,8 @@ export default scene((m, root) => {
         delete GameState.flags.standaloneMinigame;
         m.go('minigame_menu');
       } else {
-        m.go('story_cafe_other_action');
+        GameState.dialogIndex = 0;
+        m.go('story_matcha');
       }
     };
     actions.append(backBtn);
@@ -417,10 +418,13 @@ export default scene((m, root) => {
       thermo.classList.add('is-leaving');
       kompor.classList.add('is-leaving');
       glow.classList.add('is-leaving');
-      cattle.classList.add('is-leaving');
+      cattle.classList.remove('is-boiling');
+      cattle.classList.add('is-moving-to-dissolve');
+      later(() => audio.sfx('place'), 760);
       bowlBack.classList.add('is-recentering');
       fillWrap.classList.add('is-recentering');
       bowlFront.classList.add('is-recentering');
+      seamlessKettle = true;
       later(() => { render(); }, 950);
     }
 
@@ -538,7 +542,8 @@ export default scene((m, root) => {
       fillWrap.style.setProperty('--fill', '1');
       applyBowlFroth(liquidOval, 0);
 
-      const kettle = el('div', 'matcha-kettle-pour');
+      const kettle = el('div', 'matcha-kettle-pour' + (seamlessKettle ? ' is-from-heat' : ''));
+      seamlessKettle = false;
       kettle.append(img(kopiAsset('cattle')));
 
       const waterSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -1093,6 +1098,10 @@ export default scene((m, root) => {
         }
         audio.sfx('ting');
         audio.sfx('heart');
+      }
+      if (!state.storyRecorded) {
+        state.storyRecorded = true;
+        GameState.flags.matchaCount = (GameState.flags.matchaCount || 0) + 1;
       }
       persist();
 

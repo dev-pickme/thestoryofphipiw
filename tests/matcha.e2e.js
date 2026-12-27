@@ -73,8 +73,11 @@ try {
   await page.waitForFunction(() => parseInt(document.querySelector('.coffee-thermo-badge')?.textContent || '0', 10) >= 72, { timeout: 9000 });
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_heat_3.png' });
 
-  // Turn OFF stove in 70-80° -> +5 love and smooth transition into Larutkan Matcha (Langkah 3/4)
+  // Turn OFF stove in 70-80° -> +5 love and smooth cattle arc into Larutkan Matcha (Langkah 3/4)
   await page.locator('.coffee-stove-power').click();
+  await page.waitForSelector('.coffee-cattle.is-moving-to-dissolve', { timeout: 2000 });
+  await page.waitForTimeout(350);
+  await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_heat_to_dissolve.png' });
   await page.waitForSelector('.matcha-kettle-pour', { timeout: 4000 });
   await page.waitForTimeout(600);
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_dissolve_1_idle.png' });
@@ -231,8 +234,15 @@ try {
     GameState.flags['matcha:1'] = { step: 7, temperature: 76, overheated: false, spilled: false, heatAwarded: true, dissolveAwarded: true, serveAwarded: false };
     const { default: meracikChoice } = await import('/src/scenes/meracik_choice.js');
     const { default: matcha } = await import('/src/scenes/matcha.js');
+    const { default: storyMatcha } = await import('/src/scenes/story_matcha.js');
+    const { default: storyCafeOtherAction } = await import('/src/scenes/story_cafe_other_action.js');
     const root = document.querySelector('#scene');
-    const scenes = { meracik_choice: meracikChoice, matcha };
+    const scenes = {
+      meracik_choice: meracikChoice,
+      matcha,
+      story_matcha: storyMatcha,
+      story_cafe_other_action: storyCafeOtherAction
+    };
     const manager = {
       root,
       paused: false,
@@ -253,11 +263,19 @@ try {
   await page.mouse.click(storyTrack.x + storyTrack.width / 2, storyTrack.y + storyTrack.height * 0.96);
   await page.waitForSelector('.matcha-done-actions', { timeout: 4000 });
   assert.equal(await page.evaluate(async () => (await import('/src/core/GameState.js')).GameState.money), 15000, 'Storyline Racik Matcha grants +5K money');
-  await page.getByRole('button', { name: /Lanjut Kegiatan/i }).click();
+  await page.getByRole('button', { name: /Lanjut Nikmati Matcha/i }).click();
+  assert.equal(await page.evaluate(() => window.currentScene), 'story_matcha');
+  await page.waitForSelector('.dialog-box', { timeout: 3000 });
+  await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/story_matcha_dialog.png' });
+  for (let i = 0; i < 14; i++) {
+    if (await page.evaluate(() => window.currentScene) === 'story_cafe_other_action') break;
+    await page.locator('.dialog-box').click();
+    await page.waitForTimeout(80);
+  }
   assert.equal(await page.evaluate(() => window.currentScene), 'story_cafe_other_action');
 
   assert.deepEqual(errors, []);
-  console.log('PASS: Matcha Fase 1-4 (+15 hearts), Pilih Minuman active, storyline +5K & transition, black thermo text, spill (+0 hearts), and 0 page errors');
+  console.log('PASS: Matcha Fase 1-4 (+15 hearts), smooth cattle arc, story_matcha -> action, black thermo text, spill (+0 hearts), and 0 page errors');
 } finally {
   await browser.close();
 }
