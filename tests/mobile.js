@@ -2,7 +2,7 @@ import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 const browser = await chromium.launch({channel:'msedge',headless:true});
 const page=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
-await page.goto('http://127.0.0.1:5173');await page.waitForSelector('#global button');
+await page.goto('http://127.0.0.1:5173');await page.waitForSelector('.start-button, .menu-button');
 await page.evaluate(async()=>{const {initialState,update}=await import('/src/core/GameState.js');const s=initialState();s.character='female';s.scene='minigame_run';update(s);localStorage.setItem('phipiw.save.v1',JSON.stringify(s));});
 await page.reload();await page.getByRole('button',{name:'Lanjutkan',exact:true}).click();await page.waitForSelector('canvas');await page.waitForSelector('.run-countdown',{state:'detached'});await page.waitForTimeout(300);
 await page.touchscreen.tap(400,220);await page.waitForTimeout(80);assert.ok((await page.locator('.runner:not(.shadow)').getAttribute('src')).includes('female_jump'));

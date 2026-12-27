@@ -12,7 +12,7 @@ export class SceneManager {
     update({ scene: name }); audio.forScene(name, { restart: name === 'minigame_run' || name === 'minigame_running' });
     this.current = this.scenes[name](this);
     this.transitioning = false;
-    this.current.enter(); this.root.dataset.scene = name; save();
+    this.current.enter(); this.root.dataset.scene = name; document.body.dataset.scene = name; window.dispatchEvent(new Event('scenechange')); save();
     this.root.classList.remove('fade');
     this.root.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
   }

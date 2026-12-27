@@ -36,7 +36,7 @@ export default scene((m, root) => {
   let heatDone = false, heatFinishTimer = 0, dingPlayed = false;
   const activeBeans = [];
 
-  const active = () => !m.paused && !document.hidden && !document.body.classList.contains('mobile-portrait');
+  const active = () => !m.paused && !document.hidden && (!document.body.classList.contains('mobile-portrait') || document.body.classList.contains('portrait-stage'));
   function persist() { update({ flags: GameState.flags }); save(); }
 
   function next(reward = false) {
@@ -763,14 +763,14 @@ export default scene((m, root) => {
         cattle.classList.add('is-posing');
         audio.sfx('place');
         cattle.style.left = '886.5px';
-        cattle.style.top = '-145px';
+        cattle.style.top = '-120px';
         cattle.style.transform = 'rotate(-60deg)';
         later(() => { state.bloom = 2; persist(); renderBloom(); }, 620);
       });
     }
 
     if (sub === 2) {
-      const cattle = cattleNode(886.5, -145, -60);
+      const cattle = cattleNode(886.5, -120, -60);
       cattle.classList.add('is-posing', 'is-pouring');
       cattle.disabled = true;
 
@@ -800,7 +800,7 @@ export default scene((m, root) => {
       waterSvg.append(waterPath, waterHi);
 
       const meter = meterBox('Tuangkan sampai merata', 'calc(50% + 606px)');
-      const prompt = promptAt('Putar secara merata air diatas kopi driper', 1565.5, 346);
+      const prompt = promptAt('Putar secara merata air diatas kopi driper', 1565.5, 318);
       stage.append(zoom, cattle, waterSvg);
 
       // grid cakupan di dalam lingkaran bubuk kopi
@@ -831,7 +831,7 @@ export default scene((m, root) => {
         cattle.style.translate = `${dx}px 0`;
         const sx = 952 + dx;
         const targetX = 950 + dx * 0.72;
-        const d = `M ${sx.toFixed(1)} 316 Q ${((sx + targetX) * 0.5 - 12).toFixed(1)} 392 ${targetX.toFixed(1)} 466`;
+        const d = `M ${sx.toFixed(1)} 341 Q ${((sx + targetX) * 0.5 - 12).toFixed(1)} 406 ${targetX.toFixed(1)} 466`;
         waterPath.setAttribute('d', d);
         waterHi.setAttribute('d', d);
       };

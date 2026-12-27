@@ -45,7 +45,7 @@ export default scene((m, root) => {
   const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); if (stage.isConnected) fn(); }, ms); timers.add(id); return id; };
   let raf, last = performance.now();
 
-  const active = () => !m.paused && !document.hidden && !document.body.classList.contains('mobile-portrait');
+  const active = () => !m.paused && !document.hidden && (!document.body.classList.contains('mobile-portrait') || document.body.classList.contains('portrait-stage'));
   function persist() { update({ flags: GameState.flags }); save(); }
 
   function makeBowl(cls = '') {

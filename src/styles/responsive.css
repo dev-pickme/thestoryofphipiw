@@ -1,0 +1,788 @@
+/* Desktop spacing polish & Mobile Landscape + Mobile Portrait responsive layout */
+
+/* 1. Desktop & universal overlap / margin polish */
+.log-dialog {
+  bottom: 432px;
+}
+
+.dialog-history {
+  bottom: 432px;
+}
+
+.matcha-done-actions {
+  top: 966px;
+}
+
+/* 2. Mobile & touch landscape adjustments (proportionate buttons, HUD clearance, larger slider touch zone) */
+@media (pointer: coarse) {
+  .button:not(.global-button):not(.log-dialog):not(.run-control) {
+    min-height: 68px;
+    padding: 12px 22px;
+  }
+
+  .log-dialog {
+    width: 72px;
+    height: 72px;
+    min-height: 72px;
+    padding: 0;
+    bottom: 432px;
+  }
+
+  .dialog-history {
+    bottom: 432px;
+  }
+
+  .menu-title {
+    left: 120px;
+    top: 72px;
+    font-size: 100px;
+  }
+
+  .menu-name {
+    left: 120px;
+    top: 174px;
+    font-size: 158px;
+  }
+
+  .menu {
+    left: 120px;
+    top: 392px;
+    gap: 16px;
+  }
+
+  .global-button {
+    top: 38px;
+    width: 74px;
+    height: 74px;
+  }
+
+  .global-button.settings {
+    left: 1656px;
+  }
+
+  .global-button.fullscreen {
+    left: 1748px;
+  }
+
+  .global-button.fullscreen img,
+  .global-button.settings img {
+    width: 32px;
+    height: 32px;
+  }
+
+  #copyright {
+    left: 40px;
+    bottom: 24px;
+  }
+
+  .switch-row {
+    min-height: 52px;
+  }
+
+  .switch-row .switch-input {
+    width: 58px;
+    height: 38px;
+  }
+
+  .volume-slider {
+    height: 48px;
+  }
+
+  .settings-menu {
+    width: min(860px, calc(100% - 64px));
+    max-height: calc(100% - 48px);
+    padding: 26px 32px;
+    gap: 18px;
+  }
+
+  .settings-header h1 {
+    font-size: 52px;
+  }
+
+  .settings-controls {
+    gap: 12px;
+  }
+
+  .settings-controls .switch-row {
+    font-size: 32px;
+  }
+
+  .settings-actions {
+    gap: 16px;
+  }
+
+  .settings-actions .button {
+    min-height: 60px;
+    padding: 12px 22px;
+    font-size: 26px;
+  }
+
+  .coffee-pour-slider {
+    width: 84px;
+  }
+
+  .coffee-pour-thumb {
+    width: 56px;
+    height: 56px;
+  }
+
+  .matcha-done-actions {
+    top: 958px;
+  }
+}
+
+/* 3. Mobile Portrait: centered playable stage for artboard minigames */
+body.portrait-stage #rotate {
+  display: none !important;
+}
+
+body.portrait-stage #viewport {
+  display: grid !important;
+  place-items: center !important;
+  overflow: hidden !important;
+}
+
+body.portrait-stage #game {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  translate: -50% -50% !important;
+  margin: 0 !important;
+  width: 1920px !important;
+  height: 1080px !important;
+  transform-origin: center center !important;
+}
+
+body.portrait-stage::after {
+  content: 'Putar perangkat ke landscape untuk tampilan penuh';
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 20px;
+  text-align: center;
+  font: 15px/1.3 Jersey20, var(--font);
+  color: #f2e8cf;
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 50;
+}
+
+body.portrait-stage #copyright {
+  font-size: 26px !important;
+  left: 24px;
+  bottom: 10px;
+}
+
+/* 4. Mobile Portrait: native responsive portrait layout for UI, menus, cards & dialogs */
+body.portrait-ui #rotate {
+  display: none !important;
+}
+
+body.portrait-ui #viewport {
+  display: block !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+body.portrait-ui #game {
+  position: relative !important;
+  left: 0 !important;
+  top: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  min-height: 100dvh;
+  height: auto !important;
+  transform: none !important;
+  transform-origin: top left !important;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+body.portrait-ui #scene {
+  position: relative;
+  inset: auto;
+  flex: 1 0 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 14px 16px;
+  gap: 12px;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+body.portrait-ui .background {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+body.portrait-ui #global {
+  position: fixed;
+  inset: auto;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 8px;
+  z-index: 35;
+}
+
+body.portrait-ui .global-button {
+  position: static;
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+}
+
+body.portrait-ui .global-button.fullscreen img,
+body.portrait-ui .global-button.settings img {
+  width: 20px;
+  height: 20px;
+}
+
+body.portrait-ui .hud {
+  order: -1;
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 100%;
+  margin-top: -46px;
+  margin-bottom: 4px;
+  min-height: 42px;
+  padding-right: 98px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  font-size: 16px;
+  z-index: 15;
+}
+
+body.portrait-ui .hud-pill {
+  position: relative;
+  left: auto !important;
+  width: auto !important;
+  min-height: 32px;
+  padding: 4px 12px 4px 22px;
+  font-size: 16px;
+  box-shadow: 0 2px var(--ink);
+}
+
+body.portrait-ui .hud-pill img,
+body.portrait-ui .hud-icon {
+  width: 28px;
+  height: 28px;
+  left: -12px;
+}
+
+body.portrait-ui .start-title,
+body.portrait-ui .start-name,
+body.portrait-ui .start-button {
+  position: static;
+  transform: none;
+  text-align: center;
+  z-index: 2;
+}
+
+body.portrait-ui .start-title {
+  margin-top: 18vh;
+  font-size: 38px;
+}
+
+body.portrait-ui .start-name {
+  font-size: 64px;
+  margin-bottom: 16px;
+}
+
+body.portrait-ui .start-button {
+  font-size: 24px;
+  min-height: 52px;
+  padding: 12px 26px;
+}
+
+body.portrait-ui .menu-title,
+body.portrait-ui .menu-name {
+  position: static;
+  align-self: flex-start;
+  margin-left: 6px;
+  z-index: 2;
+}
+
+body.portrait-ui .menu-title {
+  font-size: 46px;
+  margin-top: 0;
+}
+
+body.portrait-ui .menu-name {
+  font-size: 74px;
+  line-height: 0.92;
+  margin-bottom: 10px;
+}
+
+body.portrait-ui .menu {
+  position: static;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 3;
+}
+
+body.portrait-ui .menu .button {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 16px;
+  font-size: 22px;
+}
+
+body.portrait-ui .menu-character {
+  position: static;
+  right: auto;
+  left: auto;
+  top: auto;
+  width: min(210px, 52vw);
+  height: auto;
+  aspect-ratio: 1;
+  margin: 8px auto 0;
+  z-index: 2;
+}
+
+body.portrait-ui .ending-history {
+  position: static;
+  width: 100%;
+  margin-top: 8px;
+  z-index: 2;
+}
+
+body.portrait-ui .ending-history h2 {
+  font-size: 24px;
+}
+
+body.portrait-ui .ending-history-list {
+  font-size: 18px;
+  padding-left: 24px;
+}
+
+body.portrait-ui .screen-heading {
+  position: static;
+  transform: none;
+  font-size: 36px;
+  text-align: center;
+  margin: 0 0 6px;
+  white-space: normal;
+  z-index: 2;
+}
+
+body.portrait-ui .character-card {
+  position: static;
+  left: auto;
+  top: auto;
+  width: 100%;
+  max-width: 340px;
+  padding: 16px;
+  gap: 12px;
+  z-index: 2;
+}
+
+body.portrait-ui .portrait {
+  width: 150px;
+  height: 150px;
+}
+
+body.portrait-ui .character-name {
+  font-size: 30px;
+}
+
+body.portrait-ui .character-card .button {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  font-size: 20px;
+}
+
+body.portrait-ui .month-cards,
+body.portrait-ui .choice-panel,
+body.portrait-ui .meracik-panel,
+body.portrait-ui .minigame-menu-panel,
+body.portrait-ui .ending-panel,
+body.portrait-ui .energy-panel {
+  position: static;
+  transform: none;
+  left: auto;
+  top: auto;
+  width: 100%;
+  max-width: 460px;
+  padding: 20px 16px;
+  gap: 14px;
+  z-index: 4;
+}
+
+body.portrait-ui .month-cards,
+body.portrait-ui .choice-row,
+body.portrait-ui .meracik-row,
+body.portrait-ui .minigame-menu-grid,
+body.portrait-ui .cafe-action-row {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  width: 100%;
+  gap: 12px;
+}
+
+body.portrait-ui .month-cards {
+  padding: 0;
+  margin: 6px 0;
+}
+
+body.portrait-ui .month-card,
+body.portrait-ui .activity-card,
+body.portrait-ui .meracik-card,
+body.portrait-ui .minigame-menu-card,
+body.portrait-ui .cafe-action-card {
+  width: 100%;
+  flex: none;
+  min-height: auto;
+  padding: 12px;
+  gap: 8px;
+}
+
+body.portrait-ui .month-title,
+body.portrait-ui .choice-panel h1,
+body.portrait-ui .meracik-header h1,
+body.portrait-ui .minigame-menu-header h1,
+body.portrait-ui .ending-panel h1,
+body.portrait-ui .energy-panel h1 {
+  font-size: 32px;
+}
+
+body.portrait-ui .month-title img {
+  width: 34px;
+  height: 34px;
+}
+
+body.portrait-ui .choice-panel > p,
+body.portrait-ui .meracik-header p,
+body.portrait-ui .month-card p,
+body.portrait-ui .activity-description,
+body.portrait-ui .meracik-card-desc,
+body.portrait-ui .minigame-menu-card-desc,
+body.portrait-ui .ending-story,
+body.portrait-ui .energy-panel {
+  font-size: 16px;
+  min-height: 0;
+  width: auto;
+  margin-top: 0;
+  line-height: 1.25;
+}
+
+body.portrait-ui .activity-top,
+body.portrait-ui .minigame-menu-card-title {
+  width: calc(100% - 68px);
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+body.portrait-ui .activity-card strong,
+body.portrait-ui .meracik-card-header strong,
+body.portrait-ui .minigame-menu-card-title strong {
+  font-size: 24px;
+  white-space: normal;
+}
+
+body.portrait-ui .activity-card small,
+body.portrait-ui .minigame-menu-soon,
+body.portrait-ui .meracik-badge,
+body.portrait-ui .activity-badge {
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+body.portrait-ui .activity-icon,
+body.portrait-ui .minigame-menu-icon-box {
+  width: 58px;
+  height: 58px;
+  right: 10px;
+  top: 50%;
+}
+
+body.portrait-ui .minigame-menu-icon-inner,
+body.portrait-ui .meracik-card-icon {
+  width: 52px;
+  height: 52px;
+}
+
+body.portrait-ui .button:not(.global-button):not(.log-dialog):not(.activity-card):not(.meracik-card):not(.minigame-menu-card),
+body.portrait-ui .meracik-back-button,
+body.portrait-ui .minigame-menu-back,
+body.portrait-ui .fore-finish-button {
+  min-height: 46px;
+  padding: 10px 16px;
+  font-size: 20px;
+  white-space: normal;
+}
+
+body.portrait-ui .ending-buttons {
+  width: 100%;
+  flex-direction: column;
+  gap: 10px;
+}
+
+body.portrait-ui .result-love {
+  font-size: 46px;
+}
+
+body.portrait-ui .fore-finish-coffee {
+  width: 160px;
+  height: 160px;
+}
+
+body.portrait-ui .fore-finish-badge {
+  font-size: 20px;
+}
+
+body.portrait-ui .fore-finish-badge img {
+  width: 22px;
+  height: 22px;
+}
+
+body.portrait-ui .meracik-notif {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 28px);
+  padding: 10px 14px;
+}
+
+body.portrait-ui .meracik-notif-title,
+body.portrait-ui .meracik-notif-subtitle {
+  font-size: 18px;
+  white-space: normal;
+}
+
+body.portrait-ui .story-character {
+  position: fixed;
+  width: 46vw;
+  max-width: 220px;
+  height: auto;
+  top: auto;
+  bottom: 39dvh;
+  z-index: 1;
+}
+
+body.portrait-ui .story-character.male {
+  left: 2vw;
+}
+
+body.portrait-ui .story-character.female {
+  left: auto;
+  right: 2vw;
+}
+
+body.portrait-ui .dialog-box {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 34px;
+  width: auto;
+  height: auto;
+  min-height: 196px;
+  max-height: 40dvh;
+  padding: 30px 16px 14px;
+  gap: 10px;
+  z-index: 8;
+}
+
+body.portrait-ui .speaker {
+  top: -22px;
+  font-size: 20px;
+  padding: 6px 12px;
+}
+
+body.portrait-ui .speaker img {
+  width: 22px;
+  height: 22px;
+}
+
+body.portrait-ui .dialog-text {
+  font-size: 19px;
+  line-height: 1.24;
+  overflow-y: auto;
+}
+
+body.portrait-ui .dialog-controls {
+  font-size: 17px;
+  gap: 14px;
+}
+
+body.portrait-ui .dialog-auto input {
+  width: 18px;
+  height: 18px;
+}
+
+body.portrait-ui .dialog-controls .dialog-next {
+  min-height: 36px;
+  min-width: 80px;
+  font-size: 18px;
+  padding: 0;
+}
+
+body.portrait-ui .log-dialog {
+  position: fixed;
+  left: 14px;
+  bottom: calc(min(40dvh, 300px) + 46px);
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 18px;
+  z-index: 9;
+}
+
+body.portrait-ui .dialog-history {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  width: auto;
+  max-width: none;
+  height: 38dvh;
+  bottom: calc(min(40dvh, 300px) + 98px);
+  padding: 14px;
+  z-index: 25;
+}
+
+body.portrait-ui .dialog-history p {
+  font-size: 16px;
+}
+
+body.portrait-ui .dialog-history small {
+  font-size: 13px;
+}
+
+body.portrait-ui .loading-title,
+body.portrait-ui .loading-subtitle,
+body.portrait-ui .loading-art,
+body.portrait-ui .loading-bar,
+body.portrait-ui .salary-art,
+body.portrait-ui .salary-amount {
+  position: static;
+  transform: none;
+  text-align: center;
+  z-index: 2;
+}
+
+body.portrait-ui .loading-title {
+  margin-top: 12vh;
+  font-size: 36px;
+}
+
+body.portrait-ui .loading-subtitle {
+  font-size: 17px;
+  white-space: normal;
+}
+
+body.portrait-ui .loading-art {
+  max-width: 220px;
+  max-height: 200px;
+  margin: 12px auto;
+}
+
+body.portrait-ui .loading-bar {
+  width: 100%;
+  max-width: 320px;
+  margin: 10px auto;
+}
+
+body.portrait-ui .salary-art {
+  width: 120px;
+  height: 120px;
+  margin: 8vh auto 8px;
+}
+
+body.portrait-ui .salary-amount {
+  font-size: 52px;
+}
+
+body.portrait-ui #modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+body.portrait-ui .settings-menu {
+  width: min(92vw, 420px);
+  max-height: 86dvh;
+  padding: 20px 18px;
+  gap: 14px;
+}
+
+body.portrait-ui .settings-header h1 {
+  font-size: 34px;
+}
+
+body.portrait-ui .settings-rule {
+  width: 100%;
+}
+
+body.portrait-ui .settings-controls {
+  gap: 10px;
+}
+
+body.portrait-ui .settings-controls .switch-row {
+  font-size: 22px;
+  min-height: 38px;
+}
+
+body.portrait-ui .switch-row .switch-input {
+  width: 50px;
+  height: 32px;
+}
+
+body.portrait-ui .volume-row {
+  width: 100%;
+  padding: 4px 0;
+}
+
+body.portrait-ui .volume-slider {
+  height: 32px;
+}
+
+body.portrait-ui .volume-value {
+  font-size: 16px;
+  width: 42px;
+}
+
+body.portrait-ui .settings-actions {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+body.portrait-ui .settings-actions .button {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 18px;
+  flex: 1;
+}
+
+body.portrait-ui #copyright {
+  position: static;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  margin: auto auto 8px;
+  width: 100%;
+  padding: 4px 12px 0;
+  font-size: 12px !important;
+  text-align: center;
+  flex-shrink: 0;
+  z-index: 5;
+}

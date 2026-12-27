@@ -8,6 +8,7 @@ import './styles/revision25.css';
 import './styles/revision26.css';
 import './styles/revision27.css';
 import './styles/revision28.css';
+import './styles/responsive.css';
 import coffee from './scenes/coffee.js';
 import matcha from './scenes/matcha.js';
 import story_coffee from './scenes/story_coffee.js';
@@ -56,8 +57,23 @@ import story_injury from './scenes/story_injury.js';
 import run_result from './minigames/run/resultScreen.js';
 const scenes = { coffee, matcha, story_coffee, start, select_character, select_month, main_menu, minigame_menu, prologue_start, prologue_room, prologue_gbk_first_meet, prologue_gbk_after_minigame, prologue_caffee, prologue_stasiun, loading_work, loading_run, gajian, story_room, minigame_selector, meracik_choice, buy_fore_finish, storyline_buy_fore, story_cafe_other_action, minigame_running, minigame_run, story_gbk_after_run, story_other_action, nongkrong_loading, nonton_loading, pulang_loading, ending, run_result, story_stasiun, story_injury };
 const stage = document.querySelector('#game'), root = document.querySelector('#scene');
-function resize() { const portrait = matchMedia('(orientation: portrait)').matches, scale = portrait ? innerWidth / 1920 : Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'scale(' + scale + ')'; stage.style.setProperty('--copyright-size', Math.max(18, 10 / scale) + 'px'); document.body.classList.toggle('mobile-portrait', portrait); }
-addEventListener('resize', resize); resize();
+const LANDSCAPE_SCENES = new Set(['coffee', 'matcha', 'minigame_run', 'minigame_running']);
+function resize() {
+  const portrait = matchMedia('(orientation: portrait)').matches;
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const sceneName = document.body.dataset.scene || root.dataset.scene || '';
+  const portraitUI = portrait && coarse && !LANDSCAPE_SCENES.has(sceneName);
+  const portraitStage = portrait && coarse && LANDSCAPE_SCENES.has(sceneName);
+  const scale = portraitUI ? 1 : (portrait ? innerWidth / 1920 : Math.min(innerWidth / 1920, innerHeight / 1080));
+  stage.style.transform = portraitUI ? 'none' : 'scale(' + scale + ')';
+  stage.style.setProperty('--copyright-size', Math.min(26, Math.max(18, 10 / scale)) + 'px');
+  document.body.classList.toggle('mobile-portrait', portrait);
+  document.body.classList.toggle('portrait-ui', portraitUI);
+  document.body.classList.toggle('portrait-stage', portraitStage);
+}
+addEventListener('resize', resize);
+addEventListener('scenechange', resize);
+resize();
 readSettings();
 const title = el('h1', 'loading-title', 'The Story of PhiPiw'), status = el('p', 'loading-subtitle', 'Menyiapkan cerita...'), bar = el('div', 'loading-bar'), fill = el('div', 'loading-fill');
 bar.append(fill); root.append(title, status, bar);
