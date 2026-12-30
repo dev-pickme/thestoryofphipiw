@@ -21,7 +21,7 @@ export default scene((m, root) => {
   media.append(img(manifest.fore_result, 'fore-finish-coffee'));
 
   const rewards = el('div', 'fore-finish-rewards');
-  rewards.append(rewardBadge('moneyIcon', '-10K'), rewardBadge('loveIcon', '+25'));
+  rewards.append(rewardBadge('moneyIcon', '-10K'), rewardBadge('loveIcon', '+30'));
 
   const next = Button('Lanjut Ngopi Bareng', () => {
     GameState.dialogIndex = 0;

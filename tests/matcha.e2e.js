@@ -15,9 +15,10 @@ try {
     const { GameState } = await import('/src/core/GameState.js');
     GameState.love = 0;
     const { default: minigameMenu } = await import('/src/scenes/minigame_menu.js');
+    const { default: loadingMatcha } = await import('/src/scenes/loading_matcha.js');
     const { default: matcha } = await import('/src/scenes/matcha.js');
     const root = document.querySelector('#scene');
-    const scenes = { minigame_menu: minigameMenu, matcha };
+    const scenes = { minigame_menu: minigameMenu, loading_matcha: loadingMatcha, matcha };
     const manager = {
       root,
       paused: false,
@@ -32,6 +33,10 @@ try {
   });
 
   await page.getByRole('button', { name: /Racik Matcha/i }).click();
+  assert.equal(await page.evaluate(() => window.currentScene), 'loading_matcha');
+  await page.waitForSelector('[data-minigame-play="true"]', { timeout: 6000 });
+  assert.equal(await page.locator('[data-minigame-play="true"]').textContent(), 'Mulai Meracik Matcha');
+  await page.locator('[data-minigame-play="true"]').click();
   assert.equal(await page.evaluate(() => window.currentScene), 'matcha');
   await page.waitForTimeout(550);
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_1.png' });
@@ -73,7 +78,7 @@ try {
   await page.waitForFunction(() => parseInt(document.querySelector('.coffee-thermo-badge')?.textContent || '0', 10) >= 72, { timeout: 9000 });
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_heat_3.png' });
 
-  // Turn OFF stove in 70-80° -> +5 love and smooth cattle arc into Larutkan Matcha (Langkah 3/4)
+  // Turn OFF stove in 70-80° -> +10 love and smooth cattle arc into Larutkan Matcha (Langkah 3/4)
   await page.locator('.coffee-stove-power').click();
   await page.waitForSelector('.coffee-cattle.is-moving-to-dissolve', { timeout: 2000 });
   await page.waitForTimeout(350);
@@ -83,7 +88,7 @@ try {
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_dissolve_1_idle.png' });
 
   const loveAfterHeat = await page.evaluate(async () => (await import('/src/core/GameState.js')).GameState.love);
-  assert.equal(loveAfterHeat, 5, 'Memanaskan Air grants +5 love');
+  assert.equal(loveAfterHeat, 10, 'Memanaskan Air grants +10 love');
   assert.ok((await page.locator('.coffee-step-pill').innerText()).includes('3/4'), 'step pill shows Langkah 3/4');
 
   // Fase 3 Sub-step 1: Pour 40ml hot water via slider, test pause on pull-down, then complete
@@ -103,7 +108,9 @@ try {
   await page.waitForTimeout(560);
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_dissolve_2_idle.png' });
 
-  // Fase 3 Sub-step 2: Whisk ~15 rotations in circular motion on topview_bowl
+  // Fase 3 Sub-step 2: Whisk ~15 rotations in circular motion on topview_bowl without showing 0/15 counting
+  const initialWhiskLabel = await page.locator('.matcha-whisk-meter span').textContent();
+  assert.equal(/\/\s*15/.test(initialWhiskLabel), false, 'matcha whisk label must not show 0/15 counter');
   const tvBox = await page.locator('.matcha-topview').boundingBox();
   const tvCx = tvBox.x + tvBox.width / 2;
   const tvCy = tvBox.y + tvBox.height / 2;
@@ -119,6 +126,8 @@ try {
     if (!capturedMid && i === 100) {
       capturedMid = true;
       await page.waitForTimeout(40);
+      const midWhiskLabel = await page.locator('.matcha-whisk-meter span').textContent();
+      assert.equal(/\/\s*15|\d/.test(midWhiskLabel), false, 'mid whisk label shows no counter digits');
       await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_dissolve_2_mid.png' });
     }
     if (!capturedFoam && i === totalSteps) {
@@ -144,10 +153,10 @@ try {
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_serve_1_idle.png' });
 
   const loveAfterDissolve = await page.evaluate(async () => (await import('/src/core/GameState.js')).GameState.love);
-  assert.equal(loveAfterDissolve, 10, 'Larutkan Matcha grants +5 additional love (total 10)');
+  assert.equal(loveAfterDissolve, 20, 'Larutkan Matcha grants +10 additional love (total 20)');
   assert.ok((await page.locator('.coffee-step-pill').innerText()).includes('4/4'), 'step pill shows Langkah 4/4');
 
-  // Fase 4: Sajikan Matcha -> slide up to pour, stop in green zone (90-100%) for +5 hearts
+  // Fase 4: Sajikan Matcha -> slide up to pour, stop in green zone (90-100%) for +15 hearts
   const serveTrack = await page.locator('.coffee-pour-track').boundingBox();
   await page.mouse.click(serveTrack.x + serveTrack.width / 2, serveTrack.y + serveTrack.height * 0.14);
   await page.waitForTimeout(650);
@@ -161,7 +170,7 @@ try {
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/matcha_serve_3_done.png' });
 
   const loveAfterServe = await page.evaluate(async () => (await import('/src/core/GameState.js')).GameState.love);
-  assert.equal(loveAfterServe, 15, 'Sajikan Matcha grants +5 love (total 15)');
+  assert.equal(loveAfterServe, 35, 'Sajikan Matcha grants +15 love (total 35)');
 
   // Verify over-pouring (>108%) spills in storyline mode and awards +0 hearts
   await page.evaluate(async () => {
@@ -233,12 +242,14 @@ try {
     GameState.love = 10;
     GameState.flags['matcha:1'] = { step: 7, temperature: 76, overheated: false, spilled: false, heatAwarded: true, dissolveAwarded: true, serveAwarded: false };
     const { default: meracikChoice } = await import('/src/scenes/meracik_choice.js');
+    const { default: loadingMatcha } = await import('/src/scenes/loading_matcha.js');
     const { default: matcha } = await import('/src/scenes/matcha.js');
     const { default: storyMatcha } = await import('/src/scenes/story_matcha.js');
     const { default: storyCafeOtherAction } = await import('/src/scenes/story_cafe_other_action.js');
     const root = document.querySelector('#scene');
     const scenes = {
       meracik_choice: meracikChoice,
+      loading_matcha: loadingMatcha,
       matcha,
       story_matcha: storyMatcha,
       story_cafe_other_action: storyCafeOtherAction
@@ -256,6 +267,10 @@ try {
   });
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/pilih_minuman_matcha.png' });
   await page.getByRole('button', { name: /Racik Matcha/i }).click();
+  assert.equal(await page.evaluate(() => window.currentScene), 'loading_matcha');
+  await page.waitForSelector('[data-minigame-play="true"]', { timeout: 6000 });
+  assert.equal(await page.locator('[data-minigame-play="true"]').textContent(), 'Mulai Meracik Matcha');
+  await page.locator('[data-minigame-play="true"]').click();
   assert.equal(await page.evaluate(() => window.currentScene), 'matcha');
   const storyTrack = await page.locator('.coffee-pour-track').boundingBox();
   await page.mouse.click(storyTrack.x + storyTrack.width / 2, storyTrack.y + storyTrack.height * 0.14);

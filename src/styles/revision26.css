@@ -136,40 +136,55 @@
   top: 830px;
   width: 407px;
   height: 130px;
+  overflow: visible;
   pointer-events: none;
   z-index: 5;
 }
 
-.coffee-tray img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.coffee-tray-fill {
+.coffee-tray-base,
+.coffee-tray-lip {
   position: absolute;
-  left: 520px;
-  top: 777px;
-  width: 407px;
-  height: 183px;
-  pointer-events: none;
-  z-index: 5;
-  opacity: clamp(0, calc(var(--tray-fill, 0) * 1.8), 1);
-  clip-path: inset(calc((1 - var(--tray-fill, 0)) * 68%) 0 0 0);
-  transition: opacity 0.12s linear, clip-path 0.12s linear;
-}
-
-.coffee-tray-fill img {
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  pointer-events: none;
 }
 
-.coffee-tray-fill.is-filled {
+.coffee-tray-base {
+  z-index: 1;
+}
+
+.coffee-plate-pile {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.coffee-tray-lip {
+  z-index: 3;
+  clip-path: polygon(0 45%, 14% 56%, 32% 63%, 50% 65%, 68% 63%, 86% 56%, 100% 45%, 100% 100%, 0 100%);
+}
+
+.coffee-plate-bean {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: 0;
+  transform: rotate(var(--bean-rot, 0deg)) scale(0.4);
+  transition: opacity 0.14s ease, transform 0.22s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.coffee-plate-bean.is-landed {
   opacity: 1;
-  clip-path: inset(0 0 0 0);
+  transform: rotate(var(--bean-rot, 0deg)) scale(var(--bean-scale, 1));
+}
+
+.coffee-tray.is-filled .coffee-plate-pile {
   animation: tray-fill-pop 0.35s cubic-bezier(0.22, 1.2, 0.36, 1);
 }
 
@@ -558,9 +573,9 @@
 .coffee-tray-drag {
   position: absolute;
   left: 520px;
-  top: 777px;
+  top: 830px;
   width: 407px;
-  height: 183px;
+  height: 130px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -569,14 +584,6 @@
   touch-action: none;
   z-index: 7;
   transition: translate 0.25s ease, filter 0.2s ease, scale 0.15s ease;
-}
-
-.coffee-tray-drag img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
 }
 
 .coffee-tray-drag:hover {
@@ -592,13 +599,13 @@
 }
 
 .coffee-tray-drag.is-emptied {
-  height: 130px;
   pointer-events: none;
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+  transform: rotate(-42deg);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
 }
 
 .coffee-tray-drag.is-exiting {
-  transform: translate(-260px, 60px) scale(0.92);
+  transform: translate(-240px, 60px) rotate(-42deg) scale(0.92);
   opacity: 0;
 }
 
@@ -939,7 +946,7 @@
   inset: 0;
 }
 
-.bloom-part img {
+.bloom-part > img {
   display: block;
   width: 734px;
   height: 734px;
@@ -955,26 +962,16 @@
   overflow: visible;
 }
 
-.bloom-server.is-moving > img:first-child {
-  opacity: 0;
-  transition: opacity 0.16s ease;
-}
-
-.bloom-server-fill {
+.bloom-part > .bloom-server-unit {
   position: absolute;
   left: 152px;
   top: 344px;
-  width: 430px !important;
-  height: 311px !important;
-  max-width: none;
-  opacity: clamp(0, calc(var(--coffee, 0) * 16), 1);
-  clip-path: inset(calc(308px - var(--coffee, 0) * 134px) 0 0 0);
-  transition: opacity 0.2s ease, transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  width: 430px;
+  height: 311px;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.bloom-server.is-moving .bloom-server-fill {
-  opacity: 1;
-  clip-path: inset(0 0 0 0);
+.bloom-server.is-moving .bloom-server-unit {
   transform: translate(224px, -280px);
 }
 
@@ -1209,6 +1206,30 @@
   to { transform: scale(1.2); opacity: 0.2; }
 }
 
+.bloom-swirl-guide {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 92px;
+  line-height: 1;
+  color: rgba(255, 244, 214, 0.85);
+  text-shadow: 0 3px 10px rgba(24, 12, 5, 0.65);
+  pointer-events: none;
+  transition: opacity 0.2s ease, color 0.15s ease, transform 0.15s ease;
+  animation: bloom-swirl-spin 3.2s linear infinite;
+}
+
+.bloom-swirl-guide.is-warn {
+  color: #ff6b57;
+  transform: translate(-50%, -50%) scale(1.16);
+}
+
+@keyframes bloom-swirl-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
 .bloom-zoom.is-leaving,
 .coffee-grind-meter.is-leaving,
 .coffee-pour-slider.is-leaving {
@@ -1224,6 +1245,7 @@
   top: 410px;
   width: 430px;
   height: 311px;
+  overflow: hidden;
   transform-origin: 15% 11%;
   transform: rotate(var(--tilt, 0deg));
   pointer-events: none;
@@ -1231,11 +1253,59 @@
   transition: opacity 0.55s ease, translate 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.serve-server img {
+.coffee-server-visual {
+  position: relative;
+  width: 430px;
+  height: 311px;
+  overflow: hidden;
+}
+
+.serve-server-top-glass {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  clip-path: inset(0 0 calc(100% - 46px) 0);
+  z-index: 1;
+}
+
+.serve-server-empty-wrap,
+.serve-server-shine-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: inset(46px 0 0 0);
+  pointer-events: none;
+}
+
+.serve-server-empty-wrap {
+  z-index: 1;
+}
+
+.serve-server-shine-wrap {
+  z-index: 3;
+  opacity: 0.28;
+}
+
+.serve-server-empty-img {
+  position: absolute;
+  left: -152px;
+  top: -344px;
+  width: 734px;
+  height: 734px;
+  max-width: none;
+  display: block;
+}
+
+.serve-server-liquid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
 }
 
 .serve-server.is-leaving {

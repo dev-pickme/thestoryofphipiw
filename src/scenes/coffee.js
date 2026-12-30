@@ -30,11 +30,64 @@ export default scene((m, root) => {
   let serveLevel = 0, serveTarget = 0, serveFill = 0, serveDone = false, serveSoundTimer = 0;
   const BEAN_TOTAL = 90;
   const TARGET_GRAMS = 13.5;
+  const TARGET_GRIND_ROTATIONS = 15;
+  const TARGET_GRIND_RAD = TARGET_GRIND_ROTATIONS * Math.PI * 2;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
   const timers = new Set();
   const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); if (stage.isConnected) fn(); }, ms); timers.add(id); return id; };
   let grindIdleTimer = 0, grindSoundTimer = 0, holdTime = 0, holdingBottom = false, holdCompleted = false, detachTimer = 0, isRotatingGif = false;
   let heatDone = false, heatFinishTimer = 0, dingPlayed = false;
   const activeBeans = [];
+  let plateBeanNodes = [];
+
+  // Susunan 90 biji kopi individual pada plate (3 lapis: alas piring, gundukan tengah, puncak)
+  // dengan urutan mendarat natural namun z-index tetap sesuai kedalaman.
+  const PLATE_BEANS = (() => {
+    const layers = [
+      { count: 44, cx: 203, cy: 52, rx: 144, ry: 21, shade: [0.82, 0.94] },
+      { count: 30, cx: 203, cy: 40, rx: 106, ry: 15, shade: [0.91, 1.02] },
+      { count: 16, cx: 203, cy: 29, rx: 64, ry: 10, shade: [0.98, 1.08] }
+    ];
+    const slots = [];
+    let idx = 0;
+    layers.forEach((layer, layerIdx) => {
+      const ring = [];
+      for (let i = 0; i < layer.count && idx < BEAN_TOTAL; i++, idx++) {
+        const frac = (i + 0.5) / layer.count;
+        const radius = Math.sqrt(frac);
+        const angle = i * 2.3999632 + layerIdx * 0.65;
+        const x = layer.cx + Math.cos(angle) * layer.rx * radius;
+        const y = layer.cy + Math.sin(angle) * layer.ry * radius;
+        const rot = ((idx * 137) % 360) - 180;
+        const scale = 0.84 + ((idx * 29) % 7) * 0.032;
+        const tone = layer.shade[0] + (((idx * 53) % 11) / 10) * (layer.shade[1] - layer.shade[0]);
+        ring.push({ x, y, rot, scale, tone, z: layerIdx * 100 + Math.round(y) });
+      }
+      // Acak deterministik dalam satu lapis agar biji mendarat merata ke kiri/tengah/kanan piring.
+      ring.sort((a, b) => ((Math.sin(a.x * 12.9898 + a.y * 78.233) * 43758.5453) % 1) - ((Math.sin(b.x * 12.9898 + b.y * 78.233) * 43758.5453) % 1));
+      slots.push(...ring);
+    });
+    return slots;
+  })();
+
+  function populateTrayPlate(container, { filled = false } = {}) {
+    const baseImg = img(asset('tray_empty'), 'coffee-tray-base');
+    const pile = el('div', 'coffee-plate-pile');
+    const lipImg = img(asset('tray_empty'), 'coffee-tray-lip');
+    const nodes = PLATE_BEANS.map(slot => {
+      const bean = img(asset('biji_kopi'), 'coffee-plate-bean' + (filled ? ' is-landed' : ''));
+      bean.style.left = (slot.x - 14).toFixed(1) + 'px';
+      bean.style.top = (slot.y - 14).toFixed(1) + 'px';
+      bean.style.zIndex = String(slot.z);
+      bean.style.setProperty('--bean-rot', slot.rot + 'deg');
+      bean.style.setProperty('--bean-scale', slot.scale.toFixed(2));
+      bean.style.filter = `brightness(${slot.tone.toFixed(2)}) drop-shadow(0 2px 2px rgba(28, 14, 6, 0.45))`;
+      pile.append(bean);
+      return bean;
+    });
+    container.append(baseImg, pile, lipImg);
+    return nodes;
+  }
 
   const active = () => !m.paused && !document.hidden && (!document.body.classList.contains('mobile-portrait') || document.body.classList.contains('portrait-stage'));
   function persist() { update({ flags: GameState.flags }); save(); }
@@ -62,20 +115,24 @@ export default scene((m, root) => {
     };
   }
 
-  function spawnBean(stream, flow) {
+  function spawnBean(stream, flow, slotIndex) {
     const node = img(asset('biji_kopi'), 'coffee-bean-particle');
     const mouth = beanMouth(pourLevel, flow);
-    const startX = mouth.x + (Math.random() - 0.5) * 22;
-    const startY = mouth.y + (Math.random() - 0.5) * 10;
-    const endX = 723 + (Math.random() - 0.5) * 150;
-    const vy = 40 + Math.random() * 90 + flow * 120;
-    const dy = Math.max(60, 845 - startY);
+    const startX = mouth.x + (Math.random() - 0.5) * 18;
+    const startY = mouth.y + (Math.random() - 0.5) * 8;
+    const slot = PLATE_BEANS[Math.min(slotIndex, PLATE_BEANS.length - 1)];
+    const endX = 520 + slot.x - 14;
+    const landY = 830 + slot.y - 14;
+    const vy = 45 + Math.random() * 85 + flow * 120;
+    const dy = Math.max(60, landY - startY);
     const fall = (-vy + Math.sqrt(vy * vy + 2 * 980 * dy)) / 980;
     node.style.left = startX + 'px';
     node.style.top = startY + 'px';
     stream.append(node);
     activeBeans.push({
       node,
+      slotIndex,
+      landY,
       x: startX,
       y: startY,
       vx: (endX - startX) / fall,
@@ -96,17 +153,14 @@ export default scene((m, root) => {
     sachet.append(img(asset(s === 0 ? 'coffee_sachet_default' : 'coffee_sachet_opened')));
 
     const tray = el('div', 'coffee-tray');
-    tray.append(img(asset('tray_empty')));
-
-    const trayFill = el('div', 'coffee-tray-fill');
-    trayFill.append(img(asset('tray_fill')));
+    plateBeanNodes = populateTrayPlate(tray, { filled: false });
 
     const tutorial = renderTutorial([
       ['Buka bungkus kopi', s >= 1],
       ['Tuangkan biji kopi di Tray', false]
     ]);
 
-    stage.append(sachet, tutorial, tray, trayFill);
+    stage.append(sachet, tutorial, tray);
 
     if (s === 0) {
       const cue = el('div', 'coffee-direction-cue', 'Klik untuk buka bungkus ↓');
@@ -164,7 +218,6 @@ export default scene((m, root) => {
 
     stage._setTrayFill = ratio => {
       const clamped = Math.max(0, Math.min(1, ratio));
-      trayFill.style.setProperty('--tray-fill', clamped.toFixed(3));
       const grams = clamped * TARGET_GRAMS;
       const whole = Math.floor(grams);
       if (whole > lastWholeGram) {
@@ -183,9 +236,10 @@ export default scene((m, root) => {
       stopSliding();
       setPour(0);
       pourCue.remove();
+      plateBeanNodes.forEach(node => node.classList.add('is-landed'));
       stage._setTrayFill(1);
       gramBox.classList.add('is-done');
-      trayFill.classList.add('is-filled');
+      tray.classList.add('is-filled');
       const items = tutorial.querySelectorAll('li');
       items[1]?.classList.add('is-done');
       GameState.love += 5;
@@ -277,8 +331,7 @@ export default scene((m, root) => {
       const tray = el('button', 'coffee-tray-drag');
       tray.type = 'button';
       tray.setAttribute('aria-label', 'Seret tray biji kopi ke grinder');
-      const trayImg = img(asset('tray_fill'));
-      tray.append(trayImg);
+      const dragBeans = populateTrayPlate(tray, { filled: true });
       const cue = el('div', 'coffee-direction-cue', 'Seret ke grinder ↗');
       cue.style.left = '810px';
       cue.style.top = '660px';
@@ -293,10 +346,27 @@ export default scene((m, root) => {
         tray.style.left = (520 + dx) + 'px';
         tray.style.top = (830 + dy) + 'px';
         tray.style.translate = '';
-        trayImg.src = asset('tray_empty');
         tray.classList.add('is-emptied');
-        requestAnimationFrame(() => requestAnimationFrame(() => tray.classList.add('is-exiting')));
-        setTimeout(() => {
+        // Jatuhkan biji kopi satu per satu dari plate yang dimiringkan ke dalam mulut grinder
+        for (let i = dragBeans.length - 1; i >= 0; i--) {
+          const b = dragBeans[i];
+          if (i % 4 === 0) {
+            const p = img(asset('biji_kopi'), 'coffee-bean-particle');
+            const ox = 520 + dx + 95 + (Math.random() - 0.5) * 80;
+            const oy = 830 + dy + 20;
+            p.style.left = ox + 'px';
+            p.style.top = oy + 'px';
+            stage.append(p);
+            const dropAnim = p.animate([
+              { transform: 'translate(0, 0) rotate(0deg) scale(0.95)', opacity: 1 },
+              { transform: `translate(${(1208 - ox + (Math.random() - 0.5) * 26).toFixed(1)}px, ${(368 - oy).toFixed(1)}px) rotate(${Math.round(Math.random() * 240 - 120)}deg) scale(0.75)`, opacity: 0.15 }
+            ], { duration: 300 + (dragBeans.length - i) * 3, delay: (dragBeans.length - i) * 3.5, easing: 'cubic-bezier(.45,0,.9,.8)', fill: 'forwards' });
+            dropAnim.onfinish = () => p.remove();
+          }
+          later(() => { b.classList.remove('is-landed'); }, (dragBeans.length - 1 - i) * 4);
+        }
+        later(() => tray.classList.add('is-exiting'), 180);
+        later(() => {
           if (!stage.isConnected) return;
           state.step = 3;
           persist();
@@ -394,13 +464,13 @@ export default scene((m, root) => {
         const a = angleAt(e);
         const delta = Math.atan2(Math.sin(a - prevAngle), Math.cos(a - prevAngle));
         prevAngle = a;
-        if (delta > 0.01 && delta < 1.2) addProgress((delta / (Math.PI * 6)) * 100);
+        if (delta > 0.01 && delta < 1.8) addProgress((delta / TARGET_GRIND_RAD) * 100);
       };
       hitbox.onpointerup = hitbox.onpointercancel = () => { prevAngle = null; setRotating(false); };
       hitbox.onkeydown = e => {
         if (active() && e.key === 'ArrowRight') {
           e.preventDefault();
-          addProgress(6);
+          addProgress(100 / TARGET_GRIND_ROTATIONS);
         }
       };
     }
@@ -592,6 +662,122 @@ export default scene((m, root) => {
     updateThermo();
   }
 
+  function createCoffeeServer({ fill = 0, suffix = '' } = {}) {
+    const elWrap = el('div', 'coffee-server-visual');
+    const serverTopGlass = img(asset('server_fill_full'), 'serve-server-top-glass');
+    const serverEmptyWrap = el('div', 'serve-server-empty-wrap');
+    serverEmptyWrap.append(img(asset('driper_server_empty'), 'serve-server-empty-img'));
+
+    const uid = suffix || (Date.now() + '-' + Math.floor(Math.random() * 10000));
+    const clipId = 'serve-flask-clip-' + uid;
+    const gradId = 'serve-coffee-grad-' + uid;
+    const liquidSvg = document.createElementNS(SVG_NS, 'svg');
+    liquidSvg.setAttribute('class', 'serve-server-liquid');
+    liquidSvg.setAttribute('viewBox', '0 0 430 311');
+    liquidSvg.dataset.liquidDrain = (1 - fill).toFixed(3);
+    liquidSvg.dataset.liquidLevel = fill.toFixed(3);
+    liquidSvg.dataset.slosh = '0.00';
+
+    const defs = document.createElementNS(SVG_NS, 'defs');
+    const clip = document.createElementNS(SVG_NS, 'clipPath');
+    clip.setAttribute('id', clipId);
+    const clipShape = document.createElementNS(SVG_NS, 'path');
+    clipShape.setAttribute('d', 'M 62 18 L 78 36 L 82 68 L 75 108 L 62 156 L 49 200 L 46 232 L 49 258 L 62 277 L 86 293 L 128 300 L 266 300 L 306 292 L 328 276 L 340 256 L 343 232 L 338 198 L 324 156 L 306 108 L 296 68 L 290 36 L 288 20 L 76 20 Z');
+    clip.append(clipShape);
+
+    const grad = document.createElementNS(SVG_NS, 'linearGradient');
+    grad.setAttribute('id', gradId);
+    grad.setAttribute('x1', '0%');
+    grad.setAttribute('y1', '0%');
+    grad.setAttribute('x2', '0%');
+    grad.setAttribute('y2', '100%');
+    for (const [offset, color] of [['0%', '#6d3e21'], ['22%', '#4b2511'], ['100%', '#240f05']]) {
+      const stop = document.createElementNS(SVG_NS, 'stop');
+      stop.setAttribute('offset', offset);
+      stop.setAttribute('stop-color', color);
+      grad.append(stop);
+    }
+    defs.append(clip, grad);
+
+    const liquidGroup = document.createElementNS(SVG_NS, 'g');
+    liquidGroup.setAttribute('clip-path', `url(#${clipId})`);
+    const liquidRotate = document.createElementNS(SVG_NS, 'g');
+    const liquidPool = document.createElementNS(SVG_NS, 'path');
+    liquidPool.setAttribute('fill', `url(#${gradId})`);
+    const liquidMeniscus = document.createElementNS(SVG_NS, 'path');
+    liquidMeniscus.setAttribute('fill', 'none');
+    liquidMeniscus.setAttribute('stroke', '#9c6641');
+    liquidMeniscus.setAttribute('stroke-width', '5.5');
+    liquidMeniscus.setAttribute('stroke-linecap', 'round');
+    liquidMeniscus.setAttribute('opacity', '0.88');
+    liquidRotate.append(liquidPool, liquidMeniscus);
+
+    const liquidNeck = document.createElementNS(SVG_NS, 'path');
+    liquidNeck.setAttribute('fill', '#4b2511');
+    liquidNeck.setAttribute('opacity', '0');
+
+    liquidGroup.append(liquidRotate, liquidNeck);
+    liquidSvg.append(defs, liquidGroup);
+
+    const serverShineWrap = el('div', 'serve-server-shine-wrap');
+    serverShineWrap.append(img(asset('driper_server_empty'), 'serve-server-empty-img'));
+    elWrap.append(serverTopGlass, serverEmptyWrap, liquidSvg, serverShineWrap);
+
+    let sloshAngle = 0, sloshVel = 0, sloshPhase = 0, prevTiltDeg = 0;
+
+    function updateLiquid({ amount = 1, tiltDeg = 0, flow = 0, dt = 0.016, waveBoost = 0 } = {}) {
+      const clampedAmount = Math.max(0, Math.min(1, amount));
+      const drained = 1 - clampedAmount;
+      const stepDt = Math.min(0.05, dt || 0.016);
+      const tiltDelta = (tiltDeg - prevTiltDeg) / Math.max(0.008, stepDt);
+      prevTiltDeg = tiltDeg;
+
+      sloshVel += (-tiltDelta * 0.058 - sloshAngle * 18 - sloshVel * 3.8) * stepDt;
+      sloshAngle = Math.max(-14, Math.min(14, sloshAngle + sloshVel * stepDt));
+      sloshPhase += stepDt * (4.2 + flow * 9 + waveBoost * 5);
+
+      // Saat dimiringkan di bawah 50%, air kopi miring mendaki dinding kiri menuju leher server, namun belum tumpah keluar corong.
+      const tiltRatio = Math.min(1, Math.abs(tiltDeg) / 68);
+      const climbLift = tiltRatio * (18 * clampedAmount) - flow * 12;
+      const baseSurfaceY = 304 - clampedAmount * 126 - climbLift;
+      const worldAngle = -tiltDeg + sloshAngle;
+      const pivotX = 196 - tiltRatio * 44;
+      const pivotY = Math.min(284, 240 + drained * 38);
+      const waveAmp = clampedAmount <= 0.005 ? 0 : (0.6 + flow * 4.5 + waveBoost * 2.8 + Math.min(3.5, Math.abs(sloshAngle) * 0.45));
+      const w1 = Math.sin(sloshPhase) * waveAmp;
+      const w2 = Math.cos(sloshPhase * 1.35) * waveAmp;
+      const sL = (baseSurfaceY + w1).toFixed(1);
+      const sM = (baseSurfaceY - w2 * 0.7).toFixed(1);
+      const sR = (baseSurfaceY - w1).toFixed(1);
+
+      liquidRotate.setAttribute('transform', `rotate(${worldAngle.toFixed(2)} ${pivotX.toFixed(1)} ${pivotY.toFixed(1)})`);
+      if (clampedAmount > 0.004) {
+        liquidPool.setAttribute('d', `M -280 ${sL} Q 60 ${sM} 200 ${sM} T 680 ${sR} L 680 620 L -280 620 Z`);
+        liquidMeniscus.setAttribute('d', `M -280 ${sL} Q 60 ${sM} 200 ${sM} T 680 ${sR}`);
+        liquidMeniscus.setAttribute('opacity', (0.85 * Math.min(1, clampedAmount * 5)).toFixed(2));
+      } else {
+        liquidPool.setAttribute('d', '');
+        liquidMeniscus.setAttribute('d', '');
+        liquidMeniscus.setAttribute('opacity', '0');
+      }
+
+      if (flow > 0.01 && clampedAmount > 0.01) {
+        const neckW = 6 + flow * 9;
+        liquidNeck.setAttribute('d', `M ${(62 + neckW).toFixed(1)} 16 L 61 18 Q 76 86 64 176 L ${(76 + neckW * 1.4).toFixed(1)} 176 Q ${(90 + neckW * 0.8).toFixed(1)} 82 ${(67 + neckW).toFixed(1)} 20 Z`);
+        liquidNeck.setAttribute('opacity', Math.min(0.95, 0.45 + flow * 0.55).toFixed(2));
+      } else {
+        liquidNeck.setAttribute('opacity', '0');
+      }
+
+      liquidSvg.dataset.liquidDrain = drained.toFixed(3);
+      liquidSvg.dataset.liquidLevel = clampedAmount.toFixed(3);
+      liquidSvg.dataset.slosh = worldAngle.toFixed(2);
+    }
+
+    updateLiquid({ amount: fill, tiltDeg: 0, flow: 0, dt: 0 });
+    return { el: elWrap, liquidSvg, updateLiquid };
+  }
+
   // Fase 4: Blooming (Figma 72:3578, 123:1191, 72:3631, 84:2280, 84:2320, 123:1297)
   // sub-tahap: 0 seret Catch Cup, 1 seret catle, 2 tuang merata, 3 menunggu filter 5 detik, 4 lepas driper.
   function renderBloom() {
@@ -611,12 +797,12 @@ export default scene((m, root) => {
     ], 'Blooming');
     const items = tutorial.querySelectorAll('li');
 
-    // driper + server (734x734, bawah-tengah) memakai aset terpisah driper_empty, driper_fill, & server_fill_full.
+    // driper + server (734x734) memakai server transparan terpadu yang sama dengan Fase 5 (Sajikan Kopi).
     const rig = el('div', 'bloom-rig');
     const serverPart = el('div', 'bloom-part bloom-server');
-    serverPart.append(img(asset('driper_server_empty')));
-    const serverFill = img(asset('server_fill_full'), 'bloom-server-fill');
-    serverPart.append(serverFill);
+    const bloomServer = createCoffeeServer({ fill: sub >= 4 ? 1 : 0, suffix: 'bloom' });
+    bloomServer.el.classList.add('bloom-server-unit');
+    serverPart.append(bloomServer.el);
 
     const driperPart = el('div', 'bloom-driper' + (sub >= 4 ? ' is-ready' : ''));
     const driperEmpty = img(asset('driper_empty'), 'bloom-driper-empty');
@@ -626,7 +812,7 @@ export default scene((m, root) => {
 
     const layer = el('div', 'bloom-fx-layer');
     stage.append(tutorial, rig, layer);
-    serverFill.style.setProperty('--coffee', sub >= 4 ? '1' : '0');
+    bloomServer.updateLiquid({ amount: sub >= 4 ? 1 : 0, tiltDeg: 0, flow: 0, dt: 0 });
 
     const promptAt = (text, x, y) => {
       const box = el('div', 'coffee-stove-prompt', text);
@@ -776,13 +962,14 @@ export default scene((m, root) => {
 
       const zoom = el('div', 'bloom-zoom');
       zoom.tabIndex = 0;
-      zoom.setAttribute('aria-label', 'Tuangkan air merata ke kopi');
+      zoom.setAttribute('aria-label', 'Putar searah jarum jam untuk menuangkan air merata ke kopi');
       zoom.append(img(asset('driper_standby')));
       const canvas = el('canvas', 'bloom-wet');
       canvas.width = 579;
       canvas.height = 579;
+      const swirlGuide = el('div', 'bloom-swirl-guide', '↻');
       const ripple = el('div', 'bloom-ripple');
-      zoom.append(canvas, ripple);
+      zoom.append(canvas, swirlGuide, ripple);
       const ctx = canvas.getContext('2d');
       ctx.beginPath();
       ctx.arc(289.5, 289.5, 178, 0, Math.PI * 2);
@@ -799,32 +986,36 @@ export default scene((m, root) => {
       waterHi.style.strokeWidth = '2.4';
       waterSvg.append(waterPath, waterHi);
 
-      const meter = meterBox('Tuangkan sampai merata', 'calc(50% + 606px)');
-      const prompt = promptAt('Putar secara merata air diatas kopi driper', 1565.5, 318);
+      const meter = meterBox('Putar searah jarum jam', 'calc(50% + 606px)');
+      const prompt = promptAt('Putar searah jarum jam air di atas kopi', 1565.5, 318);
       stage.append(zoom, cattle, waterSvg);
 
-      // grid cakupan di dalam lingkaran bubuk kopi
+      // Grid lebih rapat dan zona tuang diperkecil agar wajib memutar merata searah jarum jam
       const cells = [];
-      for (let gx = -150; gx <= 150; gx += 34) for (let gy = -150; gy <= 150; gy += 34) {
-        if (Math.hypot(gx, gy) <= 160) cells.push({ x: 289.5 + gx, y: 289.5 + gy, done: false });
+      for (let gx = -150; gx <= 150; gx += 22) for (let gy = -150; gy <= 150; gy += 22) {
+        if (Math.hypot(gx, gy) <= 152) cells.push({ x: 289.5 + gx, y: 289.5 + gy, done: false });
       }
-      let covered = 0, down = false, lastPoint = null, finished = false, soundAt = 0;
+      const TARGET_SWIRL_RAD = Math.PI * 5;
+      let covered = 0, down = false, lastPoint = null, prevAngle = null, clockwiseRad = 0, finished = false, soundAt = 0;
 
       const blob = (x, y) => {
-        const g = ctx.createRadialGradient(x, y, 4, x, y, 52);
-        g.addColorStop(0, 'rgba(32,12,4,.55)');
+        const g = ctx.createRadialGradient(x, y, 3, x, y, 27);
+        g.addColorStop(0, 'rgba(32,12,4,.62)');
         g.addColorStop(1, 'rgba(32,12,4,0)');
         ctx.fillStyle = g;
-        ctx.fillRect(x - 52, y - 52, 104, 104);
+        ctx.fillRect(x - 27, y - 27, 54, 54);
       };
       const mark = (x, y) => {
         blob(x, y);
-        for (const c of cells) if (!c.done && Math.hypot(c.x - x, c.y - y) <= 56) { c.done = true; covered++; }
+        for (const c of cells) if (!c.done && Math.hypot(c.x - x, c.y - y) <= 30) { c.done = true; covered++; }
       };
       const setProgress = () => {
-        const ratio = covered / cells.length;
-        meter.fill.style.setProperty('--progress', Math.min(1, ratio).toFixed(3));
-        if (ratio >= 0.96) finish();
+        const covRatio = covered / cells.length;
+        const rotRatio = Math.min(1, clockwiseRad / TARGET_SWIRL_RAD);
+        const displayRatio = Math.min(covRatio, covRatio * 0.65 + rotRatio * 0.35);
+        meter.fill.style.setProperty('--progress', Math.min(1, displayRatio).toFixed(3));
+        swirlGuide.style.opacity = Math.max(0.18, 0.88 - displayRatio * 0.7).toFixed(2);
+        if (covRatio >= 0.90 && clockwiseRad >= TARGET_SWIRL_RAD) finish();
       };
       const setCattleX = lx => {
         const dx = Math.max(-130, Math.min(130, (lx - 289.5) * 0.55));
@@ -847,15 +1038,41 @@ export default scene((m, root) => {
         setCattleX(p.x);
         ripple.style.left = p.x + 'px';
         ripple.style.top = p.y + 'px';
-        if (Math.hypot(p.x - 289.5, p.y - 289.5) > 205) { lastPoint = null; return; }
-        if (lastPoint) {
-          const dist = Math.hypot(p.x - lastPoint.x, p.y - lastPoint.y), steps = Math.max(1, Math.ceil(dist / 14));
-          for (let i = 1; i <= steps; i++) mark(lastPoint.x + (p.x - lastPoint.x) * i / steps, lastPoint.y + (p.y - lastPoint.y) * i / steps);
-        } else mark(p.x, p.y);
+        const dx = p.x - 289.5;
+        const dy = p.y - 289.5;
+        const distCenter = Math.hypot(dx, dy);
+        if (distCenter > 195) { lastPoint = null; prevAngle = null; return; }
+
+        const angle = distCenter >= 12 ? Math.atan2(dy, dx) : null;
+        if (prevAngle === null) {
+          // Sentuhan awal tepat di tengah meneteskan air pertama; gerak selanjutnya wajib searah jarum jam
+          if (distCenter < 28) mark(p.x, p.y);
+          prevAngle = angle;
+          lastPoint = p;
+          setProgress();
+          return;
+        }
+
+        if (angle !== null) {
+          const dAngle = Math.atan2(Math.sin(angle - prevAngle), Math.cos(angle - prevAngle));
+          prevAngle = angle;
+          if (dAngle > 0.006 && dAngle < 1.8) {
+            swirlGuide.classList.remove('is-warn');
+            clockwiseRad += dAngle;
+            if (lastPoint) {
+              const dist = Math.hypot(p.x - lastPoint.x, p.y - lastPoint.y), steps = Math.max(1, Math.ceil(dist / 10));
+              for (let i = 1; i <= steps; i++) mark(lastPoint.x + (p.x - lastPoint.x) * i / steps, lastPoint.y + (p.y - lastPoint.y) * i / steps);
+            } else {
+              mark(p.x, p.y);
+            }
+            const now = performance.now();
+            if (now - soundAt > 150) { soundAt = now; audio.sfx('pour'); }
+            setProgress();
+          } else if (dAngle < -0.04) {
+            swirlGuide.classList.add('is-warn');
+          }
+        }
         lastPoint = p;
-        const now = performance.now();
-        if (now - soundAt > 150) { soundAt = now; audio.sfx('pour'); }
-        setProgress();
       };
 
       zoom.onpointerdown = e => {
@@ -863,6 +1080,7 @@ export default scene((m, root) => {
         try { zoom.setPointerCapture(e.pointerId); } catch {}
         down = true;
         lastPoint = null;
+        prevAngle = null;
         waterSvg.classList.add('is-on');
         ripple.classList.add('is-on');
         cattle.classList.add('is-tilting');
@@ -876,14 +1094,17 @@ export default scene((m, root) => {
       zoom.onpointerup = zoom.onpointercancel = () => {
         down = false;
         lastPoint = null;
+        prevAngle = null;
         waterSvg.classList.remove('is-on');
         ripple.classList.remove('is-on');
+        swirlGuide.classList.remove('is-warn');
         cattle.classList.remove('is-tilting');
       };
       zoom.onkeydown = e => {
-        if (!active() || finished || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+        if (!active() || finished || e.key !== 'ArrowRight') return;
         e.preventDefault();
-        const pending = cells.filter(c => !c.done).slice(0, 7);
+        clockwiseRad += 1.05;
+        const pending = cells.filter(c => !c.done).slice(0, 10);
         pending.forEach(c => mark(c.x, c.y));
         setCattleX(pending[0]?.x ?? 289.5);
         audio.sfx('pour');
@@ -925,7 +1146,7 @@ export default scene((m, root) => {
         const ratio = Math.min(1, t / 5);
         meter.fill.style.setProperty('--progress', ratio.toFixed(3));
         meter.text.textContent = 'Tunggu kopi tersaring 00:0' + Math.max(0, Math.ceil(5 - t));
-        serverFill.style.setProperty('--coffee', ratio.toFixed(3));
+        bloomServer.updateLiquid({ amount: ratio, tiltDeg: 0, flow: 0, dt, waveBoost: 1 - ratio * 0.35 });
         dripAcc += dt;
         soundAcc += dt;
         if (dripAcc >= 0.095) {
@@ -1085,7 +1306,8 @@ export default scene((m, root) => {
     }
 
     const server = el('div', 'serve-server');
-    server.append(img(asset('server_fill_full')));
+    const serveServerVisual = createCoffeeServer({ fill: 1, suffix: 'serve' });
+    server.append(serveServerVisual.el);
 
     const streamSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     streamSvg.setAttribute('class', 'serve-stream-svg');
@@ -1129,8 +1351,16 @@ export default scene((m, root) => {
     }
 
     stage._applyServe = (flow, dt = 0) => {
+      const tiltDeg = -(serveLevel * 68);
       slider.style.setProperty('--pour', serveLevel.toFixed(4));
-      server.style.setProperty('--tilt', (-(serveLevel * 66)).toFixed(2) + 'deg');
+      server.style.setProperty('--tilt', tiltDeg.toFixed(2) + 'deg');
+
+      serveServerVisual.updateLiquid({
+        amount: Math.max(0, 1 - serveFill),
+        tiltDeg,
+        flow: !serveDone ? flow : 0,
+        dt
+      });
 
       const activePour = !serveDone && flow > 0.01;
       streamSvg.classList.toggle('is-on', activePour);
@@ -1138,7 +1368,7 @@ export default scene((m, root) => {
 
       if (activePour) {
         // Ujung corong server berotasi mengelilingi origin 15% 11% (1033.5, 444.2).
-        const theta = (-serveLevel * 66) * Math.PI / 180;
+        const theta = tiltDeg * Math.PI / 180;
         const sx = 1033.5 + (-9.5) * Math.cos(theta) - (-2.2) * Math.sin(theta);
         const sy = 444.2 + (-9.5) * Math.sin(theta) + (-2.2) * Math.cos(theta);
         const targetY = 758 - serveFill * 20;
@@ -1223,8 +1453,8 @@ export default scene((m, root) => {
           spawnAcc += dt * (4 + flow * 44);
           while (spawnAcc >= 1 && beansEmitted < BEAN_TOTAL) {
             spawnAcc -= 1;
-            beansEmitted++;
-            spawnBean(stream, flow);
+            const slotIdx = beansEmitted++;
+            spawnBean(stream, flow, slotIdx);
           }
         } else {
           spawnAcc = 0;
@@ -1239,10 +1469,11 @@ export default scene((m, root) => {
           b.node.style.left = b.x + 'px';
           b.node.style.top = b.y + 'px';
           b.node.style.transform = `rotate(${b.rot.toFixed(0)}deg)`;
-          b.node.style.opacity = b.y > 820 ? String(Math.max(0, 1 - (b.y - 820) / 35)) : '1';
-          if (b.y >= 845) {
+          if (b.y >= b.landY) {
             b.node.remove();
             activeBeans.splice(i, 1);
+            const landedBean = plateBeanNodes[b.slotIndex];
+            if (landedBean) landedBean.classList.add('is-landed');
             beansLanded++;
             stage._setTrayFill?.(beansLanded / BEAN_TOTAL);
             if (beanSoundTimer >= 0.045) { beanSoundTimer = 0; audio.sfx('bean'); }
@@ -1307,11 +1538,12 @@ export default scene((m, root) => {
         const rate = serveTarget < serveLevel ? 15 : 11;
         serveLevel += (serveTarget - serveLevel) * (1 - Math.exp(-rate * dt));
         if (Math.abs(serveTarget - serveLevel) < 0.0005) serveLevel = serveTarget;
-        const lowering = serveTarget <= 0.2 || serveTarget < serveLevel - 0.035;
+        // Secara fisika, server harus dimiringkan minimal setengah (>= 0.50) sebelum kopi mencapai mulut corong dan tumpah.
+        const lowering = serveTarget < 0.50 || serveTarget < serveLevel - 0.035;
         const effective = lowering ? 0 : Math.min(serveLevel, serveTarget);
-        const flow = lowering ? 0 : Math.max(0, (effective - 0.2) / 0.8);
+        const flow = lowering ? 0 : Math.max(0, (effective - 0.50) / 0.50);
         if (!serveDone && flow > 0) {
-          serveFill = Math.min(1, serveFill + dt * (0.14 + flow * 0.42));
+          serveFill = Math.min(1, serveFill + dt * (0.16 + flow * 0.44));
           serveSoundTimer += dt;
           if (serveSoundTimer >= Math.max(0.12, 0.22 - flow * 0.08)) { serveSoundTimer = 0; audio.sfx('pour'); }
           stage._applyServe?.(flow, dt);

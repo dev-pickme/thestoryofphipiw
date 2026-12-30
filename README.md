@@ -53,11 +53,11 @@ Tawaran gaji disimpan sebagai `salaryOffer:bulan` tanpa langsung menambah uang. 
 
 ## Rumus balance
 
-Untuk durasi satu bulan, gaji acak dalam kelipatan Rp1.000 dari Rp10.000 sampai Rp15.000; durasi 6/12 bulan memakai Rp10.000–Rp30.000. Setelah lari bulanan, pilihan kegiatan adalah Nongkrong (Rp10.000, +1 cinta), Nonton (Rp50.000, +7), atau Pulang (gratis, +0); pilihan yang tak terjangkau dinonaktifkan. Dengan gaji satu bulan, Nonton tidak terjangkau tanpa saldo tambahan.
+Untuk durasi satu bulan, gaji acak dalam kelipatan Rp1.000 dari Rp10.000 sampai Rp15.000; durasi 6/12 bulan memakai Rp10.000–Rp30.000. Setelah kegiatan mingguan, pilihan kegiatan selanjutnya adalah Nongkrong (Rp10.000, +5 cinta), Nonton (Rp50.000, +15 cinta), atau Pulang (gratis, +0); pilihan yang tak terjangkau dinonaktifkan. Dengan gaji satu bulan, Nonton tidak terjangkau tanpa saldo tambahan.
 
-Satu hati lari bernilai 1 cinta. Finish menang memberi bonus 5; finish kalah memberi bonus 2. Jatuh ke lubang menyimpan hati yang telah diambil tanpa bonus finish dan mengunci lari pada bulan berikutnya. Tiga kemenangan bulanan beruntun memberi pengali 2 untuk hadiah mulai kemenangan ketiga; tutorial tidak masuk streak. Tutorial dan bulan 1–6 masing-masing menyediakan 20 hati; bulan 7–12 menyediakan 30 hati.
+Satu hati lari bernilai 1 cinta. Finish menang memberi bonus 5; finish kalah memberi bonus 2. Jatuh ke lubang menyimpan hati yang telah diambil tanpa bonus finish dan mengunci lari pada bulan berikutnya. Tiga kemenangan bulanan beruntun memberi pengali 2 untuk hadiah mulai kemenangan ketiga; tutorial tidak masuk streak. Tutorial dan bulan 1–6 masing-masing menyediakan 20 hati; bulan 7–12 menyediakan 30 hati. Untuk minigame meracik/kafe, Racik Matcha memberi hingga +35 cinta (+5K), Racik Kopi hingga +45 cinta (+15K), dan Beli Minuman memberi +30 cinta (-10K).
 
-`maxLovePossible()` menghitung target 103/352/745 untuk 1/6/12 bulan, berdasarkan maksimum hati, bonus, streak, batas gaji, dan satu kegiatan berbayar per bulan. `endingFor()` memakai ambang Happy ≥85%, Gebetan ≥50%, Sebatas Teman ≥30%, dan Cuma Kenal di bawah 30%. Ending tertinggi dibatasi menurut durasi: Sebatas Teman untuk 1 bulan, Gebetan untuk 6 bulan, Happy Ending untuk 12 bulan. Hasil akhir ditampilkan pada layar ending dan dicatat dalam riwayat menu utama; ending yang belum didapat ditampilkan sebagai titik.
+`maxLovePossible()` menetapkan target `70` / `280` / `550` untuk `1` / `6` / `12` bulan. `endingFor()` memakai ambang **Happy Ending ≥60%** (`330+` cinta di 12 bulan), **Gebetan ≥35%** (`98+` / `193+`), **Sebatas Teman ≥15%** (`11+` / `42+` / `83+`), dan **Cuma Kenal** di bawah `15%`. Ending tertinggi tetap dibatasi menurut durasi: Sebatas Teman untuk 1 bulan, Gebetan untuk 6 bulan, Happy Ending untuk 12 bulan. Hasil akhir ditampilkan pada layar ending (persentase dibatasi maks `100%`) dan dicatat dalam riwayat menu utama; ending yang belum didapat ditampilkan sebagai titik.
 
 ## Runner dan performa
 
@@ -313,3 +313,34 @@ Pembaruan versi game ke **`2.8.c`** (`package.json` `2.8.3`) yang menghadirkan *
   - **Desktop**: Merapikan posisi `.log-dialog` / `.dialog-history` (`bottom: 432px`), posisi tombol akhir `.matcha-done-actions` (`top: 966px`), serta ketinggian teko fase *Blooming* agar tidak terpotong batas atas.
   - **Mobile Landscape**: Mengatur ulang ukuran tombol sentuh (`.button` `min-height: 68px`), `.global-button` (`74px`), tata letak modal *Pengaturan* (`switch-row` & `volume-slider`), menu utama agar bebas bertumpukan dengan kredit, serta memperlebar zona sentuh slider menuang.
   - **Mobile Portrait**: Menambahkan mode UI responsif penuh (`body.portrait-ui`) untuk seluruh menu, pemilihan kartu, dialog cerita, pengaturan, dan ending tanpa terpotong ke samping, serta pemusatan simetris `body.portrait-stage` untuk kanvas minigame.
+
+## Preload Minigame & Tombol Play Minigame
+
+- **Preload Terverifikasi Per-Minigame (`src/assets/manifest.js`, `src/ui/MinigameLoading.js`)**:
+  - Mendefinisikan daftar aset lengkap per minigame (`MINIGAME_ASSETS.run`, `MINIGAME_ASSETS.coffee`, `MINIGAME_ASSETS.matcha`) serta fungsi `loadImageKey()` dan `preloadKeys()` yang memverifikasi seluruh elemen visual minigame termuat (`complete && naturalWidth > 0`), ter-decode (`img.decode()`), font siap (`document.fonts.ready`), serta audio BGM siap diputar sebelum bermain.
+- **Scene Loading Minigame & Gerbang Tombol Play (`loading_run`, `loading_coffee`, `loading_matcha`)**:
+  - Menambahkan scene `src/scenes/loading_coffee.js` dan `src/scenes/loading_matcha.js` serta menyelaraskan `src/ui/RunLoading.js` melalui komponen bersama `MinigameLoading` (termasuk dukungan `Save.js`, rute `minigame_menu.js`, `meracik_choice.js`, dan tata letak responsif desktop + mobile).
+  - Menampilkan progress bar serta hitungan elemen (`0% → 100%`) saat pemuatan dan baru memunculkan tombol play minigame (**Mulai Lari**, **Mulai Meracik Kopi**, **Mulai Meracik Matcha**, atau **Coba Lagi** jika ada elemen gagal dimuat) setelah seluruh elemen tervalidasi siap dimainkan.
+  - **Racik Kopi & Matcha Visual Polish**:
+    - Biji kopi pada *plate* Fase 1–2 (`coffee.js`, `revision26.css`) ditata dan dijatuhkan **1 per 1 (`90` biji individual)** membentuk gundukan 3 lapis di atas `tray_empty` alih-alih menumpuk `tray_fill` datar.
+    - Putaran grinder (**15x**) dan pengadukan matcha (**15x**) berjalan tanpa menampilkan angka hitungan `0/15`.
+    - Pada Fase 4 *Blooming*, zona kuas tuang air diperkecil (`27px–30px`) dan mewajibkan gerakan memutar **searah jarum jam (`↻`)**; server hasil dripper memakai visual cairan kopi yang sama persis (`createCoffeeServer`) dengan server penyajian Fase 5.
+    - Pada Fase 5 *Sajikan Kopi*, air kopi di dalam gelas server bereaksi mengikuti gravitasi, bergelombang (*slosh*), hanya mulai menuang setelah kemiringan melewati setengah slider (`>= 50%`), mengalir ke corong saat dituang, dan menyusut proporsional seiring terisinya gelas sajian.
+
+## Minigame Makan Bersama (Base MVP)
+
+- **Aktivasi & Rute (`eat.js`, `loading_eat.js`, `story_eat.js`, `eat.css`)**:
+  - Mengaktifkan kartu **Makan Bersama** pada **Menu Minigame** (`minigame_menu.js`) maupun pilihan kegiatan **Sabtu** (`minigame_selector.js`) melalui layar preload `loading_eat` dan tombol **`Mulai Makan Bersama`**.
+- **Gameplay Konveyor Sushi 3 Jalur**:
+  - Terdiri atas **20 sajian** total (14 sajian **Sushi** dalam 3 variasi dan 6 jebakan **Wasabi**) yang bergerak dari sisi kanan & kiri pada **3 jalur/kolom** melewati **Zona Mengambil** di tengah layar (`ZONA MENGAMBIL`).
+  - Mengambil piring **Sushi** tepat di zona tengah memberi **`+5` hati** dengan animasi sumpit; mengambil sebelum/lewat zona tidak sah.
+  - Mengambil jebakan **Wasabi** mengurangi **`-2` hati** (dibatas aman agar total cinta tidak negatif), sedangkan melewatinya tanpa diambil aman tanpa penalti.
+  - Mendukung kontrol klik/tap langsung piring, tombol zona tengah per jalur, maupun shortcut keyboard `1` / `2` / `3`, serta rekap hasil di akhir 20 sajian (`Main Lagi` / `Kembali ke Menu Minigame` di mode mandiri, atau `Lanjut Mengobrol` -> `story_eat` -> `story_cafe_other_action` di mode storyline).
+
+## Penyesuaian Love & Ambang Ending
+
+- **Ambang Persentase & Target Love (`src/config/balance.js`, `src/scenes/ending.js`)**:
+  - Menyesuaikan `ENDING_THRESHOLD` agar lebih ramah seluruh gaya main: **Happy Ending ≥60%**, **Gebetan ≥35%**, **Sebatas Teman ≥15%**, dan **Cuma Kenal <15%**, dengan batas durasi tetap (**1 bulan** maks *Sebatas Teman*, **6 bulan** maks *Gebetan*, **12 bulan** membuka *Happy Ending*).
+  - Menetapkan `LOVE_TARGETS` menjadi `70` (1 bulan: *Teman* ≥11), `280` (6 bulan: *Teman* ≥42, *Gebetan* ≥98), dan `550` (12 bulan: *Teman* ≥83, *Gebetan* ≥193, *Happy* ≥330), serta membatasi tampilan persentase pada layar ending maksimal `100.0%`.
+- **Penyeimbangan Hadiah Cinta Aktivitas (`src/config/balance.js`, `src/scenes/matcha.js`, `src/scenes/meracik_choice.js`, `src/scenes/buy_fore_finish.js`)**:
+  - Menaikkan hadiah **Nongkrong** (`+1` → `+5` cinta), **Nonton** (`+7` → `+15` cinta), **Beli Minuman** (`+25` → `+30` cinta), dan **Racik Matcha** (`+15` → `+35` cinta dari `+10` memanaskan air, `+10` larutkan matcha, dan `+15` sajikan bersih), serta menyelaraskan badge **Racik Kopi** (`+45` cinta maks) agar bermain campuran lari, meracik minuman, maupun belanja sama-sama nyaman mencapai *Happy Ending*.

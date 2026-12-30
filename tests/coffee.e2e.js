@@ -43,8 +43,11 @@ try {
   // Slide back to top until 13.5 Gram reached
   await page.mouse.click(trackBox.x + trackBox.width / 2, trackBox.y + trackBox.height * 0.08);
   await page.waitForFunction(() => Number(document.querySelector('.coffee-gram-num')?.textContent) >= 5, { timeout: 6000 });
+  const midBeans = await page.locator('.coffee-plate-bean.is-landed').count();
+  assert.ok(midBeans > 10 && midBeans < 90, 'beans land 1-by-1 onto plate: ' + midBeans);
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/fase1_pouring.png' });
   await page.waitForFunction(() => document.querySelector('.coffee-gram-num')?.textContent === '13.5', { timeout: 6000 });
+  assert.equal(await page.locator('.coffee-plate-bean.is-landed').count(), 90, 'all 90 individual coffee beans settled on plate');
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/fase1_full.png' });
   await page.waitForTimeout(1300);
   assert.equal((await flag()).step, 2);
@@ -60,8 +63,24 @@ try {
   await page.keyboard.press('Enter');
   assert.equal((await flag()).step, 4);
 
+  // Verify grinder requires 15x rotations (3 orbits < 100%, no counting text) before completing 15x
+  const grindLabel = await page.locator('.coffee-grind-meter span').textContent();
+  assert.equal(/\d|\/15/.test(grindLabel), false, 'grinder label has no counting display');
+  const gBox = await page.locator('.coffee-grind-hitbox').boundingBox();
+  const gcx = gBox.x + gBox.width / 2, gcy = gBox.y + gBox.height / 2;
+  await page.mouse.move(gcx + 90, gcy);
+  await page.mouse.down();
+  for (let i = 1; i <= 3 * 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    await page.mouse.move(gcx + Math.cos(a) * 90, gcy + Math.sin(a) * 90);
+  }
+  await page.mouse.up();
+  assert.equal((await flag()).step, 4, '3 rotations is not yet finished (requires 15x)');
   await page.locator('.coffee-grind-hitbox').focus();
-  for (let i = 0; i < 18; i++) await page.keyboard.press('ArrowRight');
+  for (let i = 0; i < 15; i++) {
+    if ((await flag()).step === 5) break;
+    await page.keyboard.press('ArrowRight');
+  }
   assert.equal((await flag()).step, 5);
   assert.equal(await love(), 10);
 
@@ -105,6 +124,19 @@ try {
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/fase4_3.png' });
   const zoomBox = await page.locator('.bloom-zoom').boundingBox();
   const zcx = zoomBox.x + zoomBox.width / 2, zcy = zoomBox.y + zoomBox.height / 2;
+
+  // Verify counter-clockwise swirling does not progress blooming pour
+  await page.mouse.move(zcx + 75, zcy);
+  await page.mouse.down();
+  for (let a = Math.PI * 2; a >= 0; a -= 0.45) {
+    await page.mouse.move(zcx + Math.cos(a) * 75, zcy + Math.sin(a) * 75);
+  }
+  await page.mouse.up();
+  assert.equal((await flag()).bloom, 2, 'counter-clockwise swirl does not complete blooming');
+  const ccwProg = await page.locator('.coffee-progress-fill').evaluate(el => Number(el.style.getPropertyValue('--progress') || 0));
+  assert.equal(ccwProg, 0, 'counter-clockwise swirl does not fill coffee progress');
+
+  // Now swirl clockwise smoothly from center outward across concentric rings
   await page.mouse.move(zcx, zcy);
   await page.mouse.down();
   await page.waitForTimeout(80);
@@ -119,9 +151,12 @@ try {
   assert.equal((await flag()).bloom, 3);
 
   await page.waitForTimeout(2500);
+  const bloomMidLevel = Number(await page.locator('.bloom-server-unit .serve-server-liquid').getAttribute('data-liquid-level'));
+  assert.ok(bloomMidLevel > 0.2 && bloomMidLevel < 1, 'dripper server fills using reactive coffee liquid: ' + bloomMidLevel);
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/fase4_5.png' });
   await page.waitForTimeout(3500);
   assert.equal((await flag()).bloom, 4);
+  assert.equal(await page.locator('.bloom-server-unit .serve-server-liquid').getAttribute('data-liquid-level'), '1.000');
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/fase4_6.png' });
 
   await page.locator('.bloom-driper-hit').click();
@@ -129,12 +164,27 @@ try {
   assert.equal((await flag()).step, 11);
   assert.equal(await love(), 25);
 
-  // Fase 5: Sajikan Kopi (1:1 Figma, glass_empty slides in from right, smooth server pour stream)
+  // Fase 5: Sajikan Kopi (1:1 Figma, halfway tilt physics <50% tilts liquid without spilling, >=50% pours stream)
   await page.waitForTimeout(700);
+  assert.equal(await page.locator('.serve-server-liquid').getAttribute('data-liquid-drain'), '0.000');
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/fase5_1.png' });
   const serveTrack = await page.locator('.coffee-pour-track').boundingBox();
+  // Tilt ~38% (< 50% halfway): liquid reacts & leans left inside server, but does NOT spill out
+  await page.mouse.click(serveTrack.x + serveTrack.width / 2, serveTrack.y + serveTrack.height * 0.62);
+  await page.waitForTimeout(420);
+  const preTiltSlosh = Number(await page.locator('.serve-server-liquid').getAttribute('data-slosh'));
+  assert.ok(Math.abs(preTiltSlosh) > 10, 'sub-halfway tilt moves server liquid under gravity: ' + preTiltSlosh);
+  assert.equal(await page.locator('.serve-server-liquid').getAttribute('data-liquid-drain'), '0.000', 'coffee must not pour out below 50% slider');
+  assert.equal(await page.locator('.serve-stream-svg.is-on').count(), 0, 'stream must stay off below 50% tilt');
+  await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/fase5_half_not_pouring.png' });
+
+  // Tilt past halfway (86% >= 50%) -> coffee pours smoothly & drains from server
   await page.mouse.click(serveTrack.x + serveTrack.width / 2, serveTrack.y + serveTrack.height * 0.14);
   await page.waitForTimeout(550);
+  const midDrain = Number(await page.locator('.serve-server-liquid').getAttribute('data-liquid-drain'));
+  const midSlosh = Number(await page.locator('.serve-server-liquid').getAttribute('data-slosh'));
+  assert.ok(midDrain > 0 && midDrain < 1, 'coffee inside server drains while pouring: ' + midDrain);
+  assert.ok(Math.abs(midSlosh) > 10, 'coffee inside server tilts/reacts under gravity: ' + midSlosh);
   await page.screenshot({ path: 'C:/Users/ghfrny/.gemini/antigravity/brain/f01aef9c-0eb7-40d5-bb52-e0a283605049/scratch/fase5_2.png' });
   // Pull slider down -> stream stops cleanly
   await page.mouse.click(serveTrack.x + serveTrack.width / 2, serveTrack.y + serveTrack.height * 0.95);

@@ -46,15 +46,15 @@ test('reload/re-entry cannot duplicate salary, run rewards, or purchases', () =>
  const s = initialState(); assert.equal(grantSalary(s, () => 0), 10000); grantSalary(s, () => .999); assert.equal(s.money, 10000);
  assert.equal(chooseAction('NONTON', s), false); assert.equal(s.money, 10000);
  awardRun(20, true, true, s); awardRun(20, true, true, s); assert.equal(s.love, 25);
- s.money = 50000; assert.equal(chooseAction('NONTON', s), true); chooseAction('NONTON', s); assert.equal(s.money, 0); assert.equal(s.love, 32);
+ s.money = 50000; assert.equal(chooseAction('NONTON', s), true); chooseAction('NONTON', s); assert.equal(s.money, 0); assert.equal(s.love, 40);
  assert.equal(chooseAction('NONGKRONG', s), false);
 });
 test('ending thresholds and top ending reflect each duration', () => {
- for (const n of [3, 12]) { const max = maxLovePossible(n); for (const [r, key] of [[0, 'kenal'], [.299, 'kenal'], [.3, 'teman'], [.499, 'teman'], [.5, 'gebetan'], [.849, 'gebetan'], [.85, 'happy'], [1, 'happy']]) assert.equal(endingFor(max * r, n), key); }
- assert.equal(endingFor(maxLovePossible(1), 1), 'teman'); assert.equal(endingFor(maxLovePossible(1) * .5, 1), 'teman');
- assert.equal(endingFor(maxLovePossible(6), 6), 'gebetan'); assert.equal(endingFor(maxLovePossible(6) * .85, 6), 'gebetan');
- assert.equal(endingFor(maxLovePossible(12) * .85, 12), 'happy');
- assert.equal(runReward(0, false), 2); assert.equal(maxLovePossible(1), 103); assert.equal(maxLovePossible(3), 134); assert.equal(maxLovePossible(6), 352); assert.equal(maxLovePossible(12), 743);
+ for (const n of [3, 12]) { const max = maxLovePossible(n); for (const [r, key] of [[0, 'kenal'], [.149, 'kenal'], [.15, 'teman'], [.349, 'teman'], [.35, 'gebetan'], [.599, 'gebetan'], [.60, 'happy'], [1, 'happy']]) assert.equal(endingFor(max * r, n), key); }
+ assert.equal(endingFor(maxLovePossible(1), 1), 'teman'); assert.equal(endingFor(maxLovePossible(1) * .35, 1), 'teman');
+ assert.equal(endingFor(maxLovePossible(6), 6), 'gebetan'); assert.equal(endingFor(maxLovePossible(6) * .60, 6), 'gebetan');
+ assert.equal(endingFor(maxLovePossible(12) * .60, 12), 'happy');
+ assert.equal(runReward(0, false), 2); assert.equal(maxLovePossible(1), 70); assert.equal(maxLovePossible(3), 175); assert.equal(maxLovePossible(6), 280); assert.equal(maxLovePossible(12), 550);
 });
 test('seeded pools are reproducible and obstacles allow full jumps', () => {
  assert.deepEqual(makeLevel(42), makeLevel(42)); assert.notDeepEqual(makeLevel(42), makeLevel(43));

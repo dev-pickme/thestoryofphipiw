@@ -671,7 +671,9 @@ body.portrait-ui .dialog-history small {
 body.portrait-ui .loading-title,
 body.portrait-ui .loading-subtitle,
 body.portrait-ui .loading-art,
+body.portrait-ui .loading-status,
 body.portrait-ui .loading-bar,
+body.portrait-ui .run-start,
 body.portrait-ui .salary-art,
 body.portrait-ui .salary-amount {
   position: static;
@@ -681,7 +683,7 @@ body.portrait-ui .salary-amount {
 }
 
 body.portrait-ui .loading-title {
-  margin-top: 12vh;
+  margin-top: 10vh;
   font-size: 36px;
 }
 
@@ -693,13 +695,27 @@ body.portrait-ui .loading-subtitle {
 body.portrait-ui .loading-art {
   max-width: 220px;
   max-height: 200px;
-  margin: 12px auto;
+  margin: 8px auto;
+}
+
+body.portrait-ui .loading-art.minigame-preview {
+  width: 180px;
+  height: 180px;
+}
+
+body.portrait-ui .loading-status {
+  font-size: 16px;
+  white-space: normal;
 }
 
 body.portrait-ui .loading-bar {
   width: 100%;
   max-width: 320px;
-  margin: 10px auto;
+  margin: 6px auto;
+}
+
+body.portrait-ui .run-start {
+  margin: 10px auto 0;
 }
 
 body.portrait-ui .salary-art {

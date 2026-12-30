@@ -15,10 +15,9 @@ const items = [
   {
     id: 'eat',
     title: 'Makan Bersama',
-    description: 'Klik makanan disaat yang tepat',
+    description: 'Ambil sushi kesukaan',
     icon: 'sate',
-    disabled: true,
-    comingSoon: true
+    disabled: false
   },
   {
     id: 'matcha',
@@ -54,14 +53,18 @@ export default scene((m, root) => {
         GameState.flags.standaloneMinigame = 'run';
         GameState.flags.runPrologue = false;
         m.go('loading_run');
+      } else if (item.id === 'eat') {
+        reset();
+        GameState.flags.standaloneMinigame = 'eat';
+        m.go('loading_eat');
       } else if (item.id === 'coffee') {
         reset();
         GameState.flags.standaloneMinigame = 'coffee';
-        m.go('coffee');
+        m.go('loading_coffee');
       } else if (item.id === 'matcha') {
         reset();
         GameState.flags.standaloneMinigame = 'matcha';
-        m.go('matcha');
+        m.go('loading_matcha');
       }
     };
 

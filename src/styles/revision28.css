@@ -1009,6 +1009,27 @@
   translate: -50% -50%;
 }
 
+.loading-art.minigame-preview {
+  width: 300px;
+  height: 300px;
+  top: 50%;
+}
+
+.loading-status {
+  position: absolute;
+  left: 50%;
+  top: 748px;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 26px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.loading-fill {
+  transition: width 0.16s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .matcha-tin-idle,
   .matcha-lid,

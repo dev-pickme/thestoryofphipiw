@@ -408,7 +408,7 @@ export default scene((m, root) => {
       state.step = 4;
       if (!state.heatAwarded) {
         state.heatAwarded = true;
-        GameState.love += 5;
+        GameState.love += 10;
       }
       audio.sfx('heart');
       persist();
@@ -486,14 +486,14 @@ export default scene((m, root) => {
             fill.classList.add('is-done');
             meter.classList.add('is-leaving');
             audio.sfx('ting');
-            completeHeat('+5 hati! Suhu stabil 80°');
+            completeHeat('+10 hati! Suhu stabil 80°');
           }
         };
         return;
       }
 
       audio.sfx('ting');
-      completeHeat('+5 hati! Suhu pas ' + Math.floor(state.temperature) + '°');
+      completeHeat('+10 hati! Suhu pas ' + Math.floor(state.temperature) + '°');
     }
 
     powerBtn.onclick = toggleStove;
@@ -685,7 +685,7 @@ export default scene((m, root) => {
       const cue = el('div', 'coffee-direction-cue matcha-whisk-cue', 'Kocok matcha secara merata');
 
       const meter = el('div', 'coffee-grind-meter matcha-whisk-meter');
-      const meterText = el('span', '', `Aduk perlahan bubuk matcha (0/${TARGET_WHISK_ROTATIONS})`);
+      const meterText = el('span', '', 'Aduk perlahan bubuk matcha');
       const meterWrap = el('div', 'coffee-progress-wrap');
       const meterFill = el('div', 'coffee-progress-fill');
       meterFill.style.setProperty('--progress', '0');
@@ -715,9 +715,8 @@ export default scene((m, root) => {
         tvSwirl.style.setProperty('--spin', spinDeg.toFixed(1));
         applyBowlFroth(liquidOval, ratio);
 
-        const turns = Math.min(TARGET_WHISK_ROTATIONS, Math.floor(totalRad / (Math.PI * 2)));
         meterFill.style.setProperty('--progress', ratio.toFixed(3));
-        meterText.textContent = `Aduk perlahan bubuk matcha (${turns}/${TARGET_WHISK_ROTATIONS})`;
+        meterText.textContent = 'Aduk perlahan bubuk matcha';
       }
 
       function finishWhisk() {
@@ -735,7 +734,7 @@ export default scene((m, root) => {
         for (let i = 0; i < 8; i++) spawnFoamBubble();
         applyWhiskVisuals(1);
         meterFill.classList.add('is-done');
-        meterText.textContent = `Matcha berbusa! (${TARGET_WHISK_ROTATIONS}/${TARGET_WHISK_ROTATIONS})`;
+        meterText.textContent = 'Matcha berbusa!';
         items[1]?.classList.add('is-done');
         audio.sfx('ting');
         later(() => {
@@ -963,13 +962,13 @@ export default scene((m, root) => {
         state.step = 7;
         if (!state.dissolveAwarded) {
           state.dissolveAwarded = true;
-          GameState.love += 5;
+          GameState.love += 10;
         }
         audio.sfx('ting');
         audio.sfx('heart');
         persist();
 
-        const toast = el('div', 'coffee-heat-toast', '+5 hati! Matcha siap disaring');
+        const toast = el('div', 'coffee-heat-toast', '+10 hati! Matcha siap disaring');
         stage.append(toast);
         later(() => {
           strainBowl.classList.add('is-leaving');
@@ -1013,7 +1012,7 @@ export default scene((m, root) => {
     if (finished) {
       const msg = wasSpilled
         ? 'Yah, matcha tumpah! (+0 hati)'
-        : (!standalone ? '+5 hati & +5K! Matcha siap disajikan' : '+5 hati! Matcha siap disajikan');
+        : (!standalone ? '+15 hati & +5K! Matcha siap disajikan' : '+15 hati! Matcha siap disajikan');
       stage.append(el('div', 'coffee-heat-toast', msg));
       showDoneActions({ allowReplay: !wasSpilled || standalone });
       return;
@@ -1093,7 +1092,7 @@ export default scene((m, root) => {
         taskItem?.classList.add('is-done');
         if (!state.serveAwarded) {
           state.serveAwarded = true;
-          GameState.love += 5;
+          GameState.love += 15;
           if (!standalone) GameState.money += 5000;
         }
         audio.sfx('ting');
@@ -1107,7 +1106,7 @@ export default scene((m, root) => {
 
       const msg = spilledNow
         ? 'Yah, matcha tumpah! (+0 hati)'
-        : (!standalone ? '+5 hati & +5K! Matcha siap disajikan' : '+5 hati! Matcha siap disajikan');
+        : (!standalone ? '+15 hati & +5K! Matcha siap disajikan' : '+15 hati! Matcha siap disajikan');
       stage.append(el('div', 'coffee-heat-toast', msg));
       later(() => {
         serveServer.classList.add('is-leaving');

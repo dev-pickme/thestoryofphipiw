@@ -5,15 +5,14 @@ import { Button } from '../ui/Button.js';
 import { advanceMonth, canRun, GameState } from '../core/GameState.js';
 import { manifest } from '../assets/manifest.js';
 const activities = [
- { id: 'eat', title: 'Makan Bersama', comingSoon: true, icon: 'sate', description: 'Klik makanan disaat yang tepat' },
+ { id: 'eat', title: 'Makan Bersama', comingSoon: false, icon: 'sate', description: 'Ambil sushi kesukaan' },
  { id: 'run', title: 'Lari Bersama', comingSoon: false, icon: 'flags', description: 'Kumpulkan cinta dan hindari rintangan' },
  { id: 'mix', title: 'Meracik Minuman', comingSoon: false, icon: 'matcha', description: 'Bikin minuman kesukaan kamu' }
 ];
 function selectorBackground() {
  const eat = activities.find(item => item.id === 'eat');
  const mix = activities.find(item => item.id === 'mix');
- if (!activities.some(item => item.id === 'run')) return 'cafe';
- return 'cafe' + (eat?.comingSoon ? '0' : '1') + (mix ? '_cs' + (mix.comingSoon ? '0' : '1') : '') + '_gbk1';
+ return 'cafe' + (eat?.comingSoon ? '0' : '1') + '_cs' + (mix?.comingSoon ? '0' : '1') + '_gbk1';
 }
 function activityCard(item, action, disabled = item.comingSoon) {
  const button = Button('', action, 'activity-card activity-' + item.id, disabled);
@@ -33,8 +32,9 @@ export default scene((m, root) => {
  const runAction = () => { if (canRun()) { GameState.flags.runPrologue = false; m.go('loading_run'); } };
  const run = activityCard(activities[1], runAction, recovering);
  if (recovering) run.querySelector('.activity-description').textContent = 'Sedang sakit — istirahat bulan ini. Bisa lari lagi bulan ' + (GameState.flags.injuredUntilMonth + 1) + '.';
+ const eatAction = () => { m.go('loading_eat'); };
  const mixAction = () => { m.go('meracik_choice'); };
- row.append(activityCard(activities[0]), run, activityCard(activities[2], mixAction, false));
+ row.append(activityCard(activities[0], eatAction, false), run, activityCard(activities[2], mixAction, false));
  panel.append(row, Button('Engga dulu deh', () => m.go(advanceMonth()), 'skip-button')); root.append(panel); return withHUD(root);
 });
 

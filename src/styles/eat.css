@@ -1,0 +1,432 @@
+.activity-card.activity-eat:not(:disabled) {
+  background: #8dd9e8;
+}
+
+.eat-stage {
+  background: rgba(24, 20, 16, 0.22);
+}
+
+.eat-step-pill strong,
+.eat-serving-stat {
+  font-weight: 700;
+}
+
+.coffee-tutorial.eat-tutorial {
+  top: 120px;
+  left: 110px;
+  width: 660px;
+  padding: 20px 26px;
+  gap: 8px;
+}
+
+.coffee-tutorial.eat-tutorial h1 {
+  font-size: 40px;
+}
+
+.coffee-tutorial.eat-tutorial ul {
+  padding-left: 36px;
+  font-size: 27px;
+}
+
+.coffee-gram-box.eat-score-box {
+  position: absolute;
+  left: auto;
+  right: 110px;
+  top: 120px;
+  width: 400px;
+  padding: 18px 24px;
+  gap: 10px;
+  text-align: left;
+  z-index: 6;
+}
+
+.eat-score-readout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.eat-score-icon {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.eat-love-stat {
+  font-size: 44px;
+  line-height: 1;
+  font-weight: 700;
+  color: #302e29;
+}
+
+.eat-love-stat.is-positive {
+  color: #2c692b;
+}
+
+.eat-love-stat.is-negative {
+  color: #b42318;
+}
+
+.eat-progress-wrap {
+  width: 100%;
+}
+
+.eat-board {
+  position: absolute;
+  left: 50%;
+  top: 320px;
+  transform: translateX(-50%);
+  width: 1600px;
+  height: 544px;
+  background: #53311b;
+  border: 4px solid #302e29;
+  box-shadow: 4px 8px 0 #302e29;
+  overflow: hidden;
+  z-index: 5;
+}
+
+.eat-board.is-wasabi-shake {
+  animation: eat-shake 0.3s ease;
+}
+
+@keyframes eat-shake {
+  0%, 100% { transform: translateX(-50%); }
+  25% { transform: translateX(calc(-50% - 10px)); }
+  75% { transform: translateX(calc(-50% + 10px)); }
+}
+
+.eat-col-labels {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 44px;
+  display: grid;
+  grid-template-columns: 1fr 224px 1fr;
+  align-items: center;
+  background: #f2e8cf;
+  border-bottom: 3px solid #302e29;
+  z-index: 6;
+}
+
+.eat-col-tag {
+  text-align: center;
+  font-size: 22px;
+  color: #302e29;
+}
+
+.eat-col-tag.is-center {
+  background: #ffad00;
+  border-left: 3px solid #302e29;
+  border-right: 3px solid #302e29;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.eat-zone {
+  position: absolute;
+  left: 50%;
+  top: 44px;
+  bottom: 0;
+  width: 224px;
+  transform: translateX(-50%);
+  background: rgba(255, 209, 118, 0.2);
+  border-left: 4px dashed #ffd176;
+  border-right: 4px dashed #ffd176;
+  z-index: 3;
+  pointer-events: none;
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.eat-zone.is-lit {
+  background: rgba(255, 209, 118, 0.34);
+  box-shadow: inset 0 0 28px rgba(255, 209, 118, 0.45);
+}
+
+.eat-zone-label {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  background: #ffad00;
+  color: #302e29;
+  padding: 2px 14px;
+  border: 3px solid #302e29;
+  box-shadow: 2px 3px 0 #302e29;
+  font-size: 19px;
+  white-space: nowrap;
+}
+
+.eat-lanes {
+  position: absolute;
+  inset: 44px 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding: 8px 0 28px;
+}
+
+.eat-lane {
+  position: relative;
+  height: 132px;
+  background: #6c3f24;
+  border-top: 3px solid #302e29;
+  border-bottom: 3px solid #302e29;
+}
+
+.eat-belt {
+  position: absolute;
+  inset: 12px 0;
+  background: repeating-linear-gradient(
+    90deg,
+    #88512f 0 42px,
+    #774527 42px 84px
+  );
+}
+
+.eat-belt.is-right {
+  animation: eat-belt-right 1.6s linear infinite;
+}
+
+.eat-belt.is-left {
+  animation: eat-belt-left 1.6s linear infinite;
+}
+
+@keyframes eat-belt-right {
+  from { background-position-x: 0; }
+  to { background-position-x: 84px; }
+}
+
+@keyframes eat-belt-left {
+  from { background-position-x: 84px; }
+  to { background-position-x: 0; }
+}
+
+.eat-lane-dir {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #f2e8cf;
+  color: #302e29;
+  padding: 3px 12px;
+  border: 3px solid #302e29;
+  box-shadow: 2px 3px 0 #302e29;
+  font-size: 22px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.eat-zone-pad {
+  position: absolute;
+  left: 50%;
+  top: 5px;
+  bottom: 5px;
+  width: 214px;
+  transform: translateX(-50%);
+  background: transparent;
+  border: 2px solid rgba(255, 221, 145, 0.35);
+  cursor: pointer;
+  z-index: 2;
+  transition: background 0.12s ease;
+}
+
+.eat-zone-pad:hover {
+  background: rgba(255, 221, 145, 0.16);
+}
+
+.eat-plate-layer,
+.eat-fx-layer {
+  position: absolute;
+  inset: 44px 0 0;
+  pointer-events: none;
+}
+
+.eat-plate-layer {
+  z-index: 5;
+}
+
+.eat-fx-layer {
+  z-index: 8;
+}
+
+.eat-plate {
+  position: absolute;
+  width: 136px;
+  height: 102px;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: filter 0.12s ease, transform 0.12s ease;
+}
+
+.eat-plate:hover {
+  filter: drop-shadow(0 0 10px rgba(255, 240, 190, 0.85));
+}
+
+.eat-plate.is-in-zone.is-sushi {
+  filter: drop-shadow(0 0 14px #ffd176);
+  transform: translate(-50%, -52%) scale(1.07);
+}
+
+.eat-plate.is-in-zone.is-wasabi {
+  filter: drop-shadow(0 0 12px rgba(132, 232, 62, 0.85));
+}
+
+.eat-plate.is-grabbed-sushi {
+  pointer-events: none;
+  animation: eat-grab-up 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes eat-grab-up {
+  from { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
+  to { transform: translate(-50%, -95%) scale(0.84); opacity: 0; }
+}
+
+.eat-plate.is-grabbed-wasabi {
+  pointer-events: none;
+  animation: eat-wasabi-pop 0.38s ease forwards;
+}
+
+@keyframes eat-wasabi-pop {
+  0% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+  45% { transform: translate(-50%, -50%) rotate(-12deg) scale(1.22); opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(0.6); opacity: 0; }
+}
+
+.eat-plate.is-miss-wobble {
+  animation: eat-wobble 0.25s ease;
+}
+
+@keyframes eat-wobble {
+  0%, 100% { transform: translate(-50%, -50%); }
+  30% { transform: translate(calc(-50% - 8px), -50%) rotate(-5deg); }
+  70% { transform: translate(calc(-50% + 8px), -50%) rotate(5deg); }
+}
+
+.eat-dish-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.eat-chopsticks {
+  position: absolute;
+  left: -200px;
+  top: -200px;
+  font-size: 54px;
+  line-height: 1;
+  transform: translate(-25%, -40%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 7;
+}
+
+.eat-chopsticks.is-snapping {
+  animation: eat-chopstick-snap 0.3s ease-out forwards;
+}
+
+@keyframes eat-chopstick-snap {
+  0% { opacity: 0; transform: translate(-20%, -85%) scale(1.15); }
+  40% { opacity: 1; transform: translate(-25%, -30%) scale(0.96); }
+  100% { opacity: 0; transform: translate(-25%, -65%) scale(1); }
+}
+
+.eat-floater {
+  position: absolute;
+  font-size: 30px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border: 3px solid #302e29;
+  box-shadow: 2px 3px 0 #302e29;
+  white-space: nowrap;
+}
+
+.eat-floater.is-good {
+  background: #ffd176;
+  color: #302e29;
+}
+
+.eat-floater.is-bad {
+  background: #ff6961;
+  color: #fff;
+}
+
+.eat-floater.is-warn {
+  background: #f2e8cf;
+  color: #302e29;
+  font-size: 24px;
+}
+
+.eat-controls-hint {
+  position: absolute;
+  left: 50%;
+  top: 902px;
+  transform: translateX(-50%);
+  z-index: 6;
+}
+
+.eat-result-box {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(880px, calc(100% - 80px));
+  z-index: 12;
+  text-align: center;
+}
+
+.eat-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 20px 0 12px;
+}
+
+.eat-stat-card {
+  background: #fff8e6;
+  border: 3px solid #302e29;
+  box-shadow: 3px 4px 0 #302e29;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.eat-stat-card small {
+  font-size: 22px;
+  color: #5c5346;
+}
+
+.eat-stat-card strong {
+  font-size: 32px;
+  color: #302e29;
+}
+
+.eat-summary-reward {
+  margin: 14px 0 22px;
+  justify-content: center;
+}
+
+.eat-result-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eat-belt.is-right,
+  .eat-belt.is-left {
+    animation: none;
+  }
+}
